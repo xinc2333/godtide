@@ -1,0 +1,16 @@
+[
+ {"id":"A1","name":"双闸接流","tip":"踩青色闸板，再冲到对岸","batches":["PHH"],"color":"#63efdc"},
+ {"id":"A2","name":"浮冰冻潮瓮","tip":"引敌靠近冰瓮，再击碎破甲","batches":["LG","PH"],"color":"#9ee9ff"},
+ {"id":"A3","name":"追踪引雷阵","tip":"带黄圈靠近敌人，变红就离开","batches":["PGH","L"],"color":"#ffb941"},
+ {"id":"A4","name":"泄洪潮峰","tip":"退上北侧高台，或闪过浪头","batches":["HH","LG"],"color":"#dbcfff"},
+ {"id":"A5","name":"电磁闸门","tip":"绕过紫色闸板，绿井恢复生命","batches":["LLP","H"],"color":"#c199ff"},
+ {"id":"A6","name":"蒸汽泄压阀","tip":"踩黄阀改变喷向，让蒸汽打中敌人","batches":["PHH","GL"],"color":"#ff9449"},
+ {"id":"A7","name":"对锁排洪","tip":"踩亮对角两把闸锁，让重甲兵露背","batches":["PPL","HH"],"color":"#ffc155"},
+ {"id":"B1","name":"逆流减速渠","tip":"逆水减速，沿岸突进","batches":["GHH","L"],"color":"#3aaaff"},
+ {"id":"B2","name":"浮标反射阵","tip":"躲在浮标后，引敌弹折返","batches":["LLG","PH"],"color":"#ffebbc"},
+ {"id":"B3","name":"涡心排沙井","tip":"借井聚敌，绕柱避开牵引","batches":["HHP","LL"],"color":"#2bffd6"},
+ {"id":"B4","name":"导电栈桥","tip":"上绿边桥避雷，桥上仍要躲炮","batches":["GLH","PP"],"color":"#ffcf40"},
+ {"id":"B5","name":"交替沉台","tip":"红灯亮起时撤回十字桥","batches":["LLH","HP"],"color":"#ff6254"},
+ {"id":"B6","name":"分洪闸脊","tip":"打断侧闩，走进避浪带","batches":["PHH","PLL"],"clear":true,"color":"#ff9752"},
+ {"id":"B7","name":"裁决池塌缩","tip":"侧移避翼炮，迎击熔刃","batches":["CLH"],"color":"#ff813e"}
+]

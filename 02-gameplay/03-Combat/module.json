@@ -1,0 +1,5 @@
+{
+  "id": "03",
+  "name": "战斗",
+  "entry": "src/weapons.js"
+}

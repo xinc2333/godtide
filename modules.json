@@ -1,0 +1,37 @@
+{
+  "version": 5,
+  "groups": [
+    "Foundation",
+    "Gameplay",
+    "World & Level",
+    "Character & Real-Time Art",
+    "Media & Localization",
+    "Audio",
+    "User Experience",
+    "Engineering & QA"
+  ],
+  "modules": [
+    "01-foundation/01-Core",
+    "01-foundation/02-Save",
+    "02-gameplay/03-Combat",
+    "02-gameplay/04-EnemyAI",
+    "02-gameplay/05-Progression",
+    "02-gameplay/06-Balance",
+    "03-world/07-Environment",
+    "03-world/08-Level",
+    "03-world/09-Mechanism",
+    "04-art/10-Character",
+    "04-art/11-Animation",
+    "04-art/12-Rendering",
+    "04-art/13-VFX",
+    "04-art/14-Camera",
+    "05-media/16-Cinematics",
+    "05-media/17-Localization",
+    "06-audio/18-Music",
+    "06-audio/19-Audio",
+    "07-ux/20-UI",
+    "07-ux/21-Interaction",
+    "08-engineering/22-AssetPipeline",
+    "08-engineering/23-QA"
+  ]
+}

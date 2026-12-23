@@ -1,0 +1,5 @@
+{
+  "id": "23",
+  "name": "质量验证",
+  "entry": "tests/victory.cjs"
+}

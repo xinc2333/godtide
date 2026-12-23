@@ -1,0 +1,5 @@
+{
+  "id": "14",
+  "name": "镜头",
+  "entry": "src/camera.js"
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "path": "03-world/09-Mechanism/assets/altar2.png",
+    "bytes": 51207,
+    "sha256": "18bc1e2d4cd1e9fcd22e75d5f80426fab2279ae1698d9c45c213c6753fe13c1c"
+  },
+  {
+    "path": "03-world/09-Mechanism/assets/altar3.png",
+    "bytes": 122446,
+    "sha256": "bcffc70c3d7d19b21ff5f482834a1c6c8e16fc7f051846448d3aa91af17a38dc"
+  },
+  {
+    "path": "03-world/09-Mechanism/assets/altar4.png",
+    "bytes": 135201,
+    "sha256": "0bfff05565526d3b030b5abce734198f8798f443dde6b01852008b9631a95807"
+  },
+  {
+    "path": "03-world/09-Mechanism/assets/cistern0.png",
+    "bytes": 136038,
+    "sha256": "79166fb4622cbe7bae5e5a87cc647cd6212105dd38df6cb5fd920b94d1a69f57"
+  },
+  {
+    "path": "03-world/09-Mechanism/assets/cistern3.png",
+    "bytes": 112116,
+    "sha256": "8bca7b99252d351db8909d0aaadce328bb633e5edb05905793f0992dd0ec7c6f"
+  }
+]

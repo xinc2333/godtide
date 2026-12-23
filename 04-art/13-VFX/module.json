@@ -1,0 +1,5 @@
+{
+  "id": "13",
+  "name": "特效",
+  "entry": "src/impact.js"
+}

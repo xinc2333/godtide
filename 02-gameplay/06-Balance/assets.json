@@ -1,0 +1,17 @@
+[
+  {
+    "path": "02-gameplay/06-Balance/data/extended-balance.json",
+    "bytes": 873,
+    "sha256": "60e3dde314c7b8403fc4fb3c96529afcdb5a0fb09e026f022695b0bb3ecc0228"
+  },
+  {
+    "path": "02-gameplay/06-Balance/data/player-mechanics.json",
+    "bytes": 309,
+    "sha256": "6472c7e86d3116ced50d27136e03b0c6c699b0acf7023957b85a578c7feabfac"
+  },
+  {
+    "path": "02-gameplay/06-Balance/data/tuning.json",
+    "bytes": 1989,
+    "sha256": "dbf625491c6558ca31c5fb0803efb7719adbd2111917517fd4a3e726d9781369"
+  }
+]

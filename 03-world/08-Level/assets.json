@@ -1,0 +1,17 @@
+[
+  {
+    "path": "03-world/08-Level/data/bridge-waves.json",
+    "bytes": 1488,
+    "sha256": "8f6fc8de7aa94ed5bc68282497757e1feee2ad24ecaaa4052c7e9cd42070a602"
+  },
+  {
+    "path": "03-world/08-Level/data/extended-stages.json",
+    "bytes": 1722,
+    "sha256": "d35d4c3e8696ee140fa4c1bb03fca64b68b532513b820b5dcf2eeffee88e93ba"
+  },
+  {
+    "path": "03-world/08-Level/data/times.json",
+    "bytes": 9,
+    "sha256": "0252d5631a7e9c0e21b61e49a6aeae5522ce8633d3d9843f0061dd720d84fae6"
+  }
+]

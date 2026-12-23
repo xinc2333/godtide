@@ -1,0 +1,17 @@
+{
+  "home": "返回主界面",
+  "challenge": "挑战静水阶",
+  "resume": "继续战斗",
+  "start": "开始战斗",
+  "retry": "立即重试",
+  "weapons": "更换武器",
+  "ready": "水闸已开",
+  "failed": "再战静水阶",
+  "controls": "键位设置",
+  "settings": "设置",
+  "guide": "操作指南",
+  "pause": "暂停挑战",
+  "talents": "潮誓养成",
+  "storage": "另一窗口已更新进度，当前窗口暂停保存",
+  "error": "资源加载失败"
+}

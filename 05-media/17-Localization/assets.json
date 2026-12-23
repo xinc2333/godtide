@@ -1,0 +1,17 @@
+[
+  {
+    "path": "05-media/17-Localization/data/host.json",
+    "bytes": 476,
+    "sha256": "e832bdbe030dd5567dd8299a8562b2d741718c4b800242dd741b59c5e2b15619"
+  },
+  {
+    "path": "05-media/17-Localization/data/objectives.json",
+    "bytes": 49,
+    "sha256": "04aacfd338c2cb9c6ca81ce923c2fa08d671011cd4b986853648699abd218a76"
+  },
+  {
+    "path": "05-media/17-Localization/data/zh-CN.json",
+    "bytes": 10938,
+    "sha256": "d4e667bf4a4747722362673bc4d91b4ff65ea58cd95826347d59b7ca3adc6517"
+  }
+]

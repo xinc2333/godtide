@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "three": "^0.180.0"
+  },
+  "name": "godtide",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python -B -X utf8 godtide.py preview",
+    "preview": "python -B -X utf8 godtide.py preview",
+    "index": "python -B -X utf8 godtide.py index",
+    "check": "python -B -X utf8 godtide.py check",
+    "matrix": "python -B -X utf8 godtide.py matrix",
+    "test": "python -B -X utf8 godtide.py test"
+  },
+  "description": "GODTIDE: Stillwater Stage — A WebGL 2 industrial cel-shaded action roguelite built with Three.js."
+}

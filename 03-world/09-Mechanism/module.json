@@ -1,0 +1,5 @@
+{
+  "id": "09",
+  "name": "机关",
+  "entry": "src/lockworks.js"
+}

@@ -1,0 +1,5 @@
+{
+  "id": "19",
+  "name": "音效",
+  "entry": "src/audio.js"
+}

@@ -1,0 +1,5 @@
+{
+  "id": "02",
+  "name": "存档",
+  "entry": "src/vault.js"
+}

@@ -1,0 +1,5 @@
+{
+  "id": "08",
+  "name": "关卡",
+  "entry": "src/waves.js"
+}

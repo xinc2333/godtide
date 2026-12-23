@@ -1,0 +1,14 @@
+{
+ "version":1,
+ "batch":1,
+ "cohorts":{"development": [24,24,24], "verification": [48,144,48], "holdout": [200,240,60]},
+ "models":{
+  "novice":{"observe":15,"delay":[18,26],"error":15,"miss":0.35,"response":0.45,"potion":0.25,"interact":0.2},
+  "first_encounter":{"observe":9,"delay":[12,18],"error":8,"miss":0.15,"response":0.70,"potion":0.4,"interact":0.5},
+  "veteran":{"observe":5,"delay":[6,10],"error":3,"miss":0.04,"response":0.92,"potion":0.5,"interact":0.85}
+ },
+ "strategies":["强攻","稳守","控场"],"weapons":["断潮","穿星","日冕"],
+ "maxSteps":36000,
+ "minBoss":1620,"minWeapon":480,"minCell":140,
+ "risk":[2,2,2,3,3,3,3,4,4,4,5,5,5]
+}

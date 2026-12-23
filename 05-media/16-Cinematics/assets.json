@@ -1,0 +1,22 @@
+[
+  {
+    "path": "05-media/16-Cinematics/assets/cuts/0.mp4",
+    "bytes": 8481321,
+    "sha256": "d337bd93ae6866da3fab8ed84562d9d1b62d06ed5d3fbe3db3a16dbc4e1237f5"
+  },
+  {
+    "path": "05-media/16-Cinematics/assets/cuts/1.mp4",
+    "bytes": 28946631,
+    "sha256": "78bc5d47f9053395884e981c2e4dbf93e315bd667cfe1ec1b08bafb48fa4c59c"
+  },
+  {
+    "path": "05-media/16-Cinematics/data/cuts.json",
+    "bytes": 275,
+    "sha256": "f2b884af8242ba9c1cfde1b27ca4862598fe47ce84b97d3e178954ebe1509201"
+  },
+  {
+    "path": "05-media/16-Cinematics/data/takes.json",
+    "bytes": 6121,
+    "sha256": "2232495445d22c99c5881a45789c8faef5fc98dffa6bed1c5ce51fa286adef83"
+  }
+]

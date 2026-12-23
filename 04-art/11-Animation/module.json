@@ -1,0 +1,5 @@
+{
+  "id": "11",
+  "name": "动作",
+  "entry": "src/locomotion.js"
+}

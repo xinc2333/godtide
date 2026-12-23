@@ -1,0 +1,9 @@
+{
+  "preview": {
+    "cg": true,
+    "ui": true,
+    "input": true,
+    "music": true,
+    "sfx": true
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "id": "22",
+  "name": "资产管线",
+  "entry": "tools/builder.py"
+}

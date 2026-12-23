@@ -1,0 +1,16 @@
+[
+  {
+    "index": 0,
+    "url": "assets/cuts/0.mp4",
+    "title": "断桥 · 迎敌",
+    "tone": "ice",
+    "cue": "floodgate",
+    "kind": "opening"
+  },
+  {
+    "index": 1,
+    "url": "assets/cuts/1.mp4",
+    "title": "断桥 · 破晓",
+    "kind": "sluice_after"
+  }
+]

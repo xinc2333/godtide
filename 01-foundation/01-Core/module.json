@@ -1,0 +1,5 @@
+{
+  "id": "01",
+  "name": "引擎",
+  "entry": "src/core.js"
+}

@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build & preview outputs
+dist/
+
+# Local caches, logs, and test artifacts
+.cache/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+*.code-workspace

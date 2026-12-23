@@ -1,0 +1,97 @@
+const assert=require('node:assert/strict');
+const {Bindings,hintFor,setInputMode}=require('../src/bindings.js');
+const {liveInput,menuAxis,stickVector,assistedAim}=require('../src/live-input.js');
+const {bindInput}=require('../src/controls.js');
+const settings={bindings:{...Bindings.origin}};
+global.window=new EventTarget();
+global.document=Object.assign(new EventTarget(),{body:{dataset:{}},hidden:false});
+let changes=0;
+window.addEventListener('godtide:inputmode',()=>changes++);
+for(const device of ['keyboard','pad','pad','mouse'])setInputMode(device);
+assert.equal(changes,3);
+assert.equal(document.body.dataset.inputMode,'kbm');
+assert.equal(hintFor('dash','kbm',settings),'空格');
+assert(Bindings.assign(settings,'dash','KeyL'));
+assert.equal(hintFor('dash','kbm',settings),'L');
+for(const [action,label] of Object.entries({dash:'LB',ult:'Y',heal:'X',special:'B',attack:'A',pause:'Start',confirm:'A',back:'B',reroll:'Y'}))
+ assert.equal(hintFor(action,'gamepad',settings),label);
+assert.equal(menuAxis(.54,0,''),'');
+assert.equal(menuAxis(.60,.65,''),'down');
+assert.equal(menuAxis(.70,.65,'down'),'down');
+assert.equal(menuAxis(.90,.65,'down'),'right');
+assert.equal(menuAxis(.34,.33,'right'),'');
+assert.equal(stickVector(.19,0,null,.20,.15),null);
+const accepted=stickVector(.20,0,null,.20,.15);
+assert.equal(accepted.x,1);
+assert(stickVector(.16,0,accepted,.2,.15));
+assert.equal(stickVector(.14,0,accepted,.2,.15),null);
+for(const weapon of [0,1,2]){
+ const run={p:{x:0,y:0},weapon,enemies:[{id:1,x:190,y:7,hp:1}],fight:{frame:1}};
+ const raw={ax:200,ay:0};
+ for(const source of ['mouse','stick']){
+  const result=assistedAim(run,raw,source,1,()=>false,{});
+  assert(result.ay>0);
+  assert(Math.abs(Math.hypot(result.ax,result.ay)-200)<1e-7);
+  assert.equal(assistedAim({...run,levelState:{id:'A5'}},raw,source,1,()=>true,{}),raw);
+  assert.equal(assistedAim({...run,enemies:[{id:1,x:-100,y:0,hp:1}]},raw,source,1,()=>false,{}),raw);
+ }
+}
+const canvas=new EventTarget(),keys=new Set();
+const state={loaded:true,run:{mode:'extended',fight:{},p:{hp:35,max:100},heals:1}};
+const pad={index:0,buttons:Array.from({length:16},()=>({pressed:false})),axes:[0,0,0,0]};
+let poll,active=true,connected=true;
+Object.defineProperty(navigator,'getGamepads',{value:()=>connected?[pad]:[]});
+const schedule=global.setInterval;
+global.setInterval=callback=>{poll=callback;return 0};
+const clearInput=()=>{keys.clear();liveInput.reset()};
+const detach=bindInput({canvas,getState:()=>state,isLivePlay:()=>active,isLiveCourt:()=>false,
+ setPaused:()=>{active=false},save:()=>{},clearInput,unlock:()=>{},buffer:()=>{},aim:()=>{},primary:()=>{},
+ releaseAim:()=>({ax:100,ay:200}),
+ hold:(action,down)=>down?keys.add(action):keys.delete(action),resolve:code=>Bindings.resolve(settings,code)});
+global.setInterval=schedule;
+const pointer=(type,button,buttons)=>canvas.dispatchEvent(Object.assign(new Event(type),{button,buttons,clientX:100,clientY:200}));
+const key=(type,code)=>window.dispatchEvent(Object.assign(new Event(type),{code}));
+pad.axes=[.1,.1,.1,.1];poll();
+assert.equal(document.body.dataset.inputMode,'kbm');
+pad.axes=[.7,.4,.5,-.5];poll();
+assert.equal(document.body.dataset.inputMode,'gamepad');
+assert(liveInput.axes.move.x>liveInput.axes.move.y&&liveInput.axes.aim.y<0);
+pad.buttons[0].pressed=true;poll();
+assert(keys.has('attack')&&liveInput.head('attack'));
+pointer('pointerdown',0,1);
+assert.equal(document.body.dataset.inputMode,'kbm');
+pad.buttons[0].pressed=false;poll();
+assert(keys.has('attack')&&!liveInput.release);
+pointer('pointermove',2,3);
+assert(keys.has('special'));
+pointer('pointermove',0,2);
+assert(!keys.has('attack')&&keys.has('special'));
+assert.deepEqual(liveInput.release,{ax:100,ay:200});
+liveInput.clearRelease();
+key('keyup',settings.bindings.attack);
+assert(!liveInput.release);
+pointer('pointerup',2,0);
+assert(!keys.has('special'));
+key('keydown','KeyF');
+assert(liveInput.head('heal'));
+key('keyup','KeyF');
+clearInput();
+state.run.levelState={transition:20};
+pad.axes=[.8,.1,0,.9];poll();
+pointer('pointerdown',0,1);
+assert(!keys.has('attack')&&!liveInput.head('attack'));
+state.run.levelState.transition=0;
+poll();
+assert.equal(liveInput.axes.move,null);
+assert.equal(liveInput.axes.aim,null);
+pointer('pointerup',0,0);
+pad.axes.fill(0);poll();
+pad.buttons[1].pressed=true;poll();
+assert(keys.has('special'));
+connected=false;poll();
+assert(!keys.size&&!liveInput.head('special')&&!liveInput.release);
+assert.equal(document.body.dataset.inputMode,'kbm');
+window.dispatchEvent(new Event('blur'));
+assert(!active);
+detach();
+console.log('PASS kbm/gamepad, remap, 3 weapon aim, radial hysteresis, axis lock, pointer chord, mixed holds, transition, disconnect and blur');

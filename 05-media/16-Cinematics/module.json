@@ -1,0 +1,5 @@
+{
+  "id": "16",
+  "name": "影视",
+  "entry": "src/cinema.js"
+}

@@ -1,0 +1,213 @@
+{
+  "slots": [
+    {
+      "slot": 0,
+      "take": "Provided film / · 45s · Real-ESRGAN animevideo + RIFE 4.6",
+      "inputs": [
+        {
+          "source": "FC24C81913C76ED2091DAF53B068CA39DB3D47FF122ABC86815C0AA1FC26D9DE",
+          "first": 0,
+          "exclusiveEnd": 240,
+          "fps": 24
+        }
+      ],
+      "width": 2560,
+      "height": 1440,
+      "fps": 60,
+      "frames": 600,
+      "seconds": 10,
+      "lufs": -15.63,
+      "truePeak": -1.86,
+      "sha256": "C53E6A573A24B68013E5822440A071981BFC0CFCBF86BE0B9FE49F1B98C82E87"
+    },
+    {
+      "slot": 1,
+      "take": "Provided film / · 45s · Real-ESRGAN animevideo + RIFE 4.6",
+      "inputs": [
+        {
+          "source": "FC24C81913C76ED2091DAF53B068CA39DB3D47FF122ABC86815C0AA1FC26D9DE",
+          "first": 240,
+          "exclusiveEnd": 1081,
+          "fps": 24
+        }
+      ],
+      "width": 2560,
+      "height": 1440,
+      "fps": 60,
+      "frames": 2103,
+      "seconds": 35.05,
+      "lufs": -16.34,
+      "truePeak": -1.53,
+      "sha256": "6EA1EBD04D682422719D74F57C6C315E4F28192EE4206F810EF17402D7EBEDF5"
+    },
+    {
+      "slot": 2,
+      "take": "MiniMax H3 Ref2VA / E7",
+      "inputs": [
+        {
+          "shot": 54,
+          "batch": "E7",
+          "model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "seed": 3371689,
+          "width": 1280,
+          "height": 736,
+          "rawFrames": 56,
+          "source": "9F9C69F6A7F52CDEB28733B0BA0A6E45ABC75ED50904306BFE250109633CD6E0",
+          "interpolated": "8E91AA9F478ECABCBD13F0D624A60D876171CCDD4CCEDD835F431D21D272D28B"
+        }
+      ],
+      "impact": 18,
+      "width": 2560,
+      "height": 1440,
+      "fps": 60,
+      "frames": 112,
+      "seconds": 1.866667,
+      "lufs": -16.15,
+      "truePeak": -5.28,
+      "sha256": "3DD99A051D91B3156F3FCCD7D1396F7965F624D40CAF3B5271C3E770EB358BC3"
+    },
+    {
+      "slot": 3,
+      "take": "MiniMax H3 Ref2VA / E7",
+      "inputs": [
+        {
+          "shot": 52,
+          "batch": "E7",
+          "model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "seed": 3370923,
+          "width": 1280,
+          "height": 736,
+          "rawFrames": 56,
+          "source": "FEBEEAB00F9725BE0D977F3125670567E238DEDA66435ACD8059F6D219524B0E",
+          "interpolated": "16F0B761C6B0A039A1D06ECA73065B4EABC8D107B117B4A952CCEA9C3D5374C7"
+        }
+      ],
+      "impact": 13,
+      "width": 2560,
+      "height": 1440,
+      "fps": 60,
+      "frames": 112,
+      "seconds": 1.866667,
+      "lufs": -16.11,
+      "truePeak": -4.12,
+      "sha256": "90E37965BCF47048E226A3F6AE8D61A24326F9677F89C37D9481CE66F45847B2"
+    },
+    {
+      "slot": 4,
+      "take": "MiniMax H3 Ref2VA / E7",
+      "inputs": [
+        {
+          "shot": 53,
+          "batch": "E7",
+          "model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "seed": 3371306,
+          "width": 1280,
+          "height": 736,
+          "rawFrames": 56,
+          "source": "CCE1491B46FB7B3B73F4762AA30EC5687BC62FD9E5BCB43640BD73E8B5788DE6",
+          "interpolated": "197236934619C66ACA0AF2E1C578555AECE3D2FCFE5077C6674C73F86383B835"
+        }
+      ],
+      "impact": 17,
+      "width": 2560,
+      "height": 1440,
+      "fps": 60,
+      "frames": 112,
+      "seconds": 1.866667,
+      "lufs": -16.11,
+      "truePeak": -4.31,
+      "sha256": "1CD9FEE6F14D5F6AAD17447DB0267859E60D88EC8FD1CC87419EE4B4AC8F1C0D"
+    },
+    {
+      "slot": 5,
+      "take": "MiniMax H3 Ref2VA / D6 + C5",
+      "inputs": [
+        {
+          "shot": 31,
+          "batch": "C5",
+          "model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "seed": 3362876,
+          "width": 1280,
+          "height": 736,
+          "source": "4DFE0A494548BF4E5CAFBCD62F57955C119E5AD91DD968B18F996DCA76C7FD3B",
+          "interpolated": "0FC08161BF6916EC494CF74CECBA464A74EF6CD7F4263172601FC4C4F28B5EDD"
+        },
+        {
+          "shot": 41,
+          "batch": "D6",
+          "model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "seed": 3366708,
+          "width": 1280,
+          "height": 736,
+          "source": "1503463A225740C5FA9E9401D6C7797873CBB2A6367D3854B98F137E38AB4303",
+          "interpolated": "C1E447E3D5AB5B0F3CA42A911CBDB55882884A675F4F25DAD4980098CA0D3C0E"
+        },
+        {
+          "shot": 44,
+          "batch": "D6",
+          "model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "seed": 3367857,
+          "width": 1280,
+          "height": 736,
+          "source": "29B368239E510B5B4A2D7605A99436548739E0B1C90790FAC8A71DB809384ED0",
+          "interpolated": "1D9DE278E0FD350170B30371873A0EF44C0BA4E5CA4561F0F5291086DD8C2ED8"
+        },
+        {
+          "shot": 32,
+          "batch": "C5",
+          "model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "seed": 3363259,
+          "width": 1280,
+          "height": 736,
+          "source": "3582517047514037472519EE15EC4BC4450364B99155D1ADCE2C616D7BD3F19E",
+          "interpolated": "307023286F57A07D6B4FAE949570BB7364C7822F1D7D54397985632327D64394"
+        },
+        {
+          "shot": 42,
+          "batch": "D6",
+          "model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "seed": 3367091,
+          "width": 1280,
+          "height": 736,
+          "source": "2E4D3B3C4E00DF688CA2F713391042AE7F1D68FF4BC5DCA783092731D7D85ED0",
+          "interpolated": "5DF2DC680145B6B91CBCEF007BF34FC3567FB42084D3608D305B906CCAA17571"
+        }
+      ],
+      "edit": [
+        [
+          31,
+          13,
+          140
+        ],
+        [
+          41,
+          0,
+          143
+        ],
+        [
+          44,
+          8,
+          152
+        ],
+        [
+          32,
+          38,
+          124
+        ],
+        [
+          42,
+          0,
+          96
+        ]
+      ],
+      "width": 2560,
+      "height": 1440,
+      "fps": 60,
+      "frames": 596,
+      "seconds": 9.933333,
+      "lufs": -15.79,
+      "truePeak": -1.3,
+      "sha256": "5A8460AF77B2F7E5884A79F23CEAEBF4F9476A54FD826A726F901A732F1A5925"
+    }
+  ]
+}

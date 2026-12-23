@@ -1,0 +1,12 @@
+[
+  {
+    "path": "06-audio/18-Music/assets/audio/zone0.mp3",
+    "bytes": 2305246,
+    "sha256": "ab6f75326b8e763d49690445696441a3e2749ac9451c07dd7ecc18d56aef9784"
+  },
+  {
+    "path": "06-audio/18-Music/assets/audio/zone1.mp3",
+    "bytes": 2305246,
+    "sha256": "ee2b6321536163935d10116297fbdf53941a64302d85fa0f88b327ddeaa86493"
+  }
+]

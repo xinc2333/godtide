@@ -1,0 +1,14 @@
+{
+ "chargeTime":0.33,
+ "chargeFullFrames":30,
+ "chargeSlowTime":0.11,
+ "experience":[44,55,66,66,66,66,77,77,77],
+ "health":[1.86,2.26,2.72,2.91,2.98,2.96,2.96,2.48,2.66,2.69,2.79,2.55,1.92,1.24],
+ "damage":[1.55,1.85,2.13,2.28,2.45,2.46,2.48,2.12,2.1,2.1,2.12,2.12,2,2.5],
+ "limits":[1,2,2,2,2,2,3,2,3,3,3,3,3,2],
+ "boss":{"life":34416,"threshold":0.51,"armFrames":54,"interval":-36,"outer":1.12,"inner":2.01,"shrinkWarning":90,"shrinkFrames":72,"crestInterval":260,"sealInterval":193,"sealRadius":219,"damageScale":[1.35,0.73,1.16]},
+ "terrain":{"steam":36,"crest":32,"sink":27,"shock":28,"current":0.72,"suction":126},
+ "pressure":[1.55,1.85,2.1,2.15,2.22,2.22,2.22,1.95,1.95,2,2,2,1.95,2],
+ "resonance":{"drainHits":25,"bloodHit":1,"pact":0.1,"thornsShield":1,"dashShield":1,"regenTime":14,"skillRate":0.2,"relief":0.33,"exposed":1.4,"moonDrain":2},
+ "recovery":0.74
+}

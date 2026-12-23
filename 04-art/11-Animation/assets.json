@@ -1,0 +1,12 @@
+[
+  {
+    "path": "04-art/11-Animation/data/motion.bin",
+    "bytes": 544482,
+    "sha256": "32912f4e0dd06b17a7ca905bca262cbaeba437fc17edf291836372164e7c4872"
+  },
+  {
+    "path": "04-art/11-Animation/data/OPEN_SOURCE_MOTION_LICENSES.md",
+    "bytes": 10120,
+    "sha256": "6ab89386c4dbbaa2776b6a9bdf5d88c4c5c2810b1ea89fcfe6821088986f12c0"
+  }
+]

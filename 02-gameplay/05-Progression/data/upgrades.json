@@ -1,0 +1,198 @@
+{
+  "cards": [
+    {
+      "build": 0,
+      "type": "能力"
+    },
+    {
+      "build": 0,
+      "type": "能力"
+    },
+    {
+      "build": 0,
+      "type": "能力"
+    },
+    {
+      "build": 0,
+      "type": "遗物"
+    },
+    {
+      "build": 1,
+      "type": "能力"
+    },
+    {
+      "build": 1,
+      "type": "能力"
+    },
+    {
+      "build": 1,
+      "type": "能力"
+    },
+    {
+      "build": 1,
+      "type": "遗物"
+    },
+    {
+      "build": 2,
+      "type": "能力"
+    },
+    {
+      "build": 2,
+      "type": "能力"
+    },
+    {
+      "build": 2,
+      "type": "能力"
+    },
+    {
+      "build": 2,
+      "type": "遗物"
+    },
+    {
+      "build": 3,
+      "type": "能力"
+    },
+    {
+      "build": 3,
+      "type": "能力"
+    },
+    {
+      "build": 3,
+      "type": "能力"
+    },
+    {
+      "build": 3,
+      "type": "遗物"
+    },
+    {
+      "build": 4,
+      "type": "能力"
+    },
+    {
+      "build": 4,
+      "type": "能力"
+    },
+    {
+      "build": 4,
+      "type": "能力"
+    },
+    {
+      "build": 4,
+      "type": "遗物"
+    },
+    {
+      "build": 5,
+      "type": "能力"
+    },
+    {
+      "build": 5,
+      "type": "能力"
+    },
+    {
+      "build": 5,
+      "type": "能力"
+    },
+    {
+      "build": 5,
+      "type": "遗物"
+    }
+  ],
+  "gear": [
+    {
+      "slot": 0
+    },
+    {
+      "slot": 0
+    },
+    {
+      "slot": 0
+    },
+    {
+      "slot": 1
+    },
+    {
+      "slot": 1
+    },
+    {
+      "slot": 1
+    },
+    {
+      "slot": 2
+    },
+    {
+      "slot": 2
+    },
+    {
+      "slot": 2
+    }
+  ],
+  "runes": [
+    {
+      "id": 0,
+      "weapon": 0
+    },
+    {
+      "id": 1,
+      "weapon": 0
+    },
+    {
+      "id": 2,
+      "weapon": 0
+    },
+    {
+      "id": 3,
+      "weapon": 1
+    },
+    {
+      "id": 4,
+      "weapon": 1
+    },
+    {
+      "id": 5,
+      "weapon": 1
+    },
+    {
+      "id": 6,
+      "weapon": 2
+    },
+    {
+      "id": 7,
+      "weapon": 2
+    },
+    {
+      "id": 8,
+      "weapon": 2
+    }
+  ],
+  "builds": [
+    {
+      "color": "#ff905e"
+    },
+    {
+      "color": "#9ae3ff"
+    },
+    {
+      "color": "#c2afff"
+    },
+    {
+      "color": "#e594ff"
+    },
+    {
+      "color": "#f5c578"
+    },
+    {
+      "color": "#80ebd4"
+    }
+  ],
+  "ranks": [
+    3,
+    6,
+    9
+  ],
+  "colors": [
+    "#cfdfdd",
+    "#87d9ff",
+    "#d6a0ff",
+    "#ffcb6b"
+  ]
+}
