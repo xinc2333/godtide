@@ -5,6 +5,7 @@ import { Launcher } from '../../../04-art/10-Character/src/launcher.js';
 import { animateEnemy, play } from '../../03-Combat/src/sequence.js';
 import { afterRush, prepareEnemy, releaseEnemy, startPattern } from './counters.js';
 import { canWindUp } from './opening.js';
+import { Boons } from '../../05-Progression/src/rogue-boons.js';
 import { Extended } from '../../06-Balance/src/balance.js';
 import { stageOf } from '../../../03-world/08-Level/src/progress.js';
 import { speedFactor } from '../../../03-world/07-Environment/src/pool-geometry.js';
@@ -104,7 +105,7 @@ function monsters(r,dt){
   if(!o.sluice&&o.moving&&!o.stun&&!o.freeze)o.gait=((o.gait||0)+dt*o.speed/(k===1?84:77))%1;
   if(o.castTime>0)o.castTime-=dt;
   for(let f of ['freeze','chill','burn','stun','flash','spawn','wind','attack','cd','exposed','ward'])o[f]=max(0,o[f]-dt);
-  if(o.burn>0&&(o.heat-=dt)<=0){o.heat=.5;hit(r,o,max(4,r.b[0]*.5),red,false)}
+  if(o.burn>0&&(o.heat-=dt)<=0){o.heat=.5;hit(r,o,max(4,r.b[0]*.5)*(r.rogue?Boons.burn(r):1),red,false)}
   o.moving=false;
   if(r.fight&&o.sluice&&prepareEnemy(r,o,dt))continue;
   if(o.dead||o.training||o.seal||o.bound||o.spawn||o.stun||o.freeze||o.ward)continue;

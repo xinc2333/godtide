@@ -1,25 +1,16 @@
-import stream from '../data/motion.bin';
+import {landmarks,library,stride} from './clips.js';
 import {bladeMotion} from './greatsword.js';
 import * as T from 'three';
 const {max,min,sin,cos,PI}=Math;
 const limit=(value,range=1)=>max(-range,min(range,value));
 const clamp=value=>min(1,max(0,value));
 const ease=value=>{const t=clamp(value);return t*t*(3-2*t)};
-const stride=75;
-const raw=Uint8Array.from(atob(stream),char=>char.charCodeAt(0));
-const header=new DataView(raw.buffer);
-export const library=[];
-for(let offset=0;offset<raw.byteLength;){
- const count=header.getUint16(offset,true),duration=header.getUint16(offset+2,true)/1000;
- library.push({id:library.length+1,count,duration,keys:new Int16Array(raw.buffer,offset+4,stride*count)});
- offset+=4+stride*count*2;
-}
+export {library};
 export function phases(id,contact){
  const touch=contact>0?max(.085,min(.86,contact)):id<19?.43:id>=73?.62:.34;
  const load=touch*.46,hold=touch+(1-touch)*.068,follow=touch+(1-touch)*.47;
  return [0,load,touch,hold,follow,1];
 }
-const landmarks={19:.59,20:.49,21:.39,23:.41,24:.39,25:.56,26:.39,27:.47,28:.32,29:.38,30:.47,31:.61,32:.72,33:.37,34:.7,35:.49,36:.4,74:.51,98:.64};
 export function sample(motion,gait){
  const {id,age,span,contact,loop}=motion,clip=library[id-1];
  const time=loop?(gait??(age/span)%1):clamp(age/span);
@@ -48,20 +39,22 @@ export function spine(pose,pelvis,body,face,loc,aim,dash,bankSide){
   const pulse=loc.dashPulse;
   pelvis.position.set(0,66-2.6*pulse,3.2);pelvis.rotation.set(.018,0,0,'YXZ');
   body.rotation.set(.23+.08*pulse,-.19,pose?.id===13?.19:.08,'YXZ');
-  face.rotation.set(-.18-body.rotation.x,.19,-body.rotation.z,'YXZ');return;
+  face.rotation.set(-.26-body.rotation.x,.19,-body.rotation.z,'YXZ');return;
  }
  const {frame:keys,id,loop,force}=pose;
  const {blend:move}=loc;
  if(move||id<=10||loop||id>=37&&id<=39){
   const pulse=sin(PI*pose.time),start=id===8?pulse:0,brake=id===9?pulse:0,bank=id===10?pulse*bankSide:0;
   const twist=loc.yaw*1.24*move+.12*start-.14*brake+.19*bank;
-  const rest=72.25+.22*sin(2*PI*pose.time);
-  pelvis.position.set(loc.sway*move+bank*2.2,
+  // Standing, she waits on bent knees with one shoulder toward the enemy. Running stays upright.
+  const poise=(1-move)*(loop&&id<=2?1:id>=37&&id<=40?.62:0),air=sin(2*PI*pose.time);
+  const rest=72.25+.22*air-poise*(3.9-.34*air);
+  pelvis.position.set(loc.sway*move+bank*2.2-poise*1.1,
    rest+(loc.height-rest)*move-1.55*start-1.85*brake-1.5*Math.abs(bank),1.6*start-1.8*brake);
   pelvis.rotation.set(.012*move,twist,loc.roll*.82*move,'YXZ');
-  body.rotation.set(loc.pitch+.019*start-.012*brake,
-   aim*.64-twist*1.66,bank*.14-loc.roll*1.26*move,'YXZ');
-  face.rotation.set(-.18-body.rotation.x,aim*.36+.66*twist,-.67*body.rotation.z,'YXZ');
+  body.rotation.set(loc.pitch+.019*start-.012*brake+poise*(.055+.016*air),
+   aim*.64-twist*1.66-poise*.1,bank*.14-loc.roll*1.26*move,'YXZ');
+  face.rotation.set(-.26-body.rotation.x,aim*.36+.66*twist,-.67*body.rotation.z,'YXZ');
  }else{
   const lean=limit(keys[9]*.48+keys[6]*.22,.46);
   const turn=limit(keys[10]*.32+keys[7]*.15,.58);

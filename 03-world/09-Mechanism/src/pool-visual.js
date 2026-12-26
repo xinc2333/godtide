@@ -3,6 +3,13 @@ import { basinMaterial, rimWash } from '../../07-Environment/src/basin-materials
 import { Extended } from '../../../02-gameplay/06-Balance/src/balance.js';
 import { bounds, board, blocked, gate, GateX, GateY, GateWidth, Channel, Bridge, Insulation, Posts, Buoys, Locks } from '../../07-Environment/src/pool-geometry.js';
 
+// Once a room is won its machines go down into the deck: 0 standing, 1 flush with the floor.
+const wonAt=new WeakMap();
+export function lowered(state,time){
+ if(!state?.open){if(state)wonAt.delete(state);return 0}
+ if(!wonAt.has(state))wonAt.set(state,time-(state.calm?1:0));
+ return Math.min(1,Math.max(0,(time-wonAt.get(state))/.4));
+}
 export function gateContact(context,aspect,state,player,time,flashes,threatened){
  if(!blocked(state,player,player,threatened?52:player.r+1))return;
  const frame=flashes?Math.floor(time*12):0,side=Math.sign(gate(state)-player.x)||1;
@@ -128,18 +135,19 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
    polygon([left-15,-19,left+13,0,left-15,19,left-6,0],gold,ink,3);
   }
  }
- function rim(length,color,alarm){
-  box(-length,-10,length*2,21,'#061622','#6582948e');
-  line(-length,-7,length,-7,'#a0c7d557',2);
-  stripes(-length+3,length-3,-5,11,alarm?color:color+'80',46);
+ function rim(length,color,alarm,quiet){
+  box(-length,-10,length*2,21,'#060b11');line(-length,-9,length,-9,'#ffffff24',1.6);
+  if(quiet){line(-length,1,length,1,'#1c242b',7);line(-length,1,length,1,'#a8793a',3);return}
+  if(alarm){stripes(-length+3,length-3,-5,11,color,46);return}
+  g.setLineDash([148,16,8,16]);g.lineDashOffset=length%188;line(-length,2,length,2,color,4.4);g.setLineDash([]);
  }
  function floodDoor(length,depth,alarm,pulse){
   const count=Math.ceil(length/72),span=2*length/count;
   box(-length,0,2*length,depth,'#081420');
   for(let part=0;part<count;part++){
    const start=-length+part*span;
-   block(start+2,5,span-5,depth-13,5,'#364e64','#081a26','#7592a3');
-   box(start+13,14,span-27,depth-34,'#132735',ink);
+   block(start+2,5,span-5,depth-13,5,'#242a33','#080b10','#7a6a58');
+   box(start+13,14,span-27,depth-34,'#10141a',ink);
    for(const side of signs){
     const x=start+span*.5+side*(span*.5-11);
     box(x-3,9,6,depth-22,'#091724');
@@ -147,11 +155,16 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
     box(x-4,depth-22,8,7,'#213644','#8facb9',1);
    }
    if(depth>68)stripes(start+19,start+span-18,depth-32,8,alarm?'#fa7144':'#b9753d',24);
-   polygon([start+15,15,start+32,15,start+span-15,depth-23,start+span-33,depth-23],'#3c586d');
+   polygon([start+15,15,start+32,15,start+span-15,depth-23,start+span-33,depth-23],'#2f3640');
    box(start+span*.5-20,5,40,8,ink);
    box(start+span*.5-14,6,28,5,alarm?danger:'#cd8b44');
    if(alarm)glow(start+span*.5,6,47,danger,.27+.4*pulse,33);
   }
+ }
+ // The room keeps its own frame colour, pulled towards the light of its act.
+ const blend={};
+ function frame(color,act){
+  return blend[color+act]??='#'+[1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*(act===2?.3:.55)+parseInt(['#ff8a4a','#5fc8f0','#ffab48'][act].slice(i,i+2),16)*(act===2?.7:.45)).toString(16).padStart(2,'0')).join('');
  }
  function perimeter(state,width,height,color,time,quality){
   const final=state.id==='B7',alarm=final&&state.phase===2&&state.phaseTicks>shrink&&width>inner.x;
@@ -159,7 +172,7 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
   for(const axis of [0,1])for(const side of signs){
    const length=axis?height:width,extent=axis?width:height,limit=axis?inner.x:inner.y;
    g.save();g.rotate(axis*PI/2);g.scale(1,side);g.translate(0,extent);
-   if(state.pool===2&&state.id!=='B4'){
+   if(state.pool===2&&!final){
     g.save();g.scale(1,-1);rimWash(g,length,quality);g.restore();
    }
    if(final){
@@ -174,18 +187,9 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
      }
     }
    }
-   if(state.id==='B4'){
-    // The painted sill meets the simulation bounds. Anchor it with a thin brass lip.
-    box(-length,-7,2*length,14,'#120e19');
-    box(-length,-6,2*length,3,'#82502d');
-    for(let u=-length+13;u<length-56;u+=111){
-     polygon([u,-5,u+59,-5,u+52,-2,u+4,-2],'#c58442');
-     box(u+68,-7,8,12,'#35202a');
-    }
-   }else rim(length,lamp,alarm);
+   rim(length,lamp,alarm,state.calm);
    g.restore();
   }
-  if(state.id==='B4')return;
   for(const side of signs)for(const end of signs){
    const left=side*(width-28),top=end*height;
    block(left-29,top-13,58,25,6,'#203446');box(left-21,top-7,42,10,lamp);
@@ -257,12 +261,12 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
   const border=tide?tide.y-tide.r:-139,span=width-12,depth=height+border-12;
   g.save();g.translate(0,border);
   box(-span,0,2*span,height-border-12,'#02335442');
-  box(-span,-depth,2*span,depth,'#556f7f');
+  box(-span,-depth,2*span,depth,'#2c3843');
   const stride=span/6;
   for(let column=-6;column<6;column++)for(let row=0;row<3;row++){
    const left=column*stride,top=(row-3)*depth/3;
-   block(left+1,top+1,stride-3,depth/3-4,3,(column+row)%2?'#718b96':'#67818e','#294050','#adc5ce');
-   line(left+9,top+11,left+16,top+11,'#364957',4);
+   block(left+1,top+1,stride-3,depth/3-4,3,(column+row)%2?'#3d4b56':'#37444f','#141c24','#8a9ba4');
+   line(left+9,top+11,left+16,top+11,'#1d2831',4);
   }
   box(-span,-48,2*span,39,'#273e4f',ink);
   g.save();g.translate(-span,-48);grid(2*span,39,20,'#5d7e8f');g.restore();
@@ -298,7 +302,7 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
   g.restore();
  }
  function fence(state,time){
-  const live=gate(state),next=live?0:gate({ticks:state.ticks+150-state.ticks%150});
+  const live=gate(state),next=live?0:gate({open:state.open,ticks:state.ticks+150-state.ticks%150});
   for(const side of signs){
    const left=side*GateX,on=left===live,preview=left===next;
    g.save();g.translate(left,0);
@@ -383,7 +387,8 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
    g.restore();
   }
  }
- function spillway(height,time){
+ function spillway(height,time,still){
+  if(still)time*=.2;
   const length=2*height,span=2*Channel;
   box(-Channel,-height,span,length,'#083d64');
   for(const side of signs){
@@ -391,7 +396,7 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
    box(-33,-height,33,length,'#031926ab');
    block(0,-height,56,length,7,'#344c5d');
    for(let top=-height;top<height;top+=96){
-    block(12,top+1,42,86,9,'#5a7687');
+    block(12,top+1,42,86,9,'#33475a');
     box(6,top+7,6,56,'#162d43');box(22,top+9,8,8,ink);
     box(54,top+12,7,46,'#55bfba');
    }
@@ -413,12 +418,12 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
     const wall=side*(Channel-3);
     polygon([wall,top-64,wall*.85,top-16,wall*.87,top-40,wall*.63,top+12,wall*.72,top-2,wall*.64,top+33,wall*.94,top-2,wall,top+29],'#c9f9ffac');
    }
-   polygon([-65,top-38,0,top,65,top-38,65,top-15,0,top+24,-65,top-15],'#7edfffad','#d9ffff',2.5);
+   if(!still)polygon([-65,top-38,0,top,65,top-38,65,top-15,0,top+24,-65,top-15],'#7edfffad','#d9ffff',2.5);
   }
   g.restore();
  }
- function turbine(ticks){
-  const age=ticks%145,live=age<106,turn=Math.floor(ticks/145)*(106*.061+39*.009)+min(age,106)*.061+max(0,age-106)*.009;
+ function turbine(ticks,sunk){
+  const age=ticks%145,live=!sunk&&age<106,turn=Math.floor(ticks/145)*(106*.061+39*.009)+min(age,106)*.061+max(0,age-106)*.009;
   const hue=live?'#95edff':'#517789';
   g.save();g.rotate(-turn*.34);
   for(let arm=0;arm<7;arm++){
@@ -458,6 +463,8 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
     ring(0,0,range+111,'#74ffd3a4',3,range+111,-half,half);g.restore();
    }
    flange(39,10,'#af9250');
+   if(sunk>=1){disc(0,0,22,'#1a2833','#61788a',3);g.restore();continue}
+   if(sunk){g.beginPath();g.rect(-60,-110,120,118);g.clip();g.translate(0,sunk*84)}
    block(-23,-60,46,61,11,'#253c49');box(-17,-56,10,52,'#61788a');
    stripes(-23,23,-40,20,gold,16);
    block(-31,-75,62,17,8,'#758d99');
@@ -468,7 +475,7 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
  function sinkingBoards(state,width,height,time){
   const platform=board(state),span=width-Bridge,depth=height-Bridge;
   for(const side of signs)for(const end of signs){
-   const live=side*end===platform.sign,down=live&&platform.down;
+   const live=!state.open&&side*end===platform.sign,down=live&&platform.down;
    const left=side<0?-width:Bridge,top=end<0?-height:Bridge;
    g.save();g.translate(left,top);
    box(0,0,span,depth,down?'#020e20':'#243b4a',ink,6);
@@ -513,12 +520,12 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
   }
   for(const axis of [0,1]){
    const length=axis?height:width;
-   g.save();g.rotate(axis*PI/2);box(-length,-Bridge,2*length,2*Bridge,'#304956');
+   g.save();g.rotate(axis*PI/2);box(-length,-Bridge,2*length,2*Bridge,'#1f2f3b');
    for(const side of signs){
     g.save();g.scale(side,1);
     for(let left=Bridge;left<length;left+=108){
      const size=min(107,length-left);
-     block(left,-Bridge+11,size,Bridge*2-28,8,'#425d6a','#112333','#758f9e');
+     block(left,-Bridge+11,size,Bridge*2-28,8,'#33495a','#0c1822','#6f8b9b');
      line(left+5,0,left+size-5,0,'#273d4c',4);
     }
     for(const end of signs){
@@ -529,7 +536,7 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
    }
    g.restore();
   }
-  block(-Bridge+5,-Bridge+5,2*Bridge-10,2*Bridge-19,9,'#466272');
+  block(-Bridge+5,-Bridge+5,2*Bridge-10,2*Bridge-19,9,'#364d5e');
   g.save();g.translate(-Bridge+14,-Bridge+14);grid(2*Bridge-28,2*Bridge-30,32,'#304957');g.restore();
  }
  const released=new WeakMap();
@@ -610,28 +617,30 @@ export function poolVisual({g,K,line,polygon,ring,glow}){
    // Keep the water's value range. Flood lighting comes from the actual jambs.
    for(const side of signs)glow(side*(width-71),-height+26,190,'#20bccf',.15,273);
    if(id==='B7'&&!run.hazards.some(item=>item.crest)){
-    ring(0,0,425,ink,21);ring(0,0,436,'#698b9f',2);
+    ring(0,0,425,'#07090d',21);ring(0,0,436,'#8a6a3a',2);
     for(let index=0;index<32;index++){
      const turn=index*tau/32;
-     ring(0,0,425,index%4?'#395568':'#b69c60',12,425,turn+.04,turn+.15);
+     ring(0,0,425,index%4?'#2a2f39':'#d6a045',12,425,turn+.04,turn+.15);
     }
    }
   }
+  if(state.calm){perimeter(state,width,height,'#ffb067',time,quality);g.restore();return}
+  const sunk=lowered(state,time);
   if(id==='A2')cryo(run,time);
   if(id==='A3')busbars(width,height,time);
   if(id==='A4')terrace(width,height,run.hazards.find(item=>item.crest));
   if(id==='A5')fence(state,time);
   if(id==='A6')vents(width,height,device,run.hazards.find(item=>item.steam));
   if(id==='A7')interlock(device,ticks,time);
-  if(id==='B1')spillway(height,time);
+  if(id==='B1')spillway(height,time,state.open);
   if(id==='B2')for(const buoy of Buoys){
    g.drawImage(basinMaterial('pressureHousing',quality),buoy.x-54,buoy.y-54,108,108);
    ring(buoy.x,buoy.y,39,'#6e93ab',2);
   }
-  if(id==='B3')turbine(ticks);
+  if(id==='B3')turbine(ticks,sunk);
   if(id==='B5')sinkingBoards(state,width,height,time);
-  if(id==='B6')diversion(run,width,time);
-  perimeter(state,width,height,row.color,time,quality);g.restore();
+  if(id==='B6'&&!state.open)diversion(run,width,time);
+  perimeter(state,width,height,frame(row.color,id==='B7'?2:row.pool-1),time,quality);g.restore();
  }
  return floor;
 }

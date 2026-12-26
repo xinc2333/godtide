@@ -90,12 +90,12 @@ export function locomotion(legs,solve){
     const swingHeight=planted?rollLift:max(.16,min(16,lift*(1+.13*(keys?.[offset+1]??0))+1.3*(1-ease(swing/.18))+.72*ease((swing-.83)/.17)));
     const rollPitch=-.174*heel+toe-.174*ease((swing-.61)/.39)+.2*sin(tau*swing)*air;
     if(active)rot=max(-.41,min(.87,rollPitch*(.63+.37*abs(forward))*(forward<0?-1:1)+air*(keys?.[offset-3]??0)*.08));
-    const goal=active?gait:V(s*(9.46+2.34*abs(stance)),0,s*8.5+stance*(i?8:-3.8));
+    const goal=active?gait:V(s*(11.3+2.34*abs(stance)),0,s*11.2+stance*(i?8:-3.8));
     goal.y=f.bottom(rot)+swingHeight;
     let anchor=planted&&same&&f.anchor;
     if(anchor){
      const local=anchor.clone().sub(ground).applyQuaternion(rootInv);
-     const stretched=!active&&Math.hypot(local.x-s*7,local.z)>13;
+     const stretched=!active&&Math.hypot(local.x-s*8.6,local.z)>15.2;
      const crossed=local.x*s<-.6-12*across*across;
      if(local.distanceTo(goal)>(active&&!last?11:21)||crossed||stretched||abs(angle(f.heading-root.rotation.y))>1.15){
       anchor=null;f.release=0;f.depart=local.clone();

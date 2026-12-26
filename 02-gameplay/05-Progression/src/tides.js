@@ -1,4 +1,5 @@
 import { speedFactor, wetSection } from '../../../03-world/07-Environment/src/pool-geometry.js';
+import { Boons } from './rogue-boons.js';
 const Tides=(()=>{
  const {hypot,min,max,exp,cos,sin,atan2,round}=Math;
  const rules=Object.freeze({
@@ -36,7 +37,7 @@ const Tides=(()=>{
   const p=r.p;
   if(!d){p.vx=p.vy=0;p.moving=false;return}
   const speed=(r.practice&&!r.trial||p.slow?133:p.speed)*(p.attack>0&&r.weapon===0?.73:1);
-  const multiplier=speedFactor(r.levelState,p,heading);
+  const multiplier=speedFactor(r.levelState,p,heading)*(r.rogue?Boons.pace(r):1);
   const vx=cos(heading)*speed*multiplier,vy=sin(heading)*speed*multiplier;
   const f=!p.vx&&!p.vy?1:1-exp(-dt*((p.vx*vx+p.vy*vy)<0?83:43));
   p.vx=(1-f)*(p.vx||0)+f*vx;p.vy=(1-f)*(p.vy||0)+f*vy;

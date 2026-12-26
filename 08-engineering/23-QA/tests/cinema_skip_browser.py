@@ -114,7 +114,7 @@ def skip(page, index, action):
     if index:
         page.wait_for_selector('#overlay[data-menu="result"][data-outcome="win"]')
     else:
-        page.wait_for_function('GodtideCore.getState().run.levelState.ticks>=6')
+        page.wait_for_function('GodtideCore.getState().run.time>=.1')
     if action in PADS:
         buttons(page, chord, False)
     elif action not in ('screen', 'button'):
@@ -214,7 +214,7 @@ def boundaries(browser, url, save, through):
         playing(page, 0)
         page.keyboard.press('NumpadEnter')
         page.keyboard.press('Escape')
-        assert page.is_visible('#overlay[data-menu=pause]')
+        assert page.is_visible('#overlay[data-menu=voyage]')
         assert page.evaluate('ends') == [[0, 'skipped']]
         page.evaluate('GodtideCore.saveAndReturnHome(true)')
         page.click('#start')
@@ -241,7 +241,7 @@ def boundaries(browser, url, save, through):
             playing(page, 0)
             page.mouse.move(487, 251)
             page.mouse.down()
-            page.wait_for_function('GodtideCore.getState().run.levelState.ticks>=6', timeout=25000)
+            page.wait_for_function('GodtideCore.getState().run.time>=.1', timeout=25000)
             page.mouse.up()
             assert page.evaluate('ends') == [[0, 'ended']]
             assert page.evaluate('!GodtideCore.getState().run.fight.hold && !moves.includes("shot")')

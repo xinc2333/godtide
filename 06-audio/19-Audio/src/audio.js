@@ -1,4 +1,6 @@
-import recordings from '../assets/foley.json' with {type:'json'};
+import { toBuffer } from './dsp.js';
+import { names, render } from './foley.js';
+import { device } from './device.js';
 import { presentationAudio } from '../../../04-art/11-Animation/src/feedback.js';
 function createSfx(){
  let tailFilter,lowHealth=false,detail,danger=false,bellHazard;
@@ -25,18 +27,19 @@ function createSfx(){
  };
  let ctx,master,buffer,bus,send,sfx=.78,started=false;
  const decoded=new Map();
- const last={},note={start:157,upgrade:784,level:528,pickup:880,win:392,death:98,boss:73,phase:110};
+ const last={},limits={crystal:.12,boonProc:.17,mend:.5,flowUp:.2,flowLost:.3,wardenCast:.4,champion:.5,roomEnter:.4},note={start:157,upgrade:784,level:528,pickup:880,win:392,death:98,boss:73,phase:110};
+ function sample(name){
+  if(!decoded.has(name))decoded.set(name,toBuffer(ctx,render(name)));
+  return decoded.get(name);
+ }
+ // The set is computed one piece at a time after the first gesture; a cue that comes sooner builds its own.
+ function prepare(left){
+  const name=left.find(item=>!decoded.has(item));
+  if(name){sample(name);setTimeout(prepare,24,left)}
+ }
  function foley(name,amp,rate,delay=0){
-  if(!recordings[name])return;
-  if(!decoded.has(name)){
-   const pcm=Int16Array.from(new Int16Array(Uint8Array.from(atob(recordings[name]),c=>c.charCodeAt(0)).buffer));
-   const mono=ctx.createBuffer(1,pcm.length,24000);
-   const samples=mono.getChannelData(0);
-   for(let i=0;i<pcm.length;i++)samples[i]=pcm[i]/32768;
-   decoded.set(name,mono)
-  }
   const v=ctx.createGain(),a=ctx.createBufferSource();
-  a.buffer=decoded.get(name);v.gain.value=amp;a.playbackRate.value=rate;
+  a.buffer=sample(name);v.gain.value=amp;a.playbackRate.value=rate;
   a.connect(v);v.connect(bus||master);a.start(ctx.currentTime+delay)
  }
  function unlock(){
@@ -44,8 +47,8 @@ function createSfx(){
   // shared input gesture even when the player disabled effects.
   if(!sfx)return;
   if(!started){
-   started=true;
-   ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();
+   ctx=device.open();if(!ctx)return;
+   started=true;master=ctx.createGain();
    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=10;comp.ratio.value=6;comp.attack.value=.002;comp.release.value=.23;
    master.connect(comp);comp.connect(ctx.destination);master.gain.value=sfx*.78;
    // Short filtered echoes preserve transients and give the larger casts room to decay.
@@ -58,8 +61,9 @@ function createSfx(){
    send.connect(delay);delay.connect(low);low.connect(tailFilter);low.connect(feedback);feedback.connect(delay);
    buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
    const a=buffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+   setTimeout(prepare,60,names);
   }
-  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+  device.open()
  }
  function voice(hz,end,amp,len,kind='sine',delay=0,atk=.003){
   const start=ctx.currentTime+delay,v=ctx.createGain();
@@ -90,7 +94,7 @@ function createSfx(){
  };
  const warningBucket=(evt)=>warningType(evt)+':'+warningSector(evt);
  function play(k,evt){
-  if(!ctx||!sfx)return;
+  if(!started||!sfx)return;
   if(k==='footfall'&&!evt?.grounded)return;
   if(k==='drawReady'&&evt?.arm!==1)return;
   if(k==='technique'&&evt?.number!==28)return;
@@ -105,14 +109,15 @@ function createSfx(){
    if(recent<.11&&last.warnSector&&last.warnSector!==sector)return;
    last[bucket]=t;last.warnAny=t;last.warnSector=sector;
   }else{
-   const key=k==='heartbeat'&&evt?.second?'dub':k==='hit'&&!evt?.plate&&(evt?.crit||evt?.heavy||evt?.ultimate)?'crit':k;
-   const gap=k==='heartbeat'?.89:k==='kill'?.14:k==='shellBreak'||key==='crit'?.098:.061;
+   const key=k==='heartbeat'&&evt?.second?'dub':k==='hit'&&!evt?.plate&&(evt?.crit||evt?.heavy||evt?.ultimate)?'crit':k==='boonProc'?k+evt?.kind:k;
+   const gap=limits[k]||(k==='heartbeat'?.89:k==='kill'?.14:k==='shellBreak'||key==='crit'?.098:.061);
    if(t-(last[key]??-1)<gap)return;
    last[key]=t;
   }
-  const space=['warn','gateFinish','shellBreak','executable','barrier','awaken','surge','bell','ult','perfect','win','elite','beam'].includes(k);
+  const space=['warn','gateFinish','shellBreak','executable','barrier','awaken','surge','bell','ult','perfect','win','elite','beam',
+   'roomEnter','lootDrop','gateOpen','gateChosen','relicGain','champion','bossEnter','wardenEnter','wardenPhase','fortune'].includes(k);
   const destination=k==='footfall'||k==='kill'||k==='spawn'||k==='dash'?tailFilter:
-   ['hit','crit','boom','chip','chain','shot','gleam','windup','cast','slash','heavy','charge'].includes(k)?detail:master;
+   ['hit','crit','boom','chip','chain','shot','gleam','windup','cast','slash','heavy','charge','boonProc','crystal','mend','flowUp','flowLost','wardenCast'].includes(k)?detail:master;
   bus=destination;
   if(space||evt&&Math.abs(evt.x)>140&&!['warn','spawn'].includes(k)){
    bus=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
@@ -138,6 +143,69 @@ function createSfx(){
    return
   }
   switch(k){
+   // The route: doors, goods and omens. Low metal for places, high crystal for gains.
+   case 'roomEnter':
+    if(['dock','shop','camp','event','vault'].includes(evt?.kind)){
+     air(420,1180,.2,1.1);bell(293.66,.07,1.5,.12);bell(440,.05,1.7,.3);foley('plate',.12,.8,.05);break;
+    }
+    foley('result',.34,evt?.act?.72:.84);air(290,1250,.3,.95,.05);bell(evt?.act?73.4:110,.14,1.5,.04);
+    if(['elite','warden','boss'].includes(evt?.kind))bell(155.56,.11,1.7,.24);break;
+   case 'lootDrop':{
+    const wait=t-Math.max(last.relicGain??-9,last.level??-9)<.1?.4:0;
+    foley('land',.2,1.18,wait);foley('chime',.13,.94,wait+.06);
+    bell(587.33,.1,.9,wait+.1);bell(880,.085,1.15,wait+.22);air(900,4600,.09,.5,wait+.08);break;
+   }
+   case 'lootTaken':
+    foley('catch',.24,1.12);bell(880,.09,.4,.02);bell(1174.66,.1,.75,.1);air(1200,5200,.13,.24);break;
+   case 'gateOpen':
+    // A resting place already stands open: only the last settling of its doors is heard.
+    if(t-(last.roomEnter??-9)<.4){foley('gate',.16,1.15,.25);break}
+    foley('gate',.62,.94);air(260,900,.13,1.5,.3);bell(146.83,.07,1.8,1.22);break;
+   case 'gateChosen':
+    foley('gate',.2,1.7);punch(.34,.42);air(3400,240,.32,.62,.04);bell(293.66,.1,1,.06);bell(440,.075,1.2,.17);break;
+   case 'stationOpen':
+    if(evt?.kind==='shop'){foley('catch',.2,.92);foley('gem',.3,1);foley('gem',.24,1.26,.11);bell(440,.05,.7,.05)}
+    else if(evt?.kind==='camp'){foley('spark',.13,.55);air(700,1900,.12,.7);bell(220,.1,1.2,.04);bell(329.63,.07,1.3,.16)}
+    else if(evt?.kind==='vault'){foley('ratchet',.26,.74);foley('result',.24,1.1,.2);foley('scrape',.14,.6,.12);bell(293.66,.08,1.2,.24)}
+    else{bell(311.13,.09,1.5);bell(439,.08,1.7,.13);voice(155,164,.09,1.1,'sine',0,.3);air(300,1500,.09,1,.1)}break;
+   case 'purchase':foley('gem',.23,.94);foley('gem',.19,1.19,.07);foley('catch',.11,1.3,.13);break;
+   case 'crystal':foley('gem',Math.min(.2,.1+(evt?.amount||0)*.003),(.9+Math.random()*.22)*((evt?.amount||0)>20?.84:1));break;
+   case 'relicGain':{
+    const wait=t-(last.purchase??-9)<.1?.2:0;
+    foley('chime',.24,.78,wait);foley('land',.16,.9,wait);
+    for(let j=0;j<4;j++)bell([293.66,440,466.16,587.33][j],.12-.012*j,1.35,wait+.02+j*.095);
+    air(500,3600,.13,.8,wait);break;
+   }
+   case 'boonProc':
+    switch(evt?.kind){
+     case 'ice':air(6900,2500,.12,.17);bell(1864.7*rand,.045,.32);bell(2793,.026,.24,.03);break;
+     case 'bolt':foley('spark',.15,1.42*rand);voice(2400,300,.06,.09,'triangle',0,.001);break;
+     case 'blood':voice(150*rand,58,.21,.2);air(820,210,.24,.18);break;
+     case 'shield':bell(698.46,.075,.42);air(1900,700,.1,.13);foley('catch',.08,.8);break;
+     case 'star':bell(1567.98*rand,.045,.44);bell(2349.3*rand,.034,.4,.045);break;
+     default:air(1500,240,.31,.27);voice(124*rand,48,.2,.21);air(5200,2600,.1,.1,.03);
+    }break;
+   case 'flowUp':{
+    const f=[293.66,349.23,440,587.33][Math.max(0,Math.min(3,evt?.level||1))];
+    air(500,1700+700*(evt?.level||1),.15,.36);voice(f*.5,f,.085,.3,'triangle',0,.09);
+    bell(f,.085,.62,.08);if(evt?.level===3){bell(f*1.5,.075,.9,.16);bell(f*2,.06,1.1,.24);foley('chime',.09,.8,.1)}break;
+   }
+   case 'flowLost':voice(330,142,.13,.42,'triangle',0,.01);air(1700,230,.17,.45);bell(311.13,.05,.5,.03);break;
+   case 'champion':foley('horn',.4,1.5);foley('ratchet',.24,.7);bell(155.56,.16,1.3,.05);punch(.36,.6);break;
+   case 'bossEnter':
+    foley('horn',.62,.75);foley('horn',.3,1.06,.42);punch(.62,1.1);air(420,72,.36,1.5,.05);bell(73.42,.24,1.9,.04);foley('scrape',.26,.5,.3);break;
+   case 'wardenEnter':
+    foley('horn',.58,.94);foley('gate',.3,.8,.1);punch(.56,.9);bell(110,.19,1.6,.05);bell(116.54,.12,1.5,.3);break;
+   case 'wardenPhase':
+    foley('burst',.32,.76);foley('horn',.55,1,.12);punch(.6,.8);air(5200,190,.34,.8);bell(155.56,.18,1.4,.1);bell(233.08,.1,1.1,.22);break;
+   case 'wardenCast':{
+    const p=evt?.pattern||0;
+    foley(['ratchet','scrape','links'][p]||'ratchet',[.26,.32,.26][p],[.6,.52,.74][p]);
+    voice([54,72,96][p],[138,196,164][p],.17,.62,'triangle',.03,.32);air(230,[900,1500,2100][p],.15,.6,.06);break;
+   }
+   case 'reroll':foley('links',.2,1.12);air(2600,900,.12,.22,.05);break;
+   case 'fortune':foley('pour',.24,.92);bell(293.66,.08,1,.06);bell(440,.07,1.1,.2);bell(622.25,.05,1.2,.36);break;
+   case 'mend':foley('pour',.09,1.35);bell(587.33,.05,.5,.02);bell(880,.045,.66,.12);break;
    case 'heartbeat':{
     const second=evt?.second;
     voice(second?89:78,second?51:41,second?.104:.155,second?.14:.21,'sine',0,.018);
@@ -315,7 +383,16 @@ function createSfx(){
     break
    }
    case 'hurt':voice(208,48,.31,.38,'triangle');air(540,110,.57,.45);punch(.51);voice(87,39,.34,.49,'sine',.034,.009);break;
-   case 'kill':case 'elite':air(910,144,.29,.28);bell(370*rand,.04,.52);if(k==='elite')punch(.46,.54);break;
+   case 'kill':case 'elite':{
+    air(910,144,.29,.28);bell(370*rand,.04,.52);if(k==='elite')punch(.46,.54);
+    if(evt?.sluice&&!evt.crown){
+     // Lands with the furnace blast on screen: a low body, a torn plate, then ash.
+     const wait=evt.kind===1?.17:.27,size=evt.shellMax?1.2:evt.kind===1?.74:1;
+     punch(.36*size,.46,wait);voice(64*rand,29,.3*size,.62,'sine',wait);
+     air(3100,210,.2*size,.33,wait+.012);bell(212*rand,.052*size,.5,wait+.03);
+    }
+    break;
+   }
    case 'warn':{
     const sector=warningSector(evt),type=warningType(evt),index=['circle','ring','line','tide','meteor','magma','ice','generic'].indexOf(type);
     const base=(sector==='left'?250:sector==='right'?390:315)+(index<0?0:index*13);
@@ -326,6 +403,13 @@ function createSfx(){
    case 'slam':case 'boom':punch(.52,.58);air(1270,63,.45,.74);break;
    case 'captain':case 'fury':punch(.58,.93);bell(147,.19,1.21);air(525,61,.46,.97);break;
    case 'chip':air(2147,209,.22,.15);bell(372*rand,.066,.39);break;
+   // Menu cues stay short, dry and quieter than any combat sound.
+   case 'uiMove':voice(1520,1240,.03,.042,'triangle',0,.001);air(5400,2700,.026,.02,0);break;
+   case 'uiTick':voice(1930,1710,.022,.026,'triangle',0,.001);break;
+   case 'uiPress':foley('catch',.085,1.55);voice(640,430,.062,.07,'triangle',0,.001);break;
+   case 'uiBack':voice(505,292,.066,.095,'triangle',0,.001);air(1850,560,.048,.06);break;
+   case 'uiConfirm':foley('ratchet',.17,1.24);voice(148,74,.11,.12);bell(587,.062,.34,.012);bell(880,.046,.42,.055);break;
+   case 'uiClaim':foley('ratchet',.2,1.08);punch(.17,.2);air(900,4200,.11,.26,.03);break;
    case 'chain':air(4910,730,.33,.24);voice(2100,170,.066,.16,'triangle');break;
   }
  }

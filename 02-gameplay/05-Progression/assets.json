@@ -1,5 +1,15 @@
 [
   {
+    "path": "02-gameplay/05-Progression/data/rogue-balance.json",
+    "bytes": 1230,
+    "sha256": "34998d73b400df87c0cabd458932901db10b9956fa0a3e4697e0dd38a6bcb9b5"
+  },
+  {
+    "path": "02-gameplay/05-Progression/data/rogue.json",
+    "bytes": 16806,
+    "sha256": "620229061b3dd08137f16e34c50af82a6a456096d4590170e8a6242a0e4d8966"
+  },
+  {
     "path": "02-gameplay/05-Progression/data/upgrades.json",
     "bytes": 2386,
     "sha256": "fad6cec1036d90661ade3b51ecde564e3195c2af87db71c71c1d8a6eb9f708a1"

@@ -4,6 +4,7 @@ import { contains, field, fireBolt, shoot, target } from './projectiles.js';
 import { Tune, Extended, Strike } from '../../06-Balance/src/balance.js';
 import { Enc } from '../../../01-foundation/01-Core/src/systems.js';
 import { Tides } from '../../05-Progression/src/tides.js';
+import { Boons } from '../../05-Progression/src/rogue-boons.js';
 import { specialMods } from '../../05-Progression/src/run.js';
 import { play, point } from './sequence.js';
 import { contact, slideMove } from './contact.js';
@@ -87,6 +88,7 @@ function bladeContact(r,p,a){
  if(p.rushStrike)event(r,'rushStrike',p,{a,r:radius},cyan);
  if(heavy&&g[0])for(let j=0;j<g[0];j++)shoot(r,p,a+(j-(g[0]-1)/2)*.341,624,32,Tune.runeHit[0],false,gold,'wave',15);
  event(r,heavy?'heavy':'slash',p,{a,r:radius},heavy?'#ff8730':gold);
+ if(r.rogue)Boons.swing(r,a);
  const inArc=v=>dist(v,p)<=radius+v.r&&(heavy||cos(angle(p,v)-a)>.137);
  Enc.smash(r,inArc,heavy?172:92);
  for(const o of r.enemies)if(inArc(o)){
@@ -168,6 +170,7 @@ function controls(r,s,dt){
   const incoming=clashTarget(r,Strike.dodge);
   if(incoming)hurt(r,0,incoming.h);
   event(r,'dash',p,{r:162,a:heading},cyan);
+  if(r.rogue)Boons.dash(r,heading);
   if(w===2&&g[2])field(r,p,193,117*g[2],violet,.51,true,0,state?'R08':'');
   if(b[6])nova(r,p,167,b[6],cyan,0,1.55);
   if(r.sets[4]>=3)shield(r,r.mode==='extended'?Extended.resonance.dashShield:5);
@@ -176,6 +179,7 @@ function controls(r,s,dt){
  p.moving=!!d;p.stride=heading;
  if(p.dashing>0){Tides.dash(p,dt,movePlayer);return}
  p.rushWindow=wasDashing?.2:max(0,(p.rushWindow||0)-dt);
+ if(wasDashing&&r.rogue)Boons.land(r);
  if(wasDashing&&w===0&&g[2]){
   nova(r,p,177,84*g[2],red);event(r,'heavy',p,{a:p.dashAngle,r:177},red)
  }
@@ -199,6 +203,7 @@ function controls(r,s,dt){
   if(w===1)for(let j=0;j<9;j++)field(r,at(q,j*2.4,37),248,Strike.ultimate[1],cyan,.14+.176*j,false,0,'rain');
   if(w===2)nova(r,p,2090,Strike.ultimate[2],violet,1.4,0,true);
   if(state)state.damageType=null;
+  if(r.rogue)Boons.ultimate(r);
   event(r,'ult',w===1?q:p,{a,r:294,sx,sy,arm:w},[gold,cyan,violet][w]);return
  }
  if(pending?.kind==='skill'||s.special&&p.cd<=0){
@@ -228,7 +233,7 @@ function controls(r,s,dt){
   if(w===2){
    if(state){state.well=++state.serial;state.wellAge=0;r.orders=r.orders.filter(order=>!order.fieldId)}
    for(let k=0;k<8;k++){
-    field(r,q,192,Strike.special[2],violet,.075+.285*k,false,0,'sink');
+    field(r,q,192,Strike.special[2]*(r.rogue?Boons.well(r):1),violet,.075+.285*k,false,0,'sink');
     if(state)r.hazards.at(-1).wellId=state.well;
    }
    r.orders.push({team:'hero',type:'gravity',x:q.x,y:q.y,t:2.31});
@@ -281,6 +286,7 @@ function releaseBolt(r,a,q,id){
    event(r,'beam',p,r.fight?{a,len:h.len}:{a},cyan)
   }
  }else{
+  if(r.rogue)Boons.cast(r);
   event(r,'cast',q,{a},violet);field(r,q,119,Strike.ring,violet,.15);
   if(r.fight)Object.assign(r.hazards.at(-1),{castId:id,third:p.combo===3});
   if(g[0])field(r,q,143,6+36*g[0],violet,.443,true,0,r.fight?'R06':'')

@@ -101,7 +101,7 @@ export function terrainMove(run,dt,previous){
  const state=run.levelState;
  for(const actor of [run.p,...run.enemies]){
   if(actor.dead)continue;
-  if(state.id==='B3'&&state.ticks%145<106&&!actor.dashing&&!actor.spawn){
+  if(state.id==='B3'&&!state.open&&state.ticks%145<106&&!actor.dashing&&!actor.spawn){
    const range=Math.hypot(actor.x,actor.y);
    if(range<420&&range>10&&!Posts.some(post=>segment(center,actor,post,39))){
     const step=terrain.suction*dt/range;actor.x-=actor.x*step;actor.y-=actor.y*step;

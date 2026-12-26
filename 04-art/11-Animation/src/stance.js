@@ -55,8 +55,8 @@ export function linkage(upper,lower,shoe,hip,to,bend,bias=0){
 export function mounting(body,x,y,z){
  return V(x,y,z).applyQuaternion(body.quaternion).add(body.position)
 }
-export function limb(parent,joint,box,band,side,light=false,quad=false){
- const size=quad?3.55:light?4.21:7.2,steel=0x546378,black=0x151c29,gun=0x2c384a;
+export function limb(parent,joint,box,band,side,light=false,quad=false,tone={}){
+ const size=quad?3.55:light?4.21:7.2,{plate:steel=0x546378,ink:black=0x151c29,hull:gun=0x2c384a,mark:stripe=0xe6a512}=tone;
  const build=(lower)=>{
   const node=joint(parent),bar=joint(node);
   // Unit-height parts telescope between the two rigid pivot blocks.
@@ -67,7 +67,7 @@ export function limb(parent,joint,box,band,side,light=false,quad=false){
    box(bar,gun,0,-.55,.11*size,size*1.86,.65,size*1.88);
    box(bar,steel,0,-.56,size*1.06,size*1.44,.64,.18*size);
    box(bar,black,0,-.48,size*1.2,size*.79,.44,.2*size);
-   box(bar,0xff4c14,0,-.48,size*1.32,size*.32,.29,.12*size);
+   box(bar,stripe,0,-.48,size*1.32,size*.32,.29,.12*size);
    for(const sign of [-1,1]){
     const hub=joint(node,sign*size*.69,0,0);hub.rotation.z=-sign*Math.PI*.5;
     band(hub,black,0,size*.87,size*.87,size*.57,1);

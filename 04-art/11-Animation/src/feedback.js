@@ -1,9 +1,13 @@
+import {moodOf} from '../../12-Rendering/src/actor-light.js';
 const impacts=new Map();
 export const presentationAudio={};
 export const rimPalette={};
+// The light the cast stands in, chosen from the room on simulation steps.
+export const stageLight={mood:'dusk'};
 // Called on simulation steps, even when several are consumed by one display
 // frame. The second bell is created with the first but has a later visual lead.
 export function presentThreats(run){
+ const mood=moodOf(run);if(mood&&mood!==stageLight.mood){stageLight.mood=mood;version++}
  const live=run?.status==='play'&&!run.execution;
  const visible=h=>h.hostile&&!h.done&&(!h.lead||h.delay<=h.lead);
  const danger=!!(live&&(run.hazards.some(visible)||run.shots.some(s=>s.hostile)));
@@ -13,6 +17,7 @@ export function presentThreats(run){
  presentationAudio.threat?.(danger,bell);
  return danger;
 }
+const flare=3.6/60;
 let clock=0,version=0,enabled=true,finisher=-1;
 
 export function resetImpacts(){
@@ -24,7 +29,7 @@ export function registerImpact(event,run){
  if(!player&&!finish&&!broken&&!(event.type==='hit'&&event.value>0))return;
  const id=player?0:finish?run.execution?.id:event.id;
  if(id==null)return;
- const power=finish?.16:broken||event.broken?.13:event.heavy||event.ultimate?.11:event.crit?.1:.06;
+ const power=finish?.16:broken||event.broken?.13:event.heavy||event.ultimate?.13:event.crit?.115:.078;
  const prior=impacts.get(id);
  if(prior?.start===clock&&prior.power>=power)return;
  const normal=event.surface;
@@ -42,12 +47,15 @@ export function endDisplay(delta){
  for(const [id,impact] of impacts){
   const age=clock-impact.start;
   if(age>=.32)impacts.delete(id);
-  if(age>=2/60-1e-6&&age-delta<2/60-1e-6)version++;
+  if(age-delta<flare&&Math.floor(age*60+1e-6)!==Math.floor((age-delta)*60+1e-6))version++;
  }
 }
+// A hit heats the plates: full for a frame and a half, then gone within two more.
 export function whiteFlash(id){
  const impact=impacts.get(id);
- return enabled&&impact&&clock-impact.start<2/60-1e-6?1:0;
+ if(!enabled||!impact)return 0;
+ const age=clock-impact.start;
+ return age<1.5/60?1:Math.max(0,1-(age-1.5/60)/(flare-1.5/60))
 }
 export function finishGlint(){
  return enabled&&finisher>=0?Math.max(0,1-Math.max(0,clock-finisher-.1)/.01):0;
@@ -56,15 +64,6 @@ export function recoilPose(actor,enemy){
  const torso=actor.weak.target?.parent;
  if(!torso||torso===actor.pivot)return;
  torso.scale.setScalar(1);
- if(enemy.wind>0&&!enemy.stun&&!enemy.dead){
-  const tension=Math.min(1,(enemy.windMax-enemy.wind)*10);
-  const snap=Math.min(1,enemy.wind/(enemy.crown?.067:.05));
-  const draw=tension*snap*snap*(3-2*snap);
-  const turn=enemy.pattern==='bar'||enemy.pattern==='cleave'||enemy.pattern==='return';
-  torso.rotation.x+=draw*(enemy.kind===1?.26:enemy.kind===2?-.17:enemy.crown?-.21:-.27);
-  torso.rotation.y+=draw*(turn?(enemy.pattern==='return'?-.46:.46):enemy.kind===2?.17:0);
-  if(enemy.kind===1)torso.rotation.z+=draw*(enemy.pattern==='bite'?.21:0);
- }
  const impact=impacts.get(enemy.id);
  if(!impact||!enabled||enemy.dead||!actor.weak.target)return;
  const age=clock-impact.start,phase=(age-.05)/.13;

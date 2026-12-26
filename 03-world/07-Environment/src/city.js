@@ -43,29 +43,19 @@ const City=({g,K,shadow,glow,streak,line,dot,clamp})=>{
  function floor(r,t,dt,events,X,Y,rich){
   for(const e of events)emit(e,t);
   const state=r.levelState;
-  if(state?.id&&state.id!=='B4'){
+  if(state?.id){
    const {x:w,y:h}=bounds(state);
    g.save();g.scale(1,K);
    if(state.pool===2){
-    basinSurface(g,w,h,t,rich);
+    if(state.id!=='B7')basinSurface(g,w,h,t,false,.1);
    }else if(state.id==='A4'||state.id==='A1'||state.id==='A6'){
     const top=state.id==='A4'?-139:-h;
     g.beginPath();g.rect(-w,top,2*w,h-top);g.clip();
-    basinSurface(g,w,h,t,rich,false);
+    basinSurface(g,w,h,t,false,.07);
    }
    g.restore()
   }
   residue(t);
-  if(rich&&state?.pool!==2){
-   // Broken reflections at the foot of the upstream lamps.
-   g.save();g.globalCompositeOperation='screen';
-   for(let i=0;i<56;i++){
-    const side=i%2?1:-1,x=side*(288+seed(i)*543),y=744*seed(i+448)-350;
-    const v=sin(t*1.6+x*.018+y*.13)+sin(x*.04-.8*t);
-    if(v<.3)continue;
-    g.globalAlpha=.085*v;g.drawImage(dot(r.zone===0?sun:cold),x-71+sin(t+i)*14,y,142,4+v*1.3)
-   }g.restore()
-  }
  }
  function air(r,t,dt,rich){
   const p=r.p;

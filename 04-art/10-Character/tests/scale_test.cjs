@@ -5,7 +5,7 @@ const source=fs.readFileSync('04-art/12-Rendering/src/actor-renderer.js','utf8')
 const glue=`
 export function actors(){
  const scene=new T.Scene(),spawn=foundry({seraph,dress:studio(T,material),T,joint,part,profile,spike,box,oval,band,tube,merge});
- return {T,hero:model(scene,{}),cast:[1,2,0,0,3].map(i=>spawn(scene,i))}
+ return {T,hero:model(scene,{}),cast:[1,2,0,'plated',3].map(i=>spawn(scene,i))}
 }`;
 const b=buildSync({stdin:{contents:source+glue,resolveDir:path.resolve('04-art/12-Rendering/src')},bundle:true,loader:{'.bin':'base64'},write:false,format:'cjs',platform:'node'});
 const m={exports:{}};new Function('module','exports','require',b.outputFiles[0].text)(m,m.exports,require);
@@ -53,7 +53,10 @@ cast.forEach(({pivot,weak,pose},i)=>{
  pivot.visible=true;
  pose(who,0,fit);
  const idle=bounds(pivot,fit.scale,i+1);
- const height=who.crown?r(bounds(pivot.getObjectByName('heart'),fit.scale).height):idle.height;
+ // Height is the body's own: a staff, a tail or a raised hammer does not make a machine taller.
+ const gear=weak.gear||[];for(const node of gear)node.visible=false;
+ const body=bounds(pivot,fit.scale);for(const node of gear)node.visible=true;
+ const height=who.crown?r(bounds(pivot.getObjectByName('heart'),fit.scale).height):body.height;
  let floor=Infinity,contact=0,penetration=0,minInset=Infinity,lowest=Infinity,samples=0,worst=null;
  const {tile,base,density}=Launcher.cell(who);
  function sample(data,t){

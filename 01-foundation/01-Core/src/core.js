@@ -1,3 +1,4 @@
+import { createGlide, pace, settle } from './glide.js';
 import {Engine} from './engine.js';
 import { progress } from '../../../03-world/08-Level/src/progress.js';
 import {Sound} from './sound.js';
@@ -13,8 +14,10 @@ import {mountInterface} from '@gt/ui';
 import {Bindings} from '../../../07-ux/21-Interaction/src/bindings.js';
 import {Strike} from '../../../02-gameplay/06-Balance/src/balance.js';
 import {computeScore,extractRunMetrics,SCORE_RULES} from '../../../02-gameplay/05-Progression/src/score.js';
+import {createJournal} from '../../../02-gameplay/05-Progression/src/journal.js';
 import {ROOM_NOTES} from '../../../05-media/17-Localization/src/hints.js';
 import {createCinema} from '@gt/cg';
+import {aspectCost,forgeAspect,selectAspect,setSeal} from '../../../02-gameplay/05-Progression/src/rogue-meta.js';
 
 const DEFAULT_SETTINGS=Vault.defaults;
 const state={meta:Engine.meta(),settings:{...DEFAULT_SETTINGS},run:null,court:null,savedRun:null,mode:'loading',loaded:false,paused:false,inputBlocked:false};
@@ -22,6 +25,13 @@ try{
  const saved=localStorage.getItem(Vault.slot);
  if(saved)Object.assign(state,Vault.unpack(saved))
 }catch(error){console.warn('无法读取本地记录',error)}
+// Battle notes only watch. A fault in them is reported once and then the game goes on without them.
+const journal=createJournal({storage:localStorage,probe:()=>({screen:[innerWidth,innerHeight,devicePixelRatio],quality:state.settings.quality,assist:state.settings.assist,pad:[...navigator.getGamepads?.()||[]].some(Boolean)})});
+let deaf=false;
+function note(act,...args){
+ if(deaf)return null;
+ try{return journal[act](...args)}catch(error){deaf=true;console.warn('战报停止记录',error);return null}
+}
 const keys=new Set(),queue={},mouse={seen:false,down:false};
 
 const listeners=new Map();
@@ -36,7 +46,8 @@ const DEATH_SETTLE=1.05;
 let choiceDelay=0;
 let deathDelay=0,lastFatal=null,heartbeat=0;
 let lastTime=0,elapsed=0,checkpoint=0,fire=false,slow=0;
-function resetClock(){lastTime=performance.now();elapsed=0}
+const glide=createGlide();
+function resetClock(){lastTime=performance.now();elapsed=0;glide.clear()}
 function clearInput(reason){
  const run=state.run||state.court;
  if(reason==='cancel'&&run?.mode==='extended'&&run.weapon===1&&run.fight){
@@ -68,6 +79,7 @@ function syncModeEvent(){
 function save(){
  try{localStorage.setItem(Vault.slot,Vault.pack(state))}
  catch(error){console.warn('无法写入本地记录',error)}
+ note('store');
 }
 function enter(active,cut){
  deathDelay=heartbeat=0;lastFatal=null;
@@ -75,14 +87,14 @@ function enter(active,cut){
  Sound.unlock();Sound.zone(Sound.movement(active));Sound.play('start');
  canvasEl().hidden=false;View.clear();
  if(cut&&state.settings.cinematics)emit('cinematicSuggested',cut);
- else if(active.levelState&&!active.execution&&progress(active).stage===14)warmCut(CINEMATICS[1]);
+ else if(active.levelState&&!active.execution&&(active.rogue?active.rogue.kind==='boss':progress(active).stage===14))warmCut(CINEMATICS[1]);
  if(!cinema?.current)View.render(active,0,state.settings);
  syncModeEvent();save();return true
 }
-function startRun(weapon=state.meta.weapon,difficulty=0,{skipIntro=false,runToken=null}={}){
+function startRun(weapon=state.meta.weapon,difficulty=0,{skipIntro=false,runToken=null,route=false}={}){
  if(!state.loaded||state.run||state.court||!Number.isInteger(weapon)||!Engine.data.weapons[weapon]||!Vault.validRunToken(runToken))return false;
  state.meta.difficulty=state.meta.unlocked=0;
- state.savedRun=null;state.run=Engine.start(state.meta,weapon,0,Date.now(),{mode:'extended'});
+ state.savedRun=null;state.run=Engine.start(state.meta,weapon,0,Date.now(),{mode:'extended',rogue:route});
  state.run.runToken=runToken;
  return enter(state.run,skipIntro?null:CINEMATICS[0])
 }
@@ -102,7 +114,7 @@ function resumeSavedRun(){
 }
 function visitCourt({weapon=state.meta.weapon,preset=-1,lesson=false}={}){
  if(!state.loaded||state.run||!Engine.data.weapons[weapon])return false;
- state.court=Engine.practice(state.meta,weapon,true,null,preset,lesson,{mode:'extended'});enter(state.court);
+ state.court=Engine.practice(state.meta,weapon,true,null,preset,lesson,{mode:'extended',route:true});enter(state.court);
  if(!lesson&&preset>=0){
   const build=preset%6,rank=state.court.sets[build],school=Engine.data.builds[build];
   View.awaken(build,rank);Sound.play('awaken',{kind:build,rank});
@@ -121,7 +133,12 @@ function setInputBlocked(value){state.inputBlocked=!!value;clearInput(value?unde
 function saveAndReturnHome(abandon=false){
  choiceDelay=deathDelay=heartbeat=0;lastFatal=null;
  cinema?.stop('leave');
- if(abandon)state.savedRun=null;
+ if(abandon){
+  const left=state.run||state.savedRun;
+  // Giving up a voyage settles like a defeat: what was earned is kept.
+  if(left?.rogue&&!left.rogue.report){left.meta=state.meta;left.status='dead';Engine.rogue.finish(left,'dead');note('end',left,null,'quit')}
+  state.savedRun=null;
+ }
  else if(state.run&&['play','choice'].includes(state.run.status))state.savedRun=state.run;
  state.run=state.court=null;state.paused=false;setInputBlocked(false);canvasEl().hidden=true;
  Sound.zone(0);save();syncModeEvent()
@@ -165,6 +182,35 @@ function saveAndReturnHome(abandon=false){
     lastTime = performance.now();
     syncModeEvent();
     return true;
+  }
+
+  // The route shares one door for every decision: boons, relics, shops, camps and events.
+  function decide(act,cue='upgrade',deed='pick',index=null){
+    const run=state.run;
+    if(!run?.rogue||run.status!=='choice'||choiceDelay>0)return false;
+    const ranks=run.sets.slice(),before=run.events.length,offer=note('ask',run);
+    if(!act(run))return false;
+    note('answer',run,offer,deed,index);
+    const fresh=run.events.slice(before);
+    for(const event of fresh){Sound.play(event.type,event);if(event.type==='coreGranted')emit(event.type,event)}
+    if(cue&&!fresh.some(event=>['level','relicGain','purchase','fortune'].includes(event.type)))Sound.play(cue);
+    if(fresh.length){View.capture(run,state.settings,fresh);emit('gameplayEvents',{run,events:fresh})}
+    run.sets.forEach((count,build)=>{
+      const rank=[9,6,3].find(need=>count>=need&&ranks[build]<need);
+      if(!rank)return;
+      View.awaken(build,rank);Sound.play('awaken',{kind:build,rank});if(canPlay())slow=.6;
+      emit('resonanceAwakened',{build,rank,school:Engine.data.builds[build],bond:Engine.data.builds[build].bonds[rank/3-1]});
+    });
+    clearInput();save();lastTime=performance.now();syncModeEvent();
+    if(run.status==='choice')emit('offerChanged',run);
+    return true;
+  }
+  const pickOffer=index=>decide(run=>Engine.rogue.pick(run,index),'upgrade','pick',index);
+  const rerollOffer=()=>decide(run=>Engine.rogue.reroll(run),'reroll','reroll');
+  const skipOffer=()=>decide(run=>Engine.rogue.skip(run),'','skip');
+  function grow(act){
+    if(state.run||!act(state.meta))return false;
+    Sound.play('upgrade');save();syncModeEvent();return true;
   }
 
   function rerollChoices() {
@@ -295,6 +341,8 @@ function damageSource(run,event,enemies,hazards,shots){
  const shot=source&&shots.find(item=>item.hostile&&item.source===source&&item.life<=0&&Math.hypot(item.x-event.x,item.y-event.y)<item.r+run.p.r);
  const hazard=!shot&&hazards.find(item=>item.hostile&&item.source===source&&item.done&&!item.rocket&&!item.grounded&&
    (item.travel?item.touched:item.persistent||item.delay>=-1/60)&&contains(item,run.p));
+ if(hazard?.warden||owner?.warden)return '铁潮闸卫 · '+(hazard?.warden?{line:'裂甲潮',ring:'三震余波',circle:'落闸'}[hazard.shape]:'重锤');
+ if(hazard?.champion)return hazard.champion==='burst'?'精英殉爆':'雷缚落雷';
  const boss='炽翼裁决者';
  if(owner?.crown||event.category==='lord'){
   const attack=shot?.rocket?'翼炮':hazard?.molten?'熔刃':hazard?.sweep?'扫射':hazard?.shape==='circle'?'重击':
@@ -314,6 +362,7 @@ function damageSource(run,event,enemies,hazards,shots){
 }
 function frame(now){
  const wallDt=Math.max(0,(now-lastTime)/1000),delta=Math.min(.1,wallDt);lastTime=now;
+ if(state.run?.rogue&&canPlay())note('frame',state.run,wallDt,state.run.status==='play');
  if(cinema?.current)cinema.frame(delta);
  else if(canPlay()&&state.run?.status==='dead'&&deathDelay>0){
   const run=state.run,rate=.28+.32*Math.max(0,1-deathDelay/(DEATH_SETTLE-.4));
@@ -331,9 +380,13 @@ function frame(now){
  }else if(isLivePlay()||isLiveCourt()){
   const run=state.run||state.court,events=[];
   const filmEnabled=cinema&&state.settings.cinematics;
-  slow=Math.max(0,slow-delta);elapsed+=delta*(slow>0?.5:Engine.moon(run)?.7:1);
+  slow=Math.max(0,slow-delta);
+  const rate=slow>0?.5:Engine.moon(run)?.7:1,even=pace(delta);
+  elapsed+=even*rate;
+  if(rate===1&&even!==delta&&!run.fight?.stop)elapsed=settle(elapsed-1/60)+1/60;
   while(elapsed>=1/60&&run.status==='play'){
-   if(run.fight?.stop>0){run.fight.stop--;elapsed-=1/60;continue}
+   if(run.fight?.stop>0){run.fight.stop--;elapsed-=1/60;glide.mark(run);continue}
+   glide.mark(run);
    const tick=run.practice?Engine.rehearse:Engine.tick;
    const {enemies,hazards,shots}=run;
    const batch=tick(run,sampleControls(run),1/60);events.push(...batch);elapsed-=1/60;
@@ -343,11 +396,16 @@ function frame(now){
      const {stage,poolName}=progress(run);
      lastFatal={label:damageSource(run,hit,enemies,hazards,shots),amount:Math.round(hit.value),stage,poolName};
     }
+    if(run.rogue)note('tick',run,batch,hit?lastFatal.label:'');
    }
-   if(run.levelState&&batch.some(item=>item.type==='stageClear'||item.type==='poolEnter')){clearInput();save()}
+   if(run.rogue){
+    if(batch.some(item=>item.type==='roomEnter')){glide.clear();View.clear();save()}
+    else if(batch.some(item=>item.type==='gateOpen'||item.type==='lootTaken'))save();
+   }else if(run.levelState&&batch.some(item=>item.type==='stageClear'||item.type==='poolEnter')){clearInput();save()}
    View.capture(run,state.settings,batch);
    if(run.fight?.stop||batch.some(event=>event.type==='gateFinish'))break
   }
+  if(run.rogue?.report)note('end',run,lastFatal);
   if(run===state.run&&run.status==='dead'&&!deathDelay){
    deathDelay=DEATH_SETTLE;run.fatalCause=lastFatal;clearInput();save();
   }
@@ -363,14 +421,22 @@ function frame(now){
    if(events.some(event=>event.type==='gateFinish'))emit('cinematicSuggested',CINEMATICS[1]);
    else if(events.some(event=>event.type==='gateWave'&&event.stage===14))warmCut(CINEMATICS[1]);
   }
-  if(!cinema?.current)View.render(run,delta,state.settings,events);
+  if(!cinema?.current)glide.draw(run,run.status==='play'&&!run.execution?elapsed:1/120,()=>View.render(run,delta,state.settings,events));
   if(run===state.run&&run.status==='choice'&&choiceDelay===0){
-   choiceDelay=CHOICE_SETTLE;clearInput();save();
+   choiceDelay=!run.rogue?CHOICE_SETTLE:run.rogue.station?.22:.5;clearInput();save();
   }else if(run.status!=='play'&&!deathDelay){save();syncModeEvent()}
   else if(!run.practice&&run.time-checkpoint>5){checkpoint=run.time;save()}
   emit('tick',run)
  }
+ Sound.follow(state.run||state.court);
  requestAnimationFrame(frame)
+}
+// The name of the graphics chip tells a slow machine from a slow game.
+function graphics(){
+ try{
+  const gl=document.createElement('canvas').getContext('webgl2'),info=gl.getExtension('WEBGL_debug_renderer_info');
+  const name=gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER);gl.getExtension('WEBGL_lose_context')?.loseContext();return String(name);
+ }catch{return ''}
 }
 function warmOpening(){warmCut(CINEMATICS[0])}
 function warmCut(cut){
@@ -400,6 +466,8 @@ window.GodtideCore={Features,Audio:Sound,Media:{CINEMATICS},SSOT:{...Engine.data
  on,boot,getState,startRun,resumeSavedRun,saveAndReturnHome,setInputBlocked,setPaused,sendControls,visitCourt,selectCourtWeapon,setTrialSchoolPreset,toggleLesson,
  getUpgradeCost,upgradeMeta,equipGear,setPreferredWeapon,resetTalents,getTalentRefundPreview,assignBinding,resetBindings,updateSettings,
  getBindingLabel:id=>Bindings.label(state.settings,id),chooseOption,rerollChoices,useHealPotion,formatRune:Engine.data.rune,
+ pickOffer,rerollOffer,skipOffer,forgeAspect:id=>grow(meta=>forgeAspect(meta,id)),selectAspect:id=>grow(meta=>selectAspect(meta,id)),setSeal:(id,value)=>grow(meta=>setSeal(meta,id,value)),
+ getAspectCost:id=>aspectCost(state.meta,id),journalCount:()=>note('count')||0,exportJournal:()=>note('dump',{gpu:graphics()}),project:(x,y)=>View.project(x,y),
  skipCinema(){if(!cinema?.current)return false;cinema.stop('skipped');return true}};
 window.Godtide={snapshot(){
  const run=state.run||state.court;

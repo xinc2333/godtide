@@ -38,7 +38,7 @@ export function toggleFullscreen(){
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  else document.documentElement.requestFullscreen?.().catch(()=>{});
 }
-export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceChanged,notify,C,pause,resume,back,start,home,selectWeapon,codex,rewards}){
+export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceChanged,notify,C,pause,resume,back,start,home,selectWeapon,codex,rewards,feel}){
  const root=()=>$(read().menu==='cover'?'cover':'overlay');
  const device=setInputMode;
  window.addEventListener('godtide:inputmode',deviceChanged);
@@ -57,7 +57,16 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
   if(menu==='result')return home();
   if(!['cover','loading'].includes(menu))back();
  }
+ function leave(){
+  if(!['game','cover','loading'].includes(read().menu)&&S().cinematic==null)feel?.back();
+  escape();
+ }
  function navigate(direction){
+  const before=document.activeElement;
+  travel(direction);
+  if(document.activeElement!==before&&read().menu!=='codex')feel?.move();
+ }
+ function travel(direction){
   const {menu,codexTab}=read(),active=document.activeElement;
   const horizontal=direction==='left'||direction==='right';
   const step=direction==='left'||direction==='up'?-1:1;
@@ -66,8 +75,8 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
    active.stepUp(step);active.dispatchEvent(new Event('input',{bubbles:true}));return;
   }
   if(menu==='codex'&&horizontal)return codex(codexTab+step);
-  if(menu==='choices'&&horizontal&&active.matches('.pick')){
-   const cards=focusable(root()).filter(item=>item.matches('.pick'));
+  if(menu==='choices'&&horizontal&&active.matches('.pick,.rg-pick:not(.rg-option)')){
+   const cards=focusable(root()).filter(item=>item.matches('.pick,.rg-pick'));
    return focus(cards[(cards.indexOf(active)+step+cards.length)%cards.length]);
   }
   if(!horizontal){
@@ -179,7 +188,7 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
   if(menu==='game'&&control!=='pause')return;
   detail.consume=true;
   if(locked())return;
-  if(control==='cancel'||control==='back')return escape();
+  if(control==='cancel'||control==='back')return leave();
   if(listening)return;
   if(control==='pause'){
    if(menu==='game')pause();
@@ -206,19 +215,22 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
    if(!event.repeat&&!event.isComposing)C.skipCinema();
    return;
   }
-  if(menu==='game'&&code!=='Escape'&&code!=='F11'&&code!=='Tab')return;
+  if(menu==='game'&&!['Escape','F11','Tab','KeyM'].includes(code))return;
   stop(event);
   if(locked()||event.repeat&&!/^Arrow/.test(code))return;
-  if(code==='Escape')return escape();
+  if(code==='Escape')return leave();
   if(listening){
    if(!C.assignBinding(listening,code))return notify('该键不可用，请换一个键');
    return clearListening();
   }
   if(code==='F11')return toggleFullscreen();
+  if(code==='KeyM'&&menu==='game')return pause();
+  if(code==='KeyM'&&menu==='pause')return resume();
   if(menu==='game')return toggleHud();
   if(code==='Tab'){
    const list=focusable(root());
    const current=list.indexOf(document.activeElement);
+   feel?.move();
    if(current<0)return focus(event.shiftKey?list.at(-1):list[0]);
    return focus(list[(current+(event.shiftKey?-1:1)+list.length)%list.length]);
   }
@@ -227,10 +239,10 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
   if(code==='Enter'||code==='Space'||code==='NumpadEnter')return confirm();
   if(menu==='codex'&&(code==='KeyQ'||code==='KeyE'))return codex(codexTab+(code==='KeyQ'?-1:1));
   if(menu==='choices'&&code==='KeyR')return rewards.reroll();
-  if(/^Digit[123]$/.test(code)){
+  if(/^Digit[1-6]$/.test(code)){
    const index=Number(code[5])-1;
    if(menu==='choices')rewards.choose(index);
-   else if(menu==='cover')selectWeapon(index);
+   else if(menu==='cover'&&index<3)selectWeapon(index);
   }
  },true);
 }

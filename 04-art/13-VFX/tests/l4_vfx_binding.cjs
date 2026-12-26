@@ -19,7 +19,7 @@ const {pose,scene,T,make}=mod.exports.rig(Launcher),camera=new T.OrthographicCam
 camera.position.set(...Launcher.camera);camera.lookAt(0,0,0);camera.updateMatrixWorld();
 const machines=new Map();
 function locate(enemy,time){
- const key=enemy.crown?'seraph':['guard','hound','lantern'][enemy.kind];
+ const key=enemy.crown?'seraph':enemy.shellMax&&!enemy.kind?'plated':['guard','hound','lantern'][enemy.kind];
  if(!machines.has(key))machines.set(key,make(scene,key));
  const machine=machines.get(key),fit=Launcher.fit(enemy);
  machine.pose(enemy,time,fit);machine.pivot.updateMatrixWorld(true);
@@ -48,7 +48,7 @@ function record(name,error,label){
 }
 function measure(name,actual,expected,run,label){
  for(const [width,height,dpr] of screens){
-  const ratio=Math.min(dpr,1920/width,1267.2/height),W=Math.round(width*ratio),H=Math.round(height*ratio);
+  const ratio=Math.min(dpr,2560/width,1689.6/height),W=Math.round(width*ratio),H=Math.round(height*ratio);
   const {camX,camY,z}=trackCamera({run,p:run.p,dt,opt:{shake:true},W,H,K:.68,focus:.7,hurt:.1,pressure:.8,shake:4,environment:Districts[run.room],fallen:[],finale:0,t:run.time,pushX:6,pushY:-4,X:0,Y:0,z:1,duel:.2});
   const project=point=>[(W/2+(point[0]-camX)*z)*width*dpr/W,(H/2+(point[1]-camY)*z)*height*dpr/H];
   const left=project(actual),right=project(expected);
@@ -87,6 +87,16 @@ function draw(item){
  assert(drawCount>before,item.def.id);assert.equal(stack.length,0);
  coverage[item.def.id]??={sample:sampleName,tick:item.tick};
 }
+// Plain numbers on purpose. With shared vectors in a nested callback, Node 24 now and then
+// returned the second foot for both legs (4 of 30 runs), while the rig itself was right.
+function lowestPoint(foot){
+ const position=foot.children[0].geometry.attributes.position.array,m=foot.matrixWorld.elements,low=[0,Infinity,0];
+ for(let i=0;i<position.length;i+=3){
+  const x=position[i],y=position[i+1],z=position[i+2],height=m[1]*x+m[5]*y+m[9]*z+m[13];
+  if(height<low[1]){low[0]=m[0]*x+m[4]*y+m[8]*z+m[12];low[1]=height;low[2]=m[2]*x+m[6]*y+m[10]*z+m[14]}
+ }
+ return low;
+}
 function step(run,events,advance=dt){
  const {p:player,weapon}=run,scale=Launcher.scale(run);
  pose(player,weapon,run.time,scale,!!run.practice&&!run.trial);
@@ -101,15 +111,8 @@ function step(run,events,advance=dt){
   const {id,anchor}=item.def;
   if(anchor==='muzzle'||anchor==='ring')measure('launch',origin,truth(player,weapon,scale),run,sampleName+' '+id);
   if(anchor==='sole'){
-   const values=pose.legs.map(({foot})=>{
-    const position=foot.children[0].geometry.attributes.position,world=foot.matrixWorld;
-    const point=new T.Vector3(),lowest=new T.Vector3(0,Infinity,0);
-    for(let vertex=0;vertex<position.count;vertex++){
-     point.fromBufferAttribute(position,vertex).applyMatrix4(world);
-     if(point.y<lowest.y)lowest.copy(point);
-    }
-    return {y:(player.y+lowest.z*scale)*.68,x:player.x+lowest.x*scale,height:lowest.y};
-   });
+   const values=[];
+   for(const {foot} of pose.legs){const low=lowestPoint(foot);values.push({y:(player.y+low[2]*scale)*.68,x:player.x+low[0]*scale,height:low[1]})}
    const side=values.findIndex(foot=>Math.abs(foot.x-origin[0])<1e-8&&foot.height<.025);
    assert(side!==-1,'No support '+sampleName);
    record('ground',Math.abs(values[side].y-origin[1]),sampleName+' '+id+' foot '+side);

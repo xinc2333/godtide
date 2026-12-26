@@ -1,5 +1,6 @@
 'use strict';
 import { Extended, Tune } from '../../../02-gameplay/06-Balance/src/balance.js';
+import { glyphNode,picture } from './glyphs.js';
 const classic={drainHits:15,bloodHit:3,pact:.25,thornsShield:6,dashShield:5,regenTime:7,skillRate:1,exposed:1,moonDrain:3};
 const rulesFor=run=>run?.mode==='extended'?Extended.resonance:classic;
 const pct=value=>Math.round(100*value);
@@ -65,7 +66,7 @@ export function runeBenefit(id,rune,current,next){
  return range+' 伤';
 }
 
-export const GodtideRewards=({C,D,$,node,artwork,schoolIcon,button,action,arm,show,sync,home,specialName,selectedWeapon})=>{
+export const GodtideRewards=({C,D,$,node,artwork,schoolIcon,button,action,arm,show,sync,home,specialName,selectedWeapon,feel})=>{
 const GUARD_MS=600;
 const rewardKeys={reroll:'R / X',confirm:'Enter / A',back:'Esc / B'};
 const rewardPadKeys={reroll:'X',confirm:'A',back:'B'};
@@ -117,7 +118,7 @@ function openGuard(kind){
 function ready(){return !!guard?.ready&&!guard.busy&&performance.now()>=guard.deadline}
 
 const FORGE_TRIGGERS={combo:'普攻强化',break:'特技强化',dash:'闪避强化',beam:'连击强化'};
-const affixNames=['攻','暴击','生命','移速','攻速','终极充能'];
+const affixNames=['攻击','暴击','生命','移速','攻速','终极充能'];
 function affixLabel(card){
  return affixNames[card.affix]+' +'+card.v+(card.affix===2?'':'%');
 }
@@ -149,10 +150,10 @@ function cardEffect(description,value,lowered=false){
  return copy;
 }
 function blessingArt(id){
- return artwork('icons/blessing-'+id,'blessing-art-img');
+ return picture('boon-'+id,'blessing-art-img');
 }
 function runeArt(id){
- return artwork('icons/rune-'+id,'blessing-art-img');
+ return picture('rune-'+id,'blessing-art-img');
 }
 const runeEffects=[
  '普攻末击 · 穿透剑浪','特技破堤 · 延迟地震','闪避落点 · 旋斩',
@@ -238,6 +239,11 @@ function buildResonanceBlock(index,cur,run){
    summary.append(node('strong','激活 · '+effect));
   }else summary.append(node('span','· '+goal+'层'+preview,'resonance-preview'));
  }
+ // One mark per layer. The mark this card adds is the bright one.
+ const pips=node('span','','resonance-pips');
+ pips.setAttribute('aria-hidden','true');
+ for(let layer=1;layer<=goal;layer++)pips.append(node('i','',layer===after?'gain':layer<after?'held':''));
+ if(next>=0)wrap.append(pips);
  const detail=next<0?'共鸣已满':(trigger?'激活 '+goal+' 层':'共鸣目标 '+goal+' 层')+' · '+describeBond(index,target,rules);
  return {wrap,after,goal,detail};
 }
@@ -262,7 +268,7 @@ function renderForgeCard(grid,r,i){
  card.setAttribute('aria-label',k.name+'　'+badgeText+'　'+comparison.textContent+'　'+k.desc);
  const head=node('div','','forge-head');
  const badge=node('span','','forge-trigger-badge');
- badge.append(artwork('icons/forge-'+trigger,'forge-icon-img'),node('span',role));
+ badge.append(glyphNode('forge-'+trigger,'forge-icon-img'),node('span',role));
  const keycap=hint('span',String(i+1),'pick'+(i+1),'pick-keycap');
  head.append(badge);
  card.append(keycap,node('span','','pick-select-state'));
@@ -367,6 +373,7 @@ function choose(index,activate=false){
  if(!card||card.disabled)return false;
  if(!activate||index!==selectedIndex){
   updateSelection(index);
+  feel?.select();
   card.focus({preventScroll:true});
   card.scrollIntoView({block:'nearest'});
   return true;
@@ -376,6 +383,7 @@ function choose(index,activate=false){
   guard.busy=false;
   return false;
  }
+ feel?.claim();
  lastOffer=lastDiff=null;
  closeGuard();
  clearFooter();

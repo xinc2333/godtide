@@ -1,0 +1,21 @@
+{
+ "threat":[1,1,2,3,4,5,6,8,9,10,11,12,14],
+ "life":[1,2.5,2.8,3.0,3.2,3.4,1,5.0,6.0,6.8,7.6,8.2,1],
+ "harm":[1,0.34,0.31,0.3,0.28,0.3,0.72,0.42,0.45,0.47,0.5,0.52,1.02],
+ "arm":[0.74,1.18,0.86],
+ "growth":{"base":200,"life":16,"gearLife":20,"special":0.05,"dash":0.05,"power":6,"gearPower":6,"gearSpeed":0.05,"crit":0.03,"haste":7,"critMult":0.2,"charge":0.12,"luck":0.04,"armor":0.05,"guard":16},
+ "waves":{
+  "battle":[null,[4,5,6,6],[5,5,6,7],[5,6,6,7],[5,6,7,7],null,null,[6,6,7,7],[6,7,7,7],[6,7,7,7],[7,7,7,7],null,null],
+  "elite":[null,null,null,[3,6,6],null,[4,6,7],null,null,[4,7,7],[5,7,7],[5,7,7],null,null],
+  "refill":[2,2,2]
+ },
+ "champion":5,
+ "warden":{"life":25000,"interval":4.9,"rage":3.7},
+ "boss":3.3,
+ "crystal":{"kill":1,"champion":20,"warden":45,"clear":2,"reward":58},
+ "price":{"relic":[70,100,145,60],"boon":[60,75,105,150],"rune":85,"tonic":38,"mend":34,"restock":22},
+ "flow":{"hit":0.011,"kill":0.09,"perfect":0.34,"parry":0.42,"break":0.16,"hold":4.2,"decay":0.055,"damage":[1,1.06,1.12,1.2],"pace":[1,1,1.05,1.08],"crit":[0,0,0,0.1]},
+ "camp":{"rest":0.35},
+ "ash":{"room":5,"warden":30,"boss":70,"seal":0.12},
+ "seal":{"life":0.12,"haste":0.08,"harm":0.12,"dry":0.2,"greed":0.25,"crown":0.2}
+}

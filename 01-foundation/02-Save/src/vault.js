@@ -1,4 +1,6 @@
 import { origin, validated, validateLevel } from './schema.js';
+import { check } from '../../../02-gameplay/05-Progression/src/rogue-meta.js';
+import { checkRogue } from '../../../02-gameplay/05-Progression/src/rogue-save.js';
 import { Engine } from '../../01-Core/src/engine.js';
 import { Lockworks } from '../../../03-world/09-Mechanism/src/lockworks.js';
 import { Launcher } from '../../../04-art/10-Character/src/launcher.js';
@@ -59,6 +61,7 @@ function readRun(r,m){
    const clip=actor.motion;ok(int(clip.id,108)&&clip.id>0&&int(clip.age)&&int(clip.span)&&clip.span>0);
   }
  }
+ const rogue=!!r.rogue;
  ok(int(r.weapon,2)&&int(r.difficulty,m.unlocked)&&int(r.seed,4294967295)&&tag(r.objective));
  numbers(r,'time kills ash core level xp next rerolls heals uid hits revive luck armor guard elapsed duration wave nextWave disaster interlude stageKills');
  ok(r.time>=0&&r.level>=1&&r.next>0&&int(r.rerolls,30)&&int(r.heals,20));
@@ -85,7 +88,7 @@ function readRun(r,m){
  if(r.p.dashing>0)ok(num(r.p.dashAngle));
  if(r.p.attack>0)ok(num(r.p.attackTime)&&num(r.p.strike));
  for(const k of ['enemies','shots','hazards','orders','cards','choices'])ok(Array.isArray(r[k])&&r[k].length<1200);
- ok(r.enemies.length<=64&&r.cards.length<=256&&r.choices.length===(r.status==='choice'&&!r.anvil?3:0));
+ ok(r.enemies.length<=64&&r.cards.length<=256&&r.choices.length===(!rogue&&r.status==='choice'&&!r.anvil?3:0));
  r.blades??=0;r.winter??=0;r.dome??=0;r.meltStep??=0;r.pillar??=null;
  ok(int(r.blades,24)&&num(r.winter)&&num(r.dome)&&num(r.meltStep));
  if(r.pillar)numbers(r.pillar,'x y time');
@@ -95,13 +98,13 @@ function readRun(r,m){
   ok(int(r[field]));
  }
  r.peak??=0;r.runToken??=null;
- ok(validRunToken(r.runToken)&&!r.inTick&&r.finalScore==null&&int(r.kills,SCORE_RULES.kills));
+ ok(validRunToken(r.runToken)&&!r.inTick&&r.finalScore==null&&int(r.kills,r.rogue?5000:SCORE_RULES.kills));
  ok(int(r.peak)&&!r.practice&&!r.recorded);
  r.worn??=m.equipped.map(i=>[i,m.gear[i]]);r.heritage??=m.talents.slice();
  ok(vector(r.worn,3,v=>vector(v,2))&&r.worn.every(([n,rank],j)=>Engine.data.gear[n]?.slot===j&&rank>=1&&rank<=3));
  ok(vector(r.heritage,8)&&r.heritage.every((n,i)=>n<=Engine.data.talents[i].max));
  r.runes??=[0,0,0];r.anvil??=false;r.volleys??=0;
- ok(vector(r.runes,3,v=>int(v,3))&&r.runes.reduce((a,v)=>a+v,0)<=3&&bool(r.anvil)&&int(r.volleys));
+ ok(vector(r.runes,3,v=>int(v,3))&&(rogue||r.runes.reduce((a,v)=>a+v,0)<=3)&&bool(r.anvil)&&int(r.volleys));
  const ids=new Set();
  for(const e of r.enemies){
   for(const k of ["knock","recoil","pushAngle"])if(e[k]!=null)ok(num(e[k]));
@@ -161,15 +164,18 @@ function readRun(r,m){
   numbers(r.well,'x y type r progress life');
   ok(int(r.well.type,3)&&r.well.r>0)
  }
- r.cards=r.cards.map(decodeCard);r.choices=r.choices.map(decodeCard);
- r.b=Array(24).fill(0);r.sets=Array(6).fill(0);
- for(const c of r.cards){r.b[c.id]+=c.value;r.sets[c.build]++}
+ if(rogue)checkRogue(r,ok,int,num);
+ else{
+  r.cards=r.cards.map(decodeCard);r.choices=r.choices.map(decodeCard);
+  r.b=Array(24).fill(0);r.sets=Array(6).fill(0);
+  for(const c of r.cards){r.b[c.id]+=c.value;r.sets[c.build]++}
+ }
  r.locks??=Array(6).fill(0);
  ok(vector(r.locks,6,num)&&vector(r.timers,24,num));
  r.nextWell??=r.elapsed+14;r.weatherTurn??=0;r.inactive??=0;r.altars??=0;r.surge??=0;
  numbers(r,'nextWell weatherTurn inactive altars surge');
  r.tide??=Tides.fresh();Tides.validate(r.tide,ok,num,int);
- if(r.mode==='extended')validateLevel(r,ok,int);
+ if(r.mode==='extended'&&!rogue)validateLevel(r,ok,int);
  for(const k of ['rushWindow','vx','vy','strideDistance','dashAge'])if(r.p[k]!=null)ok(num(r.p[k]));
  for(const e of r.enemies)if(e.stagger!=null)ok(num(e.stagger)&&num(e.poiseMax)&&num(e.open)&&num(e.staggerWait));
  r.meta=m;r.events=[];
@@ -202,6 +208,7 @@ function unpack(s){
  ok(m.unlocked<=2&&m.difficulty<=m.unlocked&&m.weapon<=2);
  ok(m.equipped.every((v,i)=>Engine.data.gear[v]?.slot===i&&m.gear[v]>0));
  ok(m.gear.every(v=>v<=3)&&m.talents.every((v,i)=>v<=Engine.data.talents[i].max));
+ m.rogue=check(m.rogue,ok,int);
  const savedRun=x.run==null?null:readRun(x.run,m),settings={...defaults};
  m.difficulty=m.unlocked=0;
  if(savedRun)savedRun.difficulty=0;

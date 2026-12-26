@@ -10,20 +10,21 @@ const shader=new T.ShaderMaterial({
   vec3 N=normalize(n);
   float d=dot(N,normalize(vec3(-.46,.71,.53)));
   float side=acos(clamp(v.x,-1.,1.))*.159155,h=v.y;
-  vec3 c=vec3(.159,.19,.245);
-  if(h<.24)c=vec3(.855,.894,.913);
-  if(abs(h-.256)<.021||abs(h-.79)<.019)c=vec3(.92,.227,.048);
-  if(abs(h-.74)<.018)c=vec3(.93,.948,.98);
+  vec3 c=vec3(.125,.14,.18);
+  if(h<.25)c=vec3(.98,.965,.918);
+  if(abs(h-.262)<.026)c=vec3(1.,.35,.137);
+  if(abs(h-.56)<.022||abs(h-.625)<.022)c=vec3(.98,.965,.918);
+  if(abs(h-.8)<.022)c=vec3(1.,.35,.137);
   if(h>.87)c=vec3(.071,.078,.115)+.026*smoothstep(.42,.63,fract(34.*side));
   if(abs(side-.27)<.007&&h>.31&&h<.68)c*=.55;
   if(abs(side-.25)<.004&&h>.31&&h<.68)c+=.055;
-  if(side<.097&&h>.30&&h<.448){
+  if(side<.097&&h>.33&&h<.478){
    c=vec3(.066,.073,.102);
-   if(side<.066&&h>.337&&h<.404)c=vec3(.94,.235,.051);
-   if(side<.012&&h>.383)c=vec3(.12,.135,.15);
+   if(side<.066&&h>.367&&h<.434)c=vec3(1.,.35,.137);
+   if(side<.012&&h>.413)c=vec3(.12,.135,.15);
   }
   float rim=1.-smoothstep(.01,.37,abs(N.z));
-  vec3 outColor=c*mix(vec3(.56,.59,.67),vec3(.99,.97,.959),smoothstep(.085,.154,d));
+  vec3 outColor=c*mix(vec3(.68,.67,.75),vec3(1.02,1.,.96),smoothstep(.085,.154,d));
   outColor+=vec3(.055,.063,.071)*smoothstep(.81,.92,d);
   outColor+=vec3(.111,.17,.24)*rim*smoothstep(-.4,.34,N.y+N.x);
   outColor+=vec3(.65,.164,.036)*heat*(rim*.65+.39*max(0.,-N.x));
@@ -33,7 +34,7 @@ const shader=new T.ShaderMaterial({
 const V=(...v)=>new T.Vector3(...v);
 export function sleeve(body,arm,s,heat){
  const {upper,lower,hand}=arm;
- const radii=[4.8,6.9,8.1,8.4,8.3,8.6,8.4,8.25,8.5,8.1,7.7,7.63,7.94,8.61,8.67,9.1,9.05,8.8,8.2,7.1,5.32,5.15,5.14,4.78];
+ const radii=[4.4,5.2,5.75,5.95,6,6,5.95,5.9,5.9,5.85,5.8,5.8,5.9,6.05,6.1,6.15,6.1,6,5.95,5.9,5.45,5.35,5.3,4.9];
  const rows=radii.length,n=24,index=[],coords=[];
  const geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(rows*n*3),3);
  const sn=[],cs=[];

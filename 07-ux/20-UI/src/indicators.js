@@ -335,6 +335,7 @@ window.GodtideIndicators=({g,K,glow,ring,line,polygon})=>{
   }
   g.restore()
  }
+ const seats=new Map();
  function marker(o,t,execute,fit,points,frame,focus){
   if(o.spawn>.4)return;
   const lift=max(o.crown?fit.head:fit.head*.7,points?.head||fit.head);
@@ -375,10 +376,23 @@ window.GodtideIndicators=({g,K,glow,ring,line,polygon})=>{
    const height=major?9:6,health=w*clamp(o.hp/o.max);
    // A nearby hammer can put its floating bar straight across the pilot.
    const half=w/2+7;
-   if(frame.occupied.some(box=>box.owner===frame.player&&x+half>box.left&&x-half<box.right&&y+14>box.roof&&y-16<box.floor)){
-    const spot=frame.place(x,y,half,16,o);
-    anchor=spot.left;base=spot.top;
-   }
+   // Move it once, hold it there, and glide both ways. Re-solving the spot on
+   // every frame made bars hop whenever a damage number came or went.
+   const covered=(left,top)=>frame.occupied.some(box=>box.owner===frame.player&&left+half>box.left&&left-half<box.right&&top+14>box.roof&&top-16<box.floor);
+   let seat=seats.get(o.id);
+   if(!seat||frame.time<seat.time)seats.set(o.id,seat={dx:0,dy:0,toX:0,toY:0,until:0,time:frame.time});
+   if(covered(x,y)){
+    if(!seat.toX&&!seat.toY||covered(x+seat.toX,y+seat.toY)){
+     const spot=frame.place(x,y,half,16,o);
+     seat.toX=spot.left-x;seat.toY=spot.top-y;
+    }
+    seat.until=frame.time+.45;
+   }else if(frame.time>seat.until)seat.toX=seat.toY=0;
+   const ease=1-Math.exp(-14*min(.1,frame.time-seat.time));seat.time=frame.time;
+   seat.dx+=(seat.toX-seat.dx)*ease;seat.dy+=(seat.toY-seat.dy)*ease;
+   anchor=x+seat.dx;base=y+seat.dy;
+   if(seat.toX||seat.toY)frame.occupied.push({left:anchor-half-6,right:anchor+half+6,roof:base-21,floor:base+21});
+   if(seats.size>40)for(const [id,old] of seats)if(frame.time-old.time>2||old.time>frame.time)seats.delete(id);
    g.save();g.translate(anchor,base);g.transform(1,0,-.24,1,0,0);
    if(major){g.fillStyle='#d3ecf8';g.fillRect(-w/2-4,-4,w+8,height+8)}
    g.fillStyle='#030b14';g.fillRect(-w/2-3,-3,w+6,height+6);

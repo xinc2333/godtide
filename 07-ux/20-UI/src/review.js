@@ -2,6 +2,12 @@ import { GodtideHud } from './review-hud.js';
 import { Extended } from '../../../02-gameplay/06-Balance/src/balance.js';
 import { describeBond, GodtideRewards } from './review-rewards.js';
 import { createLeaderboard,localBoard } from './leaderboard.js';
+import { RogueUI } from './rogue-ui.js';
+import { connectFeel } from './feel.js';
+import { glyphNode,picture } from './glyphs.js';
+import { guide } from './manual.js';
+import { livingCover } from './cover-live.js';
+import {mountMeter} from './meter.js';
 import { bindButton,connectMenu,toggleFullscreen } from '@gt/menu';
 import labels from '../../../05-media/17-Localization/data/host.json' with {type:'json'};
 import { progress } from '../../../03-world/08-Level/src/progress.js';
@@ -9,7 +15,7 @@ import { hintFor } from '../../21-Interaction/src/bindings.js';
 export function mountInterface(){
 const C=window.GodtideCore,D=C.SSOT,S=C.getState,$=id=>document.getElementById(id);
 window.GodtideOptions={...(window.GodtideOptions||{}),filmVolume:S().settings?.filmVol??S().settings?.sfxVol??S().settings?.sfx??.79};
-let listening='',returnToGear=false,starting=false;
+let listening='',returnToGear=false,starting=false,feel=null;
 const competition=createLeaderboard(),account=competition.state;
 const points=value=>Number(value||0).toLocaleString('en-US');
 const stack=[];
@@ -17,6 +23,7 @@ const usingPad=()=>document.body.dataset.inputMode==='gamepad';
 const hudKey=id=>usingPad()?hintFor(id,'gamepad'):key(id);
 const specialName=index=>D.weapons[index].special;
 const key=id=>C.Features.input?C.getBindingLabel(id):'';
+let route=null;
 let menu='loading',weapon=0,timer,hideHud=false,outsidePointer=null;
 const node=(tag,text='',cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;return el};
 function refreshHints(){
@@ -88,28 +95,8 @@ function refreshHints(){
  const tabHint=root.querySelector('.codex-tab-hint');
  if(tabHint)tabHint.textContent=(pad?'LB / RB':'Q / E')+' 切换分类 · '+label('back')+' 返回';
  if(menu==='manual'){
-  const attack=pad?'A':'左键 / '+key('attack'),special=pad?'B':'右键 / '+key('special');
   $('subtitle').textContent=pad?'左杆移动，右杆瞄准，松开右杆保持朝向':'鼠标指定方向，可在设置中开关辅助瞄准';
-  const rows=[
-   (pad?'左杆 / 十字键':key('move'))+'　移动　　　'+label('dash')+'　闪避　　　'+label('heal')+'　用药',
-   attack+'　普攻　　　'+special+'　特技　　　'+label('ult')+'　终极',
-   '按住 '+attack+' 蓄力，越过刻线就能松手破甲。蓄满可打出强化招式。',
-   '金光时按 '+special+' 迎击，再按一次追击。完美闪避后也可追击。',
-   '穿星每次重击都要松手。装填进入金区，再按 '+attack+' 速装。',
-   '靠近击碎潮瓮可获得 12 点护盾，并冻结附近敌人、破甲。',
-   '通过泄洪潮峰和分洪闸脊时，恢复已损生命的 '+Math.round(100*Extended.resonance.relief)+'%。',
-   '炽翼裁决者破甲且生命不超过 '+Math.round(D.combat.execute*100)+'% 时，靠近按 '+special+' 处决。',
-   '巨剑在闪避结束后 0.2 秒内接普攻，可打出冲刺斩。',
-   '避开红区和白边红弹。首领连敲两次钟，先入绿心，再离开圆心。',
-   (pad?'方向键 / 左杆':'1 / 2 / 3')+'　选择祝福或锻纹　　　'+label('reroll')+'　刷新',
-   pad?'Start　暂停　　　A / B　跳过过场':'Esc　暂停　　Tab　显隐战斗信息　　点击画面或按空格、Enter、Esc 跳过过场'
-  ];
-  const list=root.querySelector('.info');
-  rows.forEach((text,index)=>{
-   const row=list.children[index];
-   if(row)row.textContent=text;
-   else list.append(node('div',text));
-  });
+  root.querySelector('.info')?.replaceChildren(...guide({label,pad,node,execute:Math.round(D.combat.execute*100)}));
  }
  if(menu==='remap')$('subtitle').textContent='选择一个动作，再按新键。已占用的键会互换。'+label('back')+' 取消。';
  if(!['game','cover','loading'].includes(menu)){
@@ -139,9 +126,11 @@ function artwork(path,cls=''){
  image.alt='';image.decoding='async';image.src='assets/'+path+'.png';
  return image;
 }
-const uiIcon=id=>artwork('icons/ui-'+id,'ui-icon');
-const talentIcon=index=>artwork('icons/talent-'+index,'ui-icon talent-icon');
-const schoolIcon=index=>artwork('ink/sigil'+index,'school-icon');
+const uiIcon=id=>glyphNode('ui-'+id,'ui-icon');
+const talentIcon=index=>glyphNode('talent-'+index,'ui-icon talent-icon');
+const schoolIcon=index=>glyphNode('school-'+index,'school-icon');
+for(const slot of document.querySelectorAll('[data-glyph-slot]'))slot.replaceWith(glyphNode(slot.dataset.glyphSlot,slot.className));
+livingCover($('cover'));
 const curtain=$('curtain'),reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function pulseCurtain(tone){
  if(reducedMotion.matches)return;
@@ -185,12 +174,13 @@ function back(){
  listening='';
  const last=stack.pop();
  if(!last)return S().run||S().court?pauseMenu():cover();
- const routes={cover,talents,pause:pauseMenu,settings,manual,gear,leaderboard,result:sync};
+ const routes={cover,talents,pause:pauseMenu,settings,manual,gear,leaderboard,codex,aspects:route.aspects,seals:route.seals,annals:route.annals,result:sync};
  routes[last.menu]();restore(last);
 }
 function notify(s){$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',1850)}
 function show(name,title='',sub=''){
  outsidePointer=null;
+ if(name!=='choices')route?.release();
  if(menu==='leaderboard')rankResize.disconnect();
  if(name==='cover'||name==='game')stack.length=0;
  if(name==='choices'||name==='result')delete curtain.dataset.tone;
@@ -209,7 +199,7 @@ function show(name,title='',sub=''){
  queueMicrotask(()=>{
   if(menu===name)refreshHints();
   if(menu!==name||document.activeElement!==document.body||$('overlay').hidden)return;
-  const first=$('overlay').querySelector('.primary:not(:disabled),.pick:not(:disabled),[role="tab"][aria-selected="true"]:not(:disabled)');
+  const first=$('overlay').querySelector('.primary:not(:disabled),.pick:not(:disabled):not([aria-disabled=true]),[data-pick]:not(:disabled):not([aria-disabled=true]),[role="tab"][aria-selected="true"]:not(:disabled)');
   (first||controls().find(item=>!item.disabled))?.focus({preventScroll:true});
  })
 }
@@ -230,12 +220,13 @@ function extras(){
  $('buttons').append(links);
 }
 function arm(i){
- return artwork('ink/arm-cg-'+i,'arm')
+ return picture('arm-'+i,'arm')
 }
 function selectWeapon(index){
  if(starting||S().savedRun||!C.setPreferredWeapon(index))return;
  weapon=index;
  for(const item of $('arms').children)item.setAttribute('aria-pressed',String(Number(item.dataset.weapon)===index));
+ if($('rig')){const rig=route.rig(index);rig.id='rig';$('rig').replaceWith(rig)}
  $('cover').dataset.activeWeapon=String(weapon);
  refreshHints();
 }
@@ -257,6 +248,8 @@ function cover(){
  $('cover').dataset.activeWeapon=String(weapon);
  $('start').textContent=s.hasSave?labels.resume:labels.start;
  $('start').disabled=account.mode==='loading';
+ document.getElementById('rig')?.remove();
+ const rig=route.rig(weapon);rig.id='rig';$('arms').after(rig);
  rankCard();
 }
 function rivalry(player,local){
@@ -406,8 +399,11 @@ function leaderboard(){
  close.setAttribute('aria-label','关闭排行榜');
  close.title='关闭排行榜 · Esc';
  const personal=node('section','','personal-best'),info=node('div','','rank-info');
- button(personal,'去冲榜',()=>{
-  if(S().run)again();else{cover();start()}
+ button(personal,'挑战十四闸',()=>{
+  if(S().run&&!S().run.rogue)return again();
+  if(S().run)C.saveAndReturnHome();
+  if(S().savedRun?.rogue)return notify('先走完或放弃当前的航程');
+  cover();start(false,false)
  },'primary');
  personal.prepend(info);
  const columns=node('div','','rank-columns rank-head');
@@ -479,11 +475,12 @@ function leaderboard(){
   else notify('连接中断，显示上次更新的榜单');
  });
 }
-async function start(skipIntro=false){
+// The route is the game. The fixed fourteen-gate trial keeps its own board.
+async function start(skipIntro=false,voyage=true){
  if(menu!=='cover'||gated())return;
  C.Audio.unlock();document.activeElement?.blur();
  let runToken=null;
- if(account.mode==='online'&&!S().hasSave){
+ if(account.mode==='online'&&!voyage&&!S().hasSave){
   starting=true;
   $('cover').inert=true;
   $('start').textContent='准备中';
@@ -493,9 +490,10 @@ async function start(skipIntro=false){
   $('start').textContent=labels.start;
   if(menu!=='cover'||gated())return;
  }
- if(S().hasSave)C.resumeSavedRun();else C.startRun(weapon,0,{skipIntro,runToken});
+ if(S().hasSave)C.resumeSavedRun();else C.startRun(weapon,0,{skipIntro,runToken,route:voyage});
+ route.begin();
  if(menu==='game'&&S().mode==='play')pulseCurtain(skipIntro?'ember':'tide');
- if(account.mode==='online'&&!C.getRunToken())notify('本局仅记录本地成绩');
+ if(account.mode==='online'&&!S().run?.rogue&&!C.getRunToken())notify('本局仅记录本地成绩');
 }
 function home(){
  pulseCurtain('ember');
@@ -505,7 +503,7 @@ function again(){
  const active=S().run;
  C.saveAndReturnHome(true);
  selectWeapon(active.weapon);
- start(true)
+ start(true,!!active.rogue)
 }
 function buildSummary(run,win){
  const strip=node('section','','result-build');
@@ -638,8 +636,8 @@ function summary(r,win){
 }
 function sync(){
  const s=S(),r=s.run;
- if(r&&s.mode==='end'&&s.cinematic==null)return summary(r,r.status==='win');
- if(s.mode==='choice')return choices(r);
+ if(r&&s.mode==='end'&&s.cinematic==null)return (r.rogue?route.voyage:summary)(r,r.status==='win');
+ if(s.mode==='choice')return (r.rogue?route.offer:choices)(r);
  if(s.paused)return pauseMenu();
  if(r||s.court){show('game');hud();return}
  if(s.loaded&&C.Features.input)accountReady()
@@ -652,25 +650,35 @@ function training(){
 function exitTraining(){
  C.saveAndReturnHome();
  stack.push({menu:'cover',id:'talents',index:5,offset:0});
- if(returnToGear){stack.push({menu:'talents',id:'workshop',index:0,offset:0});gear()}
+ if(returnToGear)gear();
  else talents();
  $('training')?.focus();
 }
-const pausePaths={
- codex:'M7 3h18v3h6v5c0 5-3 8-9 9l-4 3v3h6v4H8v-4h6v-3l-4-3c-6-1-9-4-9-9V6h6ZM7 9H4v2q0 4 4 5L7 12Zm18 0v3l-1 4q4-1 4-5V9ZM16 6l-1.6 3.2-3.6.5 2.6 2.5-.6 3.6 3.2-1.7 3.2 1.7-.6-3.6 2.6-2.5-3.6-.5Z',
- manual:'M2 4h8l5 2v23l-5-2H2Zm15 2 5-2h8v23h-8l-5 2ZM5 10v2h7v-2Zm0 5v2h7v-2Zm15-5v2h7v-2Zm0 5v2h7v-2Z',
- restart:'M29 2v12H17l4.7-4.7A9 9 0 1 0 25 18h5A14 14 0 1 1 25.3 5.7Z'
-};
-function pauseIcon(id){
- const icon=$('settings').querySelector('.settings-cog').cloneNode(true);
- if(id){
-  icon.classList.replace('settings-cog','pause-icon');
-  icon.querySelector('path').setAttribute('d',pausePaths[id]);
- }
- return icon;
+const pauseIcon=id=>glyphNode('ui-'+(id||'settings'),'ui-icon '+(id?'pause-icon':'settings-cog'));
+// What this run has become: every school in play, its next bond, and the forged runes.
+function pauseBuild(run){
+ const panel=node('div','','pause-build');
+ panel.setAttribute('aria-label','本局构筑');
+ D.builds.forEach((school,index)=>{
+  const count=Number(run.sets?.[index])||0;
+  if(!count)return;
+  const goal=(school.bonds.find(bond=>count<bond.need)||school.bonds.at(-1)).need;
+  const item=node('span','','pause-school');
+  item.dataset.school=String(index);
+  item.append(schoolIcon(index),node('strong',school.name),node('b',Math.min(count,goal)+'/'+goal));
+  panel.append(item);
+ });
+ run.runes?.forEach((rank,index)=>{
+  if(!rank)return;
+  const item=node('span','','pause-rune');
+  item.append(node('strong',C.formatRune(run.weapon*3+index,rank).name),node('b',rank+' 阶'));
+  panel.append(item);
+ });
+ return panel.children.length?panel:null;
 }
 function pauseMenu(){
  const {run,court}=S();
+ if(run?.rogue)return voyagePause(run);
  const stage=run&&progress(run);
  const info=run&&(run.sluice||run.levelState)?
   stage.poolName+' '+stage.stage+'/'+stage.total+' · 击破 '+run.kills+'/'+stage.targets:'进度已暂存';
@@ -689,6 +697,8 @@ function pauseMenu(){
    option.setAttribute('aria-pressed',String(court.preset===index+6));
   })
  }
+ const build=run&&pauseBuild(run);
+ if(build)$('content').append(build);
  const resumeBtn=action('继续 ',resume,true);
  resumeBtn.append(node('span','(ESC)','resume-keyboard'),node('span','(B)','resume-pad'));
  shortcut('pause-settings',labels.settings,settings,pauseIcon());
@@ -704,6 +714,22 @@ function pauseMenu(){
   icon.setAttribute('aria-hidden','true');
   leave.prepend(icon);
  }
+}
+function voyagePause(run){
+ show('pause','航程暂停');
+ $('overlay').dataset.menu='voyage';
+ $('content').append(route.sheet(run));
+ const resumeBtn=action('继续 ',resume,true);
+ resumeBtn.append(node('span','(ESC)','resume-keyboard'),node('span','(B)','resume-pad'));
+ shortcut('pause-settings',labels.settings,settings,pauseIcon());
+ shortcut('manual',labels.guide,manual,pauseIcon('manual'));
+ shortcut('annals','潮志',route.annals,pauseIcon('codex'));
+ action('放弃本局',open(()=>{
+  show('abandon','放弃这次航程？','祝福和遗物会散去，已经走过的房间照常结算余烬。');
+  action('继续航程',back,true);action('确认放弃',()=>{C.saveAndReturnHome(true);cover()},'danger')
+ }),'restart-run').prepend(pauseIcon('restart'));
+ const leave=action('保存并返回',home,'back'),mark=node('span','','ui-icon return-icon');
+ mark.setAttribute('aria-hidden','true');leave.prepend(mark);
 }
 function pause(){
  if(S().cinematic!=null){C.skipCinema();return}
@@ -732,6 +758,7 @@ function manual(){
  show('manual',labels.guide,'武器会自动瞄准附近目标，也可用鼠标指定方向');
  const el=node('div','','info scroll');$('content').append(el);
  action(labels.controls,open(remap),true).prepend(uiIcon('controls'));
+ action('重看引导',()=>{route.relearn();notify('下次启程时从头显示')},'relearn');
  action('返回',back,'back');
 }
 function codex(tabIndex){
@@ -835,7 +862,7 @@ function settings(){
   pill.dataset.on=String(on);
   b.append(labelWrap,pill);
  };
- for(const [k,n] of Object.entries({cinematics:'过场动画',assist:'辅助瞄准',shake:'战斗震屏',flashes:'强光特效'}))
+ for(const [k,n] of Object.entries({cinematics:'过场动画',assist:'辅助瞄准',shake:'震屏与震动',flashes:'强光特效'}))
   if(k!=='cinematics'||C.Features.cg)addToggle(n,s[k]?'开':'关',!!s[k],()=>C.updateSettings({[k]:!s[k]}));
  const q=['low','medium','high'],i=q.indexOf(s.quality);
  addToggle('渲染画质','◀ '+['低','中','高'][i]+' ▶',i>0,()=>C.updateSettings({quality:q[(i+1)%3]}),false);
@@ -929,33 +956,38 @@ function metaPips(level,max){
  return rail;
 }
 function progressionTabs(meta){
- const onGear=menu==='gear';
+ const footer=$('subtitle');
+ if(S().run){$('buttons').append(node('span','','progression-tabs'));action('返回',back,'back');return}
  const tabs=node('span','','progression-tabs');
  tabs.setAttribute('role','tablist');
  tabs.setAttribute('aria-label','养成');
- const talentTab=button(tabs,'天赋',back,'progression-tab');
- const workshop=button(tabs,'圣物工坊',open(gear),'progression-tab'+(onGear?'':' primary'));
- workshop.id='workshop';
- for(const tab of [talentTab,workshop]){
+ for(const [name,label,panel,id,emblem] of [['talents','天赋',talents,'','talents'],['gear','圣物工坊',gear,'workshop','gear'],['aspects','武器形态',route.aspects,'aspects','aspects'],['seals','潮印',route.seals,'seals','seals'],['annals','潮志',route.annals,'annals','marks']]){
+  const tab=button(tabs,label,panel,'progression-tab'),selected=menu===name;
+  if(id)tab.id=id;
+  tab.prepend(uiIcon(emblem));
   tab.setAttribute('role','tab');
   tab.setAttribute('aria-controls','content');
-  const selected=(tab===workshop)===onGear;
   tab.setAttribute('aria-selected',String(selected));
   tab.disabled=selected;
  }
- workshop.dataset.available=String(!onGear&&meta.core>0&&D.gear.some((item,index)=>{
+ tabs.querySelector('#workshop').dataset.available=String(menu!=='gear'&&meta.core>0&&D.gear.some((item,index)=>{
   const cost=C.getUpgradeCost('gear',index);
   return cost?.core>0&&canAfford(meta,cost);
  }));
+ tabs.querySelector('#aspects').dataset.available=String(menu!=='aspects'&&route.forgeable(meta));
  $('buttons').append(tabs);
  extras();
- const footer=$('subtitle');
  const refund=C.getTalentRefundPreview();
- if(!onGear&&refund.totalLevels)button(footer,'重置天赋',open(()=>{
+ if(menu==='talents'&&refund.totalLevels)button(footer,'重置天赋',open(()=>{
   show('reset','重置天赋？','返还 '+refund.ash+' 余烬、'+refund.core+' 神核');
   action('取消',back,true);action('确认重置',()=>{C.resetTalents();back()},'danger')
  }),'btn-danger');
  button(footer,'返回',back,'btn-back');
+}
+// A purchase answers on the card itself.
+function celebrate(index,text,card=$('content').querySelector('.meta-grid')?.children[index]){
+ if(!card)return;
+ card.classList.add('bought');card.append(node('span',text,'meta-gain'));
 }
 function talents(){
  const m=S().meta;
@@ -966,12 +998,11 @@ function talents(){
  D.talents.forEach((t,i)=>{
   const c=C.getUpgradeCost('talent',i),lv=m.talents[i];
   const affordable=canAfford(m,c);
-  const state=!c?'maxed':affordable?'affordable':'short';
-  const b=button(grid,'',()=>{C.upgradeMeta('talent',i);refresh(talents)},'option meta-card');
+  const state=!c?'maxed':affordable?'affordable':'short',[color,label]=talentsInfo[i];
+  const b=button(grid,'',()=>{if(!C.upgradeMeta('talent',i))return;refresh(talents);celebrate(i,route.growth.talents[i]+' '+label)},'option meta-card');
   b.classList.toggle('is-unaffordable',!!c&&!affordable);
   b.dataset.state=state;
   const icon=node('span','','meta-icon');
-  const [color,label]=talentsInfo[i];
   b.style.setProperty('--talent',color);
   icon.append(talentIcon(i));
   const body=node('div','','meta-body');
@@ -979,12 +1010,13 @@ function talents(){
   top.append(node('b',t.name),node('span',lv+' / '+t.max,'meta-lvl'),metaPips(lv,t.max));
   const cost=node('strong',c?c.ash+' 余烬':'已满','meta-cost');
   const details=node('div','','meta-details');
-  const value=t.desc.match(/[+−]?\d+%?/)[0];
+  const value=route.growth.talents[i];
   if(i===7)details.append('濒死回 ',node('b',value),' 血');
   else details.append(node('b',value),' '+label);
-  body.append(top,details);
+  const unit=value.match(/^([+−])(\d+)(%?)$/);
+  body.append(top,details,node('small',i===7?(lv?'已点燃':'每局一次'):lv?'现在 '+unit[1]+unit[2]*lv+unit[3]:'尚未修习','meta-now'));
   b.append(icon,body,cost);
-  b.setAttribute('aria-label',t.name+' '+lv+'/'+t.max+' '+t.desc+' '+cost.textContent+(state==='short'?' 余烬不足':''));
+  b.setAttribute('aria-label',t.name+' '+lv+'/'+t.max+' '+value+' '+label+' '+cost.textContent+(state==='short'?' 余烬不足':''));
   b.disabled=!affordable
  });
  progressionTabs(m);
@@ -999,15 +1031,14 @@ function gear(){
   const c=C.getUpgradeCost('gear',i),lv=m.gear[i],equipped=m.equipped.includes(i),equip=lv&&!equipped;
   const affordable=canAfford(m,c);
   const state=equip?'equip':!c?'maxed':affordable?'affordable':'short';
-  const b=button(grid,'',()=>{if(equip)C.equipGear(i);else C.upgradeMeta('gear',i);refresh(gear)},'option meta-card');
+  const b=button(grid,'',()=>{const done=equip?C.equipGear(i):C.upgradeMeta('gear',i);refresh(gear);if(equip)feel?.claim();if(done)celebrate(i,equip?'已装备':route.growth.gear[i])},'option meta-card');
   b.dataset.state=state;
   const icon=node('span','','meta-icon');
-  const slot=t.slot??Math.floor(i/3)%3;
-  icon.append(artwork('icons/gear-'+slot,'ui-icon gear-icon'));
+  icon.append(glyphNode('gear-'+i,'ui-icon gear-icon'));
   const body=node('div','','meta-body');
   const top=node('div','','meta-head');
   top.append(node('b',(equipped?'◆ ':'')+t.name),node('span',lv+' / 3'+(equipped?' · 已装备':''),'meta-lvl'));
-  body.append(top,node('span',t.desc,'meta-desc'),metaPips(lv,3));
+  body.append(top,node('span','每级'+route.growth.gear[i],'meta-desc'),metaPips(lv,3));
   const cost=node('div','','meta-cost');
   if(equip)cost.append(node('strong','装备'),node('small','点击穿戴'));
   else if(!c)cost.append(node('strong','已满级'),node('small',equipped?'穿戴中':'满阶圣物'));
@@ -1020,18 +1051,23 @@ function gear(){
  });
  progressionTabs(m);
 }
-const {hud,reset:resetHud}=GodtideHud({C,S,D,$,node,artwork,key:hudKey,specialName,usingPad,hidden:()=>hideHud,inGame:()=>menu==='game'});
-const rewards=GodtideRewards({C,D,$,node,artwork,schoolIcon,button,action,arm,show,sync,home,specialName,selectedWeapon:()=>weapon});
+const {hud,reset:resetHud}=GodtideHud({C,S,D,$,node,artwork,key:hudKey,specialName,usingPad,hidden:()=>hideHud,inGame:()=>menu==='game',route:()=>route});
+const rewards=GodtideRewards({C,D,$,node,artwork,schoolIcon,button,action,arm,show,sync,home,specialName,selectedWeapon:()=>weapon,
+ feel:{select:()=>feel?.select(),claim:()=>feel?.claim()}});
 const {choices}=rewards;
+route=RogueUI({C,D,S,$,node,button,action,show,sync,home,again,notify,refresh,open,back,usingPad,key,celebrate,tabs:progressionTabs,currency:metaCurrencyBar,
+ feel:{select:()=>feel?.select(),claim:()=>feel?.claim()}});
+const turn=()=>route.active()?route.rewards:rewards;
+const decisions={ready:()=>turn().ready(),round:()=>turn().round(),choose:index=>turn().choose(index),reroll:()=>turn().reroll(),cancel:()=>turn().cancel(),leaveHome:()=>turn().leaveHome()};
 const handlers={
- start,rankCard:openBoard,
+ start:()=>start(),rankCard:openBoard,
  settings:open(settings),talents:open(talents),pause,skip:()=>C.skipCinema()
 };
 if(C.Features.input){
  const overlay=$('overlay');
  overlay.addEventListener('pointerdown',event=>{
   outsidePointer=event.target===overlay&&event.button===0&&event.isPrimary&&overlay.dataset.guardState!=='locked'?
-   {id:event.pointerId,x:event.clientX,y:event.clientY,travel:0,menu,round:rewards.round(),released:false}:null;
+   {id:event.pointerId,x:event.clientX,y:event.clientY,travel:0,menu,round:decisions.round(),released:false}:null;
   if(outsidePointer!==null&&menu==='nickname'&&account.mode==='nickname')event.preventDefault();
  });
  function trackOutside(event){
@@ -1051,10 +1087,10 @@ if(C.Features.input){
  overlay.addEventListener('click',event=>{
   const pointer=outsidePointer;
   outsidePointer=null;
-  if(!pointer?.released||pointer.menu!==menu||pointer.round!==rewards.round()||event.target!==overlay||
+  if(!pointer?.released||pointer.menu!==menu||pointer.round!==decisions.round()||event.target!==overlay||
      event.pointerId!==pointer.id||document.elementFromPoint(event.clientX,event.clientY)!==overlay)return;
   if(menu==='login'||account.required&&account.mode!=='online')return;
-  if(menu==='choices')return rewards.leaveHome();
+  if(menu==='choices')return decisions.leaveHome();
   if(menu==='pause')return resume();
   if(menu==='result')return home();
   back();
@@ -1073,15 +1109,21 @@ if(C.Features.input)connectMenu({
  handlers,$,S,C,read:()=>({menu,listening,weapon,codexTab}),
  clearListening:()=>{listening='';refresh(remap)},
  toggleHud:()=>{hideHud=!hideHud;resetHud();hud()},deviceChanged:()=>{refreshHints();resetHud();hud()},
- notify,pause,resume,back,start,home,selectWeapon,codex,rewards
+ notify,pause,resume,back,start:()=>start(),home,selectWeapon,codex,rewards:decisions,
+ feel:{move:()=>feel?.move(),back:()=>feel?.back()}
 });
+// Registered after the menu guards, so a blocked click also stays silent.
+if(C.Features.input)feel=connectFeel({C,S,overlay:$('overlay')});
+mountMeter();
+
 if(C.Features.input)document.addEventListener('fullscreenchange',syncFullscreen);
 if(C.Features.input)window.addEventListener('godtide:gamepad',({detail})=>{
- if(menu==='choices'&&detail.pressed&&detail.control==='actionY')rewards.reroll();
+ if(menu==='choices'&&detail.pressed&&detail.control==='actionY')decisions.reroll();
 });
 C.on('gameplayEvents',({events,run})=>{
  const state=S();
  if(!run||run!==state.run)return;
+ if(run.rogue)return;
  const pool=events.find(event=>event.type==='poolEnter');
  if(pool?.pool===2)pulseCurtain('tide');
  else if(!pool&&menu==='game'&&state.mode==='play'&&run.status==='play'&&!state.paused&&state.cinematic==null&&

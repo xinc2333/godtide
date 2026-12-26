@@ -183,8 +183,8 @@ HUD_METRICS = '''function measureGameUI(){
  const items=find(cover?'#cover button':popup||pause?'#overlay button':fields).map(label);
  if(charge)items.push('charge');
  const controls=find('#overlay button');
- const limit=cover?7:pause?5:popup?3+Number(!!find('.btn-reroll,.btn-exit-muted').length):boss?10:6+Number(ammo);
- const maxArea=cover?14:pause?17:popup?37:boss?5:2.6;
+ const limit=cover?9:pause?5:popup?3+Number(!!find('.btn-reroll,.btn-exit-muted').length):boss?10:6+Number(ammo);
+ const maxArea=cover?16:pause?17:popup?37:boss?5:2.6;
  const ratio=area/page*100;
  const cards=find('.pick').reduce((n,x)=>n+x.getBoundingClientRect().width*x.getBoundingClientRect().height,0)/page*100;
  return {scene:cover?'cover':pause?'pause':popup?'choice':boss?'boss':'fight',items,count:items.length,limit,ratio,maxArea,cards,overlap,
@@ -197,7 +197,7 @@ LAYOUT = '''async () => {
  const find=selector=>[...document.querySelectorAll(selector)].filter(item=>item.getClientRects().length);
  await document.fonts.ready;
  await Promise.all(find('img').map(item=>item.decode()));
- await Promise.all(document.querySelector('#overlay>article').getAnimations().filter(effect=>effect.animationName==='mount').map(effect=>effect.finished));
+ await Promise.all(document.querySelector('#overlay').getAnimations({subtree:true}).filter(effect=>effect.effect.getComputedTiming().endTime<4000).map(effect=>effect.finished.catch(()=>0)));
  await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
  const problems=[],bars={};
  const box=element=>element.getBoundingClientRect();
@@ -209,8 +209,9 @@ LAYOUT = '''async () => {
  }
  const menu=document.querySelector('#overlay').dataset.menu;
  if(document.querySelector('#cinema,[data-menu="cinema"]')||document.body.innerText.includes('影厅'))problems.push(['theatre entry',menu]);
- const pauseIcon='[data-menu="pause"] #buttons>:is(#codex,#manual,.restart-run)>svg.ui-icon.pause-icon[aria-hidden="true"]';
- if(find('svg').some(item=>!item.closest('.hold-key')&&!item.matches(':is(#talents,#rankCard .rank-link)>svg.ui-icon[aria-hidden="true"],:is(#settings,#pause-settings)>svg.ui-icon.settings-cog[aria-hidden="true"]')&&!item.matches(pauseIcon)))problems.push(['unexpected SVG',menu]);
+ if(find('svg').some(item=>!item.closest('.hold-key,.rg-chart')&&!item.matches('svg.glyph[data-glyph][aria-hidden="true"]')))problems.push(['unexpected SVG',menu]);
+ for(const item of find('.glyph'))if(!item.closest('.rg-chart')&&(!item.querySelectorAll('path[d]').length||!box(item).width))problems.push(['empty glyph',item.dataset.glyph]);
+ if(document.querySelector('[data-glyph-slot]'))problems.push(['glyph slot left',menu]);
  for(const item of find('#cover .deck button'))if(box(item).right>=innerWidth*.44)problems.push(['cover art',label(item)]);
  for(const entry of find('#rankCard')){
   const rect=box(entry);
@@ -240,9 +241,9 @@ LAYOUT = '''async () => {
  }
  for(const button of find('[data-menu="pause"] #buttons>:is(#codex,#manual,.restart-run)')){
   const icon=button.querySelector('svg'),gear=document.querySelector('#pause-settings svg');
-  if(!icon?.matches(pauseIcon)||button.querySelectorAll('svg,img').length!==1||icon.querySelectorAll(':scope > path[d]').length!==1||!gear||box(icon).width!==box(gear).width||box(icon).height!==box(gear).height||getComputedStyle(icon).fill!=='rgb(255, 255, 255)')problems.push(['pause icon',label(button)]);
+  if(!icon?.matches('.glyph.ui-icon.pause-icon')||button.querySelectorAll('svg,img').length!==1||!gear||box(icon).width!==box(gear).width||box(icon).height!==box(gear).height||getComputedStyle(icon).color!=='rgb(255, 255, 255)')problems.push(['pause icon',label(button)]);
  }
- for(const button of find('#settings,#pause-settings'))if(button.querySelectorAll(':scope > svg.settings-cog > path').length!==1)problems.push(['settings gear',menu]);
+ for(const button of find('#settings,#pause-settings'))if(button.querySelectorAll(':scope > svg.settings-cog[data-glyph="ui-settings"]').length!==1)problems.push(['settings gear',menu]);
  for(const image of find('img')){
   const style=getComputedStyle(image);
   const fit=image.matches('.blessing-art-img')?'cover':'contain';
@@ -354,9 +355,8 @@ def fixture(page, data, ready='#start:enabled'):
 
 def guard_state(page, kind, state):
     layer = page.locator('#overlay')
-    assert layer.get_attribute('data-guard-kind') == kind
-    assert layer.get_attribute('data-guard-ms') == '600'
-    assert layer.get_attribute('data-guard-state') == state
+    seen = layer.evaluate('item=>[item.dataset.guardState,item.dataset.guardKind,item.dataset.guardMs]')
+    assert seen == [state, kind, '600'], seen
     assert page.locator('#overlay > article > *').evaluate_all('items=>items.map(item=>item.id)') == ['headline', 'subtitle', 'content', 'buttons']
     assert page.locator('.reward-grid .pick').count() == 3
     assert page.locator('.forge-icon-img' if kind == 'anvil' else '.blessing-art-img').count() == 3
@@ -380,16 +380,23 @@ def selection(page):
 
 
 def confirmation(page, kind):
-    guard_state(page, kind, 'locked')
-    outside(page, 'choices', 'choices')
-    guard_state(page, kind, 'locked')
     cards = page.locator('.pick')
     before = selection(page)
-    page.keyboard.press('1')
-    page.keyboard.press('r')
-    cards.first.click(force=True)
-    assert not page.locator('#reward-confirm').count() and selection(page) == before
+    # Must run first. All early inputs go in within one step, so a slow browser cannot let the 600 ms lock run out between them.
+    early = page.evaluate('''() => {
+        const layer=document.querySelector('#overlay'),from=layer.dataset.guardState;
+        if(from!=='locked')return [from];
+        const point=[20,4].find(value=>document.elementFromPoint(value,value)===layer);
+        for(const type of ['pointerdown','pointerup','click'])layer.dispatchEvent(new PointerEvent(type,{clientX:point,clientY:point,button:0,isPrimary:true,pointerId:1,pointerType:'mouse',bubbles:true,cancelable:true}));
+        for(const [key,code] of [['1','Digit1'],['r','KeyR']])for(const type of ['keydown','keyup'])
+            (document.activeElement||document.body).dispatchEvent(new KeyboardEvent(type,{key,code,bubbles:true,cancelable:true}));
+        document.querySelector('.pick').click();
+        return [from,layer.dataset.guardState,!!document.querySelector('#reward-confirm'),layer.dataset.menu,point>0];
+    }''')
+    if early[0] == 'locked': assert early == ['locked', 'locked', False, 'choices', True] and selection(page) == before, early
+    else: raise AssertionError(f'the lock had run out before the early inputs: {early}')
     page.wait_for_selector('#overlay[data-guard-state="ready"]')
+    guard_state(page, kind, 'ready')
     cards.nth(1).click()
     assert page.is_enabled('#reward-confirm') and cards.nth(1).is_visible()
     assert page.inner_text('#reward-confirm kbd') == 'Enter / A'
@@ -404,9 +411,10 @@ def confirmation(page, kind):
         return saved.status==='choice' && JSON.parse(localStorage.getItem('godtide.sluice.5')).run.status==='choice';
     }''')
     page.click('#start')
-    guard_state(page, kind, 'locked')
-    assert selection(page)[:3] == before[:3]
+    assert page.locator('#overlay').evaluate('layer=>[layer.dataset.guardState,layer.dataset.guardKind]') == ['locked', kind]
     page.wait_for_selector('#overlay[data-guard-state="ready"]')
+    guard_state(page, kind, 'ready')
+    assert selection(page)[:3] == before[:3]
     cards.nth(1).click()
     page.click('#reward-confirm')
     return [result['ui']['count'], round(result['ui']['ratio'], 3)]
@@ -780,7 +788,7 @@ def competition(page, finish, stress):
     assert page.locator('.rank-list .rank-arm .arm').count() == 50
     assert page.get_attribute('.rank-record .rank-arm .arm','src') == page.get_attribute('.rank-row.is-self .arm','src')
     assert '静水玩家与逆流而上的同伴' in page.inner_text('#subtitle')
-    assert all(text in page.inner_text('.personal-best') for text in ['#7','17,820','去冲榜','#6','逆流而上抵达深潮裁决池','420'])
+    assert all(text in page.inner_text('.personal-best') for text in ['#7','17,820','挑战十四闸','#6','逆流而上抵达深潮裁决池','420'])
     medals = page.locator('.rank-number').evaluate_all('items=>items.slice(0,3).map(item=>getComputedStyle(item).backgroundColor)')
     assert len(set(medals + [steel])) == 4
     assert page.inner_text('#subtitle .rank-close') == '×' and page.is_visible('#subtitle #logout')
@@ -895,11 +903,11 @@ def review(browser, url, width, height, scale, fixtures):
         page.wait_for_selector('#start:enabled')
         page.wait_for_load_state('networkidle')
         assert page.evaluate('[innerWidth,innerHeight,devicePixelRatio]') == [*viewport.values(), scale]
-        assert page.locator('button:visible').evaluate_all('items=>items.map(item=>item.id||item.dataset.weapon)') == ['rankCard','0','1','2','start','talents','settings']
+        assert page.locator('button:visible').evaluate_all('items=>items.map(item=>item.id||item.dataset.weapon)') == ['rankCard','0','1','2','rig-aspect','rig-seals','start','talents','settings']
         assert page.locator('#cover nav button').count() == 2 and not page.locator('#cover-hints,#leaderboard').count()
         assert page.locator('#cover nav button > svg.ui-icon').count() == 2
         assert page.locator('#rankCard .rank-link svg.ui-icon').count() == 1
-        assert page.locator('.deck > *').evaluate_all('items=>items.map(item=>item.id||item.className||item.tagName).join()==="wordmark,arms,depart,NAV" && items.every((item,index)=>!index||items[index-1].getBoundingClientRect().bottom<=item.getBoundingClientRect().top)')
+        assert page.locator('.deck > *').evaluate_all('items=>items.map(item=>item.id||item.className||item.tagName).join()==="wordmark,arms,rig,depart,NAV" && items.every((item,index)=>!index||items[index-1].getBoundingClientRect().bottom<=item.getBoundingClientRect().top)')
         assert page.locator('#arms .arm-role small').all_inner_texts() == ['近战横扫','远程穿透','聚怪牵引']
         assert page.inner_text('#start') == '开始战斗' and page.get_attribute('#rankCard','data-mode') == 'local'
         assert page.inner_text('#rankCard') == '本地榜' and page.is_hidden('.rank-badge')
@@ -928,13 +936,18 @@ def review(browser, url, width, height, scale, fixtures):
         currency = layout(page)['bars']['currency-bar']
         assert page.locator('#training,#codex').count() == 2
         assert page.locator('.talent-icon').count() == 8
-        click('#buttons .primary')
+        click('#workshop')
         assert page.locator('#training,#codex').count() == 2
         assert page.locator('.gear-icon').count() == 9
         layout(page)
         key('PageDown')
-        outside(page, 'gear', 'talents')
-        active(page, '#buttons .primary')
+        for tab, cards in [('#aspects', '.rg-aspect'), ('#seals', '.rg-seal'), ('#annals', '.rg-mark')]:
+            click(tab)
+            assert page.locator(cards).count() == {'.rg-aspect': 9, '.rg-seal': 8, '.rg-mark': 12}[cards]
+            layout(page)
+        outside(page, 'annals', 'cover')
+        active(page, '#talents')
+        click('#talents')
         click('#codex')
         layout(page)
         key('PageDown')
@@ -974,7 +987,8 @@ def review(browser, url, width, height, scale, fixtures):
         outside(page, 'settings', 'settings', '[data-setting="musicVol"]')
         outside(page, 'settings', 'cover')
         active(page, '#settings')
-        click('#start')
+        click('#rankCard')
+        click('.personal-best .primary')
         assert page.evaluate('GodtideCore.Media.CINEMATICS.map(cut=>cut.index)') == [0, 1]
         playing(page, 0)
         if scale == 1.5:
@@ -999,9 +1013,9 @@ def review(browser, url, width, height, scale, fixtures):
         page.wait_for_selector('#actions .heal-urgent')
         assert page.is_visible('.panel.is-critical') and page.locator('.bar-trail').count() == 2
         page.evaluate('GodtideCore.getState().run.p.ult=33')
-        page.wait_for_selector('.tide-drain-value')
-        assert page.evaluate('''() => {
+        page.wait_for_function('''() => {
             const panel=document.querySelector('#hud .panel'),loss=document.querySelector('.tide-drain-value');
+            if(!panel||!loss)return false;
             const box=panel.getBoundingClientRect(),rect=loss.getBoundingClientRect();
             return loss.textContent==='−18%'&&rect.right<=box.right&&rect.left>=box.left&&
                 rect.bottom<=box.bottom&&rect.top>=box.top&&panel.scrollWidth<=panel.clientWidth;

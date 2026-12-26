@@ -5,6 +5,7 @@ import { wetSection, blocked, bounds } from '../../../03-world/07-Environment/sr
 import { isPerfectReload } from '../../../02-gameplay/03-Combat/src/sequence.js';
 import { contains } from '../../../02-gameplay/03-Combat/src/projectiles.js';
 import { clashTarget } from '../../../02-gameplay/03-Combat/src/weapons.js';
+import { glyphNode } from './glyphs.js';
 // Compare the time to impact only for attacks which can reach this position.
 // An enemy winding up is not evidence that its attack covers the player.
 export function threatCue(run,key){
@@ -56,7 +57,7 @@ export function threatCue(run,key){
  if(first.shape==='circle')return dodge('闪出红圈','走出红圈');
  return dodge('闪出红区','走出红区');
 }
-export const GodtideHud=({C,S,D,$,node,artwork,key,specialName,usingPad,hidden,inGame})=>{
+export const GodtideHud=({C,S,D,$,node,artwork,key,specialName,usingPad,hidden,inGame,route})=>{
 let previous='';
 let lastCue='';
 const fluxVal=$('flux').querySelector('.flux-val');
@@ -120,7 +121,7 @@ pauseKey.dataset.hintAction='pause';
 $('pause').append(pauseKey);
 const icons=new Map();
 function icon(id){
- if(!icons.has(id))icons.set(id,artwork('icons/hud-'+id,'hud-icon-img'));
+ if(!icons.has(id))icons.set(id,glyphNode('hud-'+id,'hud-icon-img'));
  return icons.get(id);
 }
 let dashFill,specialChip;
@@ -219,7 +220,7 @@ function guide(r,clashHot){
  const bridge=row?.id==='B4';
  const breakTarget=row?.id==='B2'&&r.enemies.some(enemy=>enemy.sluice&&!enemy.dead&&!enemy.bound&&
    !(enemy.ward>0)&&enemy.pattern==='lamp'&&enemy.wind>0);
- const cue=clashHot||p.execute?null:
+ const cue=clashHot||p.execute||r.rogue&&r.rogue.phase!=='fight'?null:
    r.levelState?.transition&&row?.id==='A7'?['gold','下潜裁决池']:
    danger?danger:
    bridge||breakTarget?null:
@@ -320,7 +321,8 @@ function hud(){
   }
   return;
  }
- const p=r.p,boss=r.enemies.find(o=>o.crown);
+ const p=r.p,voyage=route();voyage?.hud(r);
+ const boss=r.enemies.find(o=>o.crown)||r.rogue&&(r.enemies.find(o=>o.warden)||r.enemies.find(o=>o.champion));
  tideChange(p);
  const incoming=clashTarget(r,Strike.parry);
  const clashHot=p.clash>0||!!incoming;
@@ -350,8 +352,10 @@ function hud(){
  ultKey.setAttribute('aria-label',D.weapons[r.weapon].ult+' · '+key('ult'));
  $('boss').hidden=!boss;
  if(boss){
-  $('boss').dataset.phase=boss.phase===2?'2':'1';
-  const bossTitle='炽翼裁决者'+(boss.phase===2?' Ⅱ':'');
+  const plate=boss.crown?null:voyage.plate(boss),phase=plate?plate.phase:boss.phase;
+  $('boss').dataset.phase=phase===2?'2':'1';
+  $('boss').classList.toggle('is-champion',!!boss.champion);
+  const bossTitle=plate?plate.name:'炽翼裁决者'+(phase===2?' Ⅱ':'');
   const bossTag=boss.ward>0?'无敌 '+(Math.ceil(boss.ward*10)/10).toFixed(1)+'s':boss.shell?'护甲 '+boss.shell+'/'+boss.shellMax:'已破甲';
   const extraNote=boss.bound&&bossTag!==r.objective?r.objective:'';
   const plaque=$('boss').querySelector('span');
@@ -359,7 +363,7 @@ function hud(){
   if(bossTag)plaque.append(node('em',bossTag,'boss-badge'));
   if(extraNote)plaque.setAttribute('aria-label',bossTitle+' '+bossTag+' '+extraNote);
   else plaque.removeAttribute('aria-label');
-  $('boss').querySelector('.meter i').style.width=boss.hp/boss.max*100+'%';
+  for(const bar of $('boss').querySelectorAll('.meter>*'))bar.style.width=boss.hp/boss.max*100+'%';
   const defense=$('boss').querySelector('.boss-defense')||node('div','','boss-defense');
   defense.hidden=!boss.ward&&!boss.shellMax;
   defense.dataset.ward=String(boss.ward>0);

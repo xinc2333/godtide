@@ -46,7 +46,7 @@ function LockVisual({g,K,glow,ring,line,polygon,clamp,streak}){
  function water(rn,t,quality){
   if(rn.levelState){
    machinery(rn,t,quality);
-   if(!['A1','B7'].includes(rn.levelState.id))return;
+   if(rn.levelState.calm||!['A1','B7'].includes(rn.levelState.id))return;
   }
   const final=rn.levelState?.id==='B7';
   if(rn.interlude>0||!rn.works&&!final)return;
@@ -202,7 +202,7 @@ function LockVisual({g,K,glow,ring,line,polygon,clamp,streak}){
   const pad=basinMaterial('pressureHousing',quality);
   g.save();g.scale(1,K);
   // A continuous, world-anchored bed. Preserve the faint reflections already under it.
-  g.save();g.globalAlpha*=.36;basinSurface(g,edge.x,edge.y,flow,quality);g.restore();
+  g.save();g.globalAlpha*=.36;basinSurface(g,edge.x,edge.y,flow,quality,.3);g.restore();
   for(const sx of [-1,1])for(const sy of [-1,1]){
    const live=section===sx+2*sy;
    const x=waterW-66,y=waterH*.52;

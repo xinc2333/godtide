@@ -131,7 +131,9 @@ def check(browser, url, source, states, width, height, scale):
         outside(page, 'talents', 'cover')
         intro = (width, height) == SIZES[0] and scale == SCALES[0]
         page.evaluate('cinematics=>GodtideCore.updateSettings({cinematics})', intro)
-        page.click('#start')
+        # The fourteen gates start from the score board. The main button starts a voyage (route_browser.py).
+        page.click('#rankCard')
+        page.click('.personal-best .primary')
         if intro:
             page.wait_for_selector('#cinema-stage')
             page.mouse.move(viewport['width'] // 2, viewport['height'] // 2)

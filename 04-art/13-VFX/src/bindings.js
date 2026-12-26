@@ -4,6 +4,7 @@ import { wetSection } from '../../../03-world/07-Environment/src/pool-geometry.j
 import { pool } from './pool.js';
 import { Lockworks } from '../../../03-world/09-Mechanism/src/lockworks.js';
 import { drawTemplate } from './facets.js';
+import { paintOf,striker } from './strikes.js';
 
 const slot=(group,index)=>group+String(index).padStart(2,'0');
 const technique={14:'S03',15:'S04',16:'S10',17:'S18',18:'S08',19:'S05',20:'S14',21:'S15',22:'D07',23:'S15',24:'S21',25:'B04',26:'B07',27:'B05',28:'B02',29:'D05',30:'D08',31:'B14',32:'D05',33:'B15',34:'B10',35:'B22',36:'R04',37:'R05',38:'R06',39:'R04',40:'R07',41:'R05',42:'R14',43:'R15',44:'R14',45:'R04',46:'R21',55:'G05',56:'G07',57:'W08',58:'G11',59:'G02',60:'R07',61:'D07',62:'D07',63:'D07',64:'E04',65:'E04',66:'E04',67:'D02',68:'D02',69:'D02',70:'E08',71:'D04',72:'D04',73:'D01',74:'D03',75:'D03',76:'D06',77:'D01',78:'D06'};
@@ -134,10 +135,13 @@ export function bindings(context,tracks,locate){
     if(!id||!enemy)break;
     const warning=run.hazards.find(other=>other.source===event.id&&!other.done);
     const item=emit(id,place(id),enemy.a,enemy.wind||.3,warning?ground(warning):base,warning?.len||0);
-    if(item)item.owner=enemy;
+    if(item){item.owner=enemy;item.hue=paintOf(enemy)?.main||item.hue}
     break;
    }
-   case 'slam':emit(event.r>=300?'E12':'E02',base,direction,.33,null,event.r);break;
+   case 'slam':{
+    const item=emit(event.r>=300?'E12':'E02',base,direction,.33,null,event.r);
+    if(item)item.hue=striker(run,event)?.paint?.main||item.hue;break;
+   }
    case 'reverberate':for(const wing of target(event.id)?.wings||[])emit('E13',wing,direction,.48);break;
   }
  }

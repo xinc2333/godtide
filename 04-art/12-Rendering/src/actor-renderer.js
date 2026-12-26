@@ -1,46 +1,51 @@
 // Articulated courier. +Z faces the target. Distances are model centimetres.
 // Geometry is merged by joint. The illustration sheets never supply motion frames.
 import * as T from 'three';
-import { beginDisplay,whiteFlash,recoilPose,rimPalette } from '../../11-Animation/src/feedback.js';
+import { beginDisplay,whiteFlash,recoilPose,rimPalette,stageLight } from '../../11-Animation/src/feedback.js';
 import {locomotion} from '../../11-Animation/src/locomotion.js';
 import {poseGear, sample, sockets, spine} from '../../11-Animation/src/retarget.js';
 import {swordPose,swordPhase} from '../../11-Animation/src/greatsword.js';
-import {blade} from '../../10-Character/src/costume.js';
 import {studio,courier,seraph} from '../../10-Character/src/bridge.js';
 import {glove,fitArms} from '../../11-Animation/src/grip.js';
 import {sleeve} from '../../11-Animation/src/textiles.js';
 import {foundry} from '../../10-Character/src/wardens.js';
 import {socketFrame,targetFrame} from './socket-frame.js';
+import {moods} from './actor-light.js';
 const {sin,cos,PI,abs,min,max,floor}=Math,TAU=2*PI;
 const vec=(...p)=>new T.Vector3(...p),up=vec(0,1,0);
-const ink=0x111720,navy=0x253040,slate=0x526079,light=0xf1f4f5,skin=0xffd4bc,
-      orange=0xf24518,teal=0x30e2cb;
+const ink=0x111720,light=0xf1f4f5,skin=0xffd4bc,orange=0xf24518;
 const material=new T.ShaderMaterial({
  vertexColors:true,side:T.DoubleSide,uniforms:{channel:{value:vec(.18,.9,.8)},heat:{value:0},neckTurn:{value:0},
-  atlas:{value:new T.Vector2(768,768)},heroEdge:{value:vec(.3,.28,.21)},bossEdge:{value:vec(.44,.6,.7)},guardEdge:{value:vec(.21,.3,.35)}},
+  atlas:{value:new T.Vector2(768,768)},texels:{value:1},heroEdge:{value:vec(.3,.28,.21)},bossEdge:{value:vec(.44,.6,.7)},guardEdge:{value:vec(.21,.3,.35)},
+  sun:{value:vec(-.51,.71,.51)},litTint:{value:vec(1,1,1)},dimTint:{value:vec(.49,.565,.678)}},
  vertexShader:`attribute float strand;varying vec3 tint,n,p;varying float lockType;
  void main(){tint=color;n=normalMatrix*normal;p=position;lockType=strand;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`varying vec3 tint,n,p;varying float lockType;uniform vec3 channel;uniform float heat;uniform float neckTurn;
- uniform vec2 atlas;uniform vec3 heroEdge,bossEdge,guardEdge;
+ uniform vec2 atlas;uniform float texels;uniform vec3 heroEdge,bossEdge,guardEdge,sun,litTint,dimTint;
  void main(){
   vec3 N=normalize(n)*(gl_FrontFacing?1.:-1.);
-  float k=dot(N,normalize(vec3(-.51,.71,.51)));
+  float k=dot(N,sun),row=atlas.x-gl_FragCoord.y/texels;
+  bool large=row<atlas.y,boss=large&&gl_FragCoord.x>=768.*texels,crew=large&&!boss;
+  // The courier keeps her own colours in any light: her shaded side stays bright and warm.
+  vec3 warmth=crew?mix(vec3(1.),litTint,.5):litTint,dim=crew?mix(vec3(.7,.68,.76),dimTint,.34):dimTint;
+  float high=max(tint.r,max(tint.g,tint.b)),low=min(tint.r,min(tint.g,tint.b));
+  bool lampGlass=high>.955&&high-low>.3;
   float line=smoothstep(.08,.145,k),rim=1.-smoothstep(.04,.39,abs(N.z));
-  vec3 cold=tint*vec3(.49,.565,.678)+vec3(.013,.024,.045);
-  vec3 lit=mix(cold,tint*vec3(.98,.98,.96),line);
+  vec3 cold=tint*dim+vec3(.013,.024,.045);
+  vec3 lit=mix(cold,tint*warmth,line);
   if(lockType< -2.5){
     // Cast steel: a cooler underside, a broad top plane and a narrow bevel reflection.
     float face=smoothstep(.11,.19,k),gleam=smoothstep(.74,.82,k);
-    lit=tint*mix(vec3(.47,.52,.64),vec3(.89,.96,1.03),face);
+    lit=tint*mix(dim,warmth*vec3(.93,.95,.97),face);
     lit+=vec3(.07,.092,.128)*gleam+vec3(.116,.124,.14)*smoothstep(.927,.963,k);
-    lit+=vec3(.093,.038,.01)*max(-N.y,0.)*smoothstep(.23,.78,-N.x);
-    if(tint.r>.79&&tint.g<.57)lit=vec3(1.,tint.g*1.16+.04,tint.b+.018);
-    if(tint.r>.91&&tint.g>.6)lit=tint*vec3(1.03,1.06,1.12);
+    if(lampGlass||high>.98)lit=tint*1.03;
   }else if(lockType< -1.5){
-    float brushed=.92+.08*sin(dot(floor(p*2.),vec3(.2,.91,.52)));
-    lit=tint*(vec3(.48,.52,.63)+vec3(.47,.51,.53)*line)*brushed;
-    lit+=vec3(.091,.121,.16)*smoothstep(.48,.84,k)+vec3(.14,.145,.17)*smoothstep(.906,.94,k);
-    if(tint.r>.89)lit=tint*vec3(1.09,1.16,1.27);
+    float brushed=.965+.035*sin(p.y*2.3+sin(p.x*.7)*.6);
+    float plane=smoothstep(-.3,.3,k)*.36+smoothstep(.28,.62,k)*.64;
+    lit=tint*mix(dim*vec3(.82,.84,.92),warmth*vec3(1.,1.,1.06),plane)*brushed;
+    lit+=vec3(.13,.145,.16)*smoothstep(.66,.9,k)+vec3(.24,.22,.19)*smoothstep(.915,.965,k);
+    lit+=vec3(.02,.05,.1)*smoothstep(.2,.85,N.x)*smoothstep(-.5,.3,N.y);
+    if(lampGlass||high>.98)lit=tint*1.06;
   }else if(lockType<-.5){
     // The occluded half of the neck follows the chin as the head turns.
     float edge=31.42+.39*abs(p.x-3.4*neckTurn)-.22*p.x;
@@ -48,21 +53,20 @@ const material=new T.ShaderMaterial({
     lit=mix(vec3(.958,.739,.648),vec3(.692,.422,.411),.17+.78*shadow);
     lit*=.86+.16*smoothstep(-.63,.64,k);
   }else if(lockType>.5){
-    float fibre=p.x+.081*p.y+.018*p.z;
-    float wave=p.y+.16*sin(fibre*1.54+p.z*.33)+.48*cos(p.z*.67+p.x*.19)+.59*N.x;
-    float sweep=smoothstep(.31,.83,k)*smoothstep(14.22,15.39,wave)*(1.-smoothstep(15.8,17.25,wave));
-    float ends=1.-smoothstep(-1.4,4.4+.77*sin(fibre*2.27),p.y);
-    float notch=smoothstep(-.52,.72,sin(fibre*4.19)+.44*cos(p.z*1.37+fibre*9.41));
-    lit=mix(tint*vec3(.52,.52,.65),tint*vec3(1.09,1.04,1.01),smoothstep(-.18,.16,k));
-    lit*=vec3(.926,.909,.959);
-    lit+=vec3(.051,.04,.034)*smoothstep(.52,.93,k);
-    lit=mix(lit,vec3(.91,.233,.072),ends*(.54+.39*max(k,0.)));
-    lit+=vec3(.087,.083,.069)*sweep*(.16+.84*notch);
-    float ridge=abs(sin(2.16*fibre+.19*sin(p.z*.5)+.014*p.y*p.y));
-    lit+=vec3(.048,.044,.039)*(1.-smoothstep(.018,.114+fwidth(ridge),ridge))*smoothstep(.31,.81,k);
-    lit+=vec3(.038,.052,.057)*smoothstep(.48,.96,N.y);
-    lit+=vec3(.201,.071,.025)*smoothstep(.69,.97,-N.x)*smoothstep(-1.,12.,p.y);
-    lit+=vec3(.22,.092,.037)*rim*max(.0,.21-N.x);
+    // The fraction of the lock type runs across each lock, so partings, strand lines
+    // and the light band follow the hair instead of the axes of the head.
+    float a=clamp((lockType-1.)/.44,0.,1.),cut=smoothstep(-.12,.13,k+.1*sin(a*9.4));
+    lit=tint*mix(vec3(.6,.5,.58),vec3(1.1,1.02,.95),cut);
+    float ends=1.-smoothstep(-1.8,9.6+1.8*sin(a*12.6),p.y);
+    lit=mix(lit,mix(vec3(.74,.21,.06),vec3(1.,.45,.12),cut),ends*ends*.4+ends*.56);
+    float wave=p.y-16.9+1.5*abs(fract(a*2.5)-.5)+.5*sin(p.x*.5+p.z*.4);
+    float band=smoothstep(-1.3,-1.1,wave)*(1.-smoothstep(.55,.8,wave))*smoothstep(.12,.4,k);
+    lit+=vec3(.42,.27,.16)*band*(.6+.4*step(.35,fract(a*5.)));
+    float groove=abs(fract(a*4.+.12*sin(p.y*.35))-.5);
+    lit*=1.-.2*(1.-smoothstep(.03,.05+fwidth(a)*4.,groove))*smoothstep(-3.,6.,p.y);
+    lit*=1.-.3*smoothstep(.36,.5,abs(a-.5))*(1.-ends);
+    lit+=vec3(.12,.07,.04)*smoothstep(.5,.9,k);
+    lit+=vec3(.2,.08,.03)*rim*max(0.,.21-N.x)*cut;
     if(lockType>1.5)lit=mix(tint*.87,tint*1.08,max(.0,k));
   }else{
     lit+=vec3(.044,.052,.076)*smoothstep(.83,.88,k);
@@ -72,12 +76,9 @@ const material=new T.ShaderMaterial({
     if(tint.r>.96&&tint.g>.8&&tint.b<.62)lit=tint;
   }
   float bevel=1.-smoothstep(.10,.39+min(.08,fwidth(N.z)),abs(N.z));
-  float facingLight=smoothstep(-.22,.52,N.y-.68*N.x);
-  float row=atlas.x-gl_FragCoord.y;
-  bool large=row<atlas.y;
-  bool boss=large&&gl_FragCoord.x>=768.;
+  float facingLight=smoothstep(-.22,.52,N.y+.68*sign(sun.x)*N.x);
   vec3 edgeTint=large?(boss?bossEdge:heroEdge):guardEdge;
-  lit+=edgeTint*bevel*facingLight*(boss?1.12:.88);
+  lit+=edgeTint*bevel*facingLight*(lockType>.5&&lockType<1.5?.16:boss?1.12:.88);
   lit+=vec3(.69,.167,.023)*heat*(max(.0,-N.x)*.64+rim*.69);
   gl_FragColor=vec4(lit,1.);
  }`
@@ -159,59 +160,27 @@ function profile(g,c,rows,n=16){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
  geo.setIndex(index);geo.computeVertexNormals();return part(g,c,geo,0,0,0)
 }
-function weapons(root){
- const sword=joint(root),bow=joint(root),orb=joint(root);
- const ribbon=blade({T,part,joint,box,band,profile,oval,sword,ink,orange,light});
- for(const s of [-1,1]){
-  // Heavy crossbow shell uses the signed-off black / white / orange industrial
-  // language. The grip and muzzle anchors remain at their existing coordinates.
-  box(bow,navy,s*15,1,29,23,6,7).rotation.y=s*.17;
-  box(bow,light,s*14,3,29,22,3,5).rotation.y=s*.17;
-  box(bow,orange,s*23,2,25,7,7,9);
-  box(bow,ink,s*24,3,24,5,6,8);
-  box(bow,orange,s*3.56,5,47,2.2,4,14)
- }
- // The luminous bore and the projectile share the tip, including its vertical offset.
- box(bow,ink,0,6,48,7.6,7.6,14);
- box(bow,light,0,6,53,9,9,4);box(bow,ink,0,6,55,7,7,2);
- box(bow,teal,0,6,56,5,5,2);box(bow,light,0,6,56.65,2.6,2.6,.7);
- part(bow,orange,new T.TorusGeometry(8,1.6,6,22),0,6,11).rotation.x=PI*.5;
- part(orb,ink,new T.TorusGeometry(12,2.2,6,32),0,0,0);
- for(let j=0;j<8;j++){const a=j*PI/4;spike(orb,light,[cos(a)*18,sin(a)*18,0],[cos(a)*25,sin(a)*25,0],3)}
-
- box(bow,ink,0,-8,0,3.35,15.4,3.41);
- box(bow,orange,0,-14.91,0,4.71,1.02,4.65);
- box(bow,ink,0,-9.46,15,3.22,3.04,15);
- for(const z of [8.51,21.49])box(bow,navy,0,-6.52,z,3.41,7.2,2.42);
- box(bow,ink,0,0,18,6,8,46);box(bow,light,0,4,19,7,3,45);
- box(bow,teal,0,6.1,24,2,1.5,47);box(bow,orange,0,-4.2,3,2.2,2.48,2.93);
- for(const s of [-1,1]){
-  tube(bow,ink,[[0,0,30],[s*14,0,34],[s*23,0,28],[s*32,0,6]],2.2);
-  tube(bow,light,[[s*32,0,6],[0,0,2]],.45)
- }
- // Ring blade: matte black outer carrier, white ceramic segments and orange
- // guide rails around a deliberately restrained teal energy core.
- oval(orb,teal,0,0,0,10,10,10);
- for(let i=0;i<3;i++)part(orb,i===1?orange:ink,new T.TorusGeometry(14+i*3,1.64,8,32),0,0,0).rotation.set(i,.4*i,.3);
+function weapons(root,dress){
+ const sword=joint(root),bow=joint(root),orb=joint(root),grip=joint(sword),ribbon=joint(sword,0,0,-21);
+ // The handle recipe runs along +Y; the rig carries the blade along +Z.
+ grip.rotation.x=PI/2;dress(grip,'sword');dress(bow,'bow');dress(orb,'orb');dress(ribbon,'tassel');
  return {gear:[sword,bow,orb],ribbon}
 }
 function model(scene,gun){
  const root=joint(scene),pelvis=joint(root,0,52,0),body=joint(pelvis,0,3,0);
  const dress=studio(T,material),legs=[],arms=[];
- const {face,hair,fringe,tips,wisp,fly,animate,bag,ribbons,tails}=courier({joint,body,pelvis,dress,profile,box,ink,orange});
+ const {face,hair,fringe,tips,wisp,fly,animate,bag,ribbons,tails}=courier({joint,body,pelvis,dress});
  for(const s of [-1,1]){
   const thigh=joint(pelvis,s*7,0,0),shin=joint(thigh,0,-33,0),foot=joint(shin,0,-32,0);
   const suffix=s<0?'L':'R';
   dress(thigh,'thigh'+suffix);dress(shin,'shin'+suffix);dress(foot,'boot'+suffix);
   legs.push({thigh,shin,foot});
-  const upper=joint(body,s*14.76,24,0),lower=joint(upper,0,-21,0),hand=joint(lower,0,-20,0);
+  const upper=joint(body,s*13.7,24.2,0),lower=joint(upper,0,-21,0),hand=joint(lower,0,-20,0);
   dress(upper,'sleeve'+suffix);
-  oval(upper,ink,0,-.63,0,5.81,5.67,5.84);
-  oval(upper,light,0,-2.71,0,6.41,6.11,6.28);
   const close=glove({T,hand,s,joint,oval,box,tube,ink,light,skin,orange});
   arms.push({upper,lower,hand,close,lock:0})
  }
- const {gear,ribbon}=weapons(root);merge(root);
+ const {gear,ribbon}=weapons(root,dress);merge(root);
  for(const [i,arm] of arms.entries())sleeve(body,arm,i?1:-1,material.uniforms.heat);
  // Rotate the upper and lower bones in the parent's frame to meet a planted foot or grip.
  const down=vec(0,-1,0);
@@ -322,7 +291,7 @@ function model(scene,gun){
    body.rotation.y+=shoulderLag;
    body.rotation.x+=(-.095*bladePhase.drive+.075*bladePhase.follow)*(1-move);
   }
-  face.rotation.set(-.18-body.rotation.x,-body.rotation.y*.64-pelvis.rotation.y*.75,.014*sin(t*2.6)-.12*sign*brace);
+  face.rotation.set(-.25-body.rotation.x,-body.rotation.y*.64-pelvis.rotation.y*.75,.014*sin(t*2.6)-.12*sign*brace);
   if(art&&contact>0){
    const pre=smooth(u/contact),thrust=smooth((u-contact+.075)/.15);
    body.rotation.x+=.22*(1-pre)-.07*thrust;
@@ -351,24 +320,25 @@ function model(scene,gun){
    velocity+=((torque-lag)*575-velocity*27)*h;lag+=h*velocity;
    bendSpeed+=((surge-bend)*360-bendSpeed*22)*h;bend+=h*bendSpeed
   }
+  const breeze=.5+.5*sin(t*1.7)*sin(t*.63+1);
   for(const {s,tie,end} of ribbons){
-   tie.rotation.set(-.15-.22*bend,.11*lag,s*.28+.19*lag);
-   end.rotation.set(.055-.12*bend,.19*lag,.11*lag+.024*sin(t*3+s))
+   tie.rotation.set(-.15-.28*bend,.15*lag,s*.28+.25*lag);
+   end.rotation.set(.055-.18*bend,.26*lag,.16*lag+.05*sin(t*3+s))
   }
   for(const {s,tail,hem} of tails){
-   tail.rotation.set(.035+.22*bend,-.29*s,.045*s+.076*lag);
-   hem.rotation.set(.13+.48*bend+.052*sin(3.8*t+s),.24*lag,.11*lag+.07*s)
+   tail.rotation.set(.06+.36*bend+.05*breeze,-.29*s,.05*s+.13*lag);
+   hem.rotation.set(.16+.74*bend+(.06+.07*breeze)*sin(3.8*t+s),.32*lag,.19*lag+.08*s)
   }
-  hair.rotation.z=.026*sin(4.1*t)+(dash?.096:run?.056*cos(step):drag*sign*.18);
-  hair.rotation.x=.04*sin(t*5)+(dash?.15:run?.08+.07*sin(step*2):drag*.21);
+  hair.rotation.z=.022*sin(4.1*t)+(dash?.11:run?.064*cos(step):drag*sign*.19);
+  hair.rotation.x=.03*sin(t*5)+(dash?.17:run?.09+.08*sin(step*2):drag*.22);
   fringe.rotation.set(-.033*drag+.022*sin(4*t),.035*sign*drag,-.069*flinch);
-  tips.rotation.set(.12*drag+(run?.08:.0),-.23*sign*drag,.055*sin(5*t));
+  tips.rotation.set(.16*drag+(run?.11:dash?.16:.0),-.29*sign*drag,.05*sin(5*t)*(.6+.8*breeze));
   const flare=art?.46+.55*resolve:0;
   tips.rotation.x+=.12*flare-.13*flinch;
   tips.rotation.y-=.11*flare+.09*flinch*side+.14*lag;
   wisp.rotation.z=.146*sin(t*5.2)+.38*drag+.19*flare;
-  fly.rotation.set(.23*bend+.13*flare+.044*sin(4.5*t),-.19*flare-.34*lag+.092*side*flinch,
-    .056*sin(5*t+.55)-.17*flinch+.086*flare);
+  fly.rotation.set(.34*bend+.13*flare+.05*sin(4.5*t),-.19*flare-.46*lag+.092*side*flinch,
+    (.04+.05*breeze)*sin(5*t+.55)-.17*flinch+.086*flare);
   continuePose(fly,blend+.113);
   continuePose(fringe,blend+.023);continuePose(tips,blend+.074);continuePose(wisp,blend+.055);
   bag.rotation.x=(run?.16:.046)*sin(run?step:t*3)+.27*bend;bag.rotation.z=-.3+.105*lag;
@@ -470,17 +440,41 @@ export function create(gun){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-size/2,size/2,pivot,pivot-size,1,1100);
  camera.position.set(...gun.camera);camera.lookAt(0,0,0);camera.updateMatrixWorld();
  const pose=model(scene,gun);
- const target=new T.WebGLRenderTarget(width,width,{depthTexture:new T.DepthTexture(width,width),samples:0});
+ const target=new T.WebGLRenderTarget(width,width,{depthTexture:new T.DepthTexture(width,width),samples:4});
+ // Layout units stay 768 / 384 per cell. `texels` is how many texels one unit gets,
+ // so sockets, tests and hit logic never see the density of the drawing surface.
+ let texels=1,tier=2,spanUnits=width,heightUnits=width;
+ const lampCount=24,lamps=Array.from({length:lampCount},()=>new T.Vector4()),lampTints=Array.from({length:lampCount},()=>vec());
+ let emitters=[];
  const post=new T.Scene(),postCamera=new T.OrthographicCamera(-1,1,1,-1,0,2);
- const masks=new Float32Array(256);
- const inkPass=new T.ShaderMaterial({uniforms:{dims:{value:new T.Vector2(width,width)},layoutInfo:{value:new T.Vector4()},flashMask:{value:masks},rgb:{value:target.texture},depthMap:{value:target.depthTexture},rim:{value:new T.Vector3(1,.74,.34)}},
+ // Per cell: x = heat of a hit, y = assembly (1 to 0 while arriving) or -breakup (0 to -1).
+ const marks=new Float32Array(256);
+ const inkPass=new T.ShaderMaterial({uniforms:{dims:{value:new T.Vector2(width,width)},layoutInfo:{value:new T.Vector4()},marks:{value:marks},keyDir:{value:new T.Vector2()},fillDir:{value:new T.Vector2()},keyLight:{value:vec()},fillLight:{value:vec()},rgb:{value:target.texture},depthMap:{value:target.depthTexture},rim:{value:new T.Vector3(1,.74,.34)},soft:{value:0},relief:{value:1},lamps:{value:lamps},lampTints:{value:lampTints}},
  vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
- fragmentShader:`uniform sampler2D rgb,depthMap;
+ fragmentShader:`#define look(map,uv) textureLod(map,uv,0.)
+ uniform sampler2D rgb,depthMap;
  uniform vec3 rim;
  uniform vec2 dims;
  uniform vec4 layoutInfo;
- uniform float flashMask[256];
+ uniform vec4 marks[64];
+ uniform vec2 keyDir,fillDir;
+ uniform vec3 keyLight,fillLight;
+ uniform float soft,relief;
+ uniform vec4 lamps[${lampCount}];
+ uniform vec3 lampTints[${lampCount}];
  varying vec2 st;
+ // Lamps are the only saturated colours at full strength.
+ float ember(vec3 c){float h=max(c.r,max(c.g,c.b));return smoothstep(.93,.985,h)*smoothstep(.3,.45,h-min(c.r,min(c.g,c.b)));}
+ // Irregular cells: centre of the nearest plate and the distance to its edge.
+ vec3 shard(vec2 p,float size,float seed){
+  vec2 cell=floor(p/size),best=vec2(0.);float a=1e9,b=1e9;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+   vec2 id=cell+vec2(float(x),float(y)),c=(id+.5+.42*sin(vec2(dot(id,vec2(127.1,311.7)),dot(id,vec2(269.5,183.3)))+seed*2.1))*size;
+   float d=distance(p,c);
+   if(d<a){b=a;a=d;best=c;}else if(d<b)b=d;
+  }
+  return vec3(best,b-a);
+ }
  void main(){
   vec2 pixel=vec2(st.x,1.-st.y)*dims;
   bool ordinary=pixel.y>=layoutInfo.x;
@@ -492,18 +486,123 @@ export function create(gun){
   vec2 lo=(vec2(start.x,dims.y-start.y-tile)+.5)/dims;
   vec2 hi=lo+(tile-1.)/dims;
   float slot=ordinary?1.+layoutInfo.y+cell.y*layoutInfo.z+cell.x:cell.y*layoutInfo.w+cell.x;
-  vec4 center=texture2D(rgb,st);
-  vec2 delta=vec2(1.35,1.35)/dims;
-  vec4 across=texture2D(rgb,clamp(st+vec2(delta.x,0.),lo,hi))+texture2D(rgb,clamp(st-vec2(delta.x,0.),lo,hi));
-  across+=texture2D(rgb,clamp(st+vec2(0.,delta.y),lo,hi))+texture2D(rgb,clamp(st-vec2(0.,delta.y),lo,hi));
-  vec4 color=center*.66+across*.085;
+  vec4 mark=slot>=0.&&slot<64.?marks[int(slot)]:vec4(0.);
+  vec2 at=st;float seam=0.;
+  if(mark.y!=0.){
+   // The body as an exploded drawing: irregular plates slide together on arrival,
+   // glowing along the welds, and spring apart when the machine dies.
+   vec2 spot=pixel-start,hub=vec2(tile*.5,tile*.46);float cut=tile*.082,q=abs(mark.y),spread=mark.y>0.?1.+.62*q*q:1.+.95*q*(1.7-q);
+   if(mark.y<0.)spot.y-=q*q*tile*.09;
+   vec3 near=shard(hub+(spot-hub)/spread,cut,slot);
+   vec2 from=near.xy+(hub+(spot-hub)/spread-near.xy)*spread;
+   vec3 own=shard(from,cut,slot);
+   float dice=fract(sin(dot(near.xy,vec2(12.99,78.23)))*4375.85),due=1.;
+   if(mark.y>0.){due=(1.-mark.y)*1.75-clamp((tile*.68-near.y)/(tile*.56),0.,1.)*.5-dice*.24;seam=(1.-smoothstep(0.,.6,due))*.55+(1.-smoothstep(.5,2.6,own.z/tile*384.))*(1.-smoothstep(.55,1.,1.-mark.y));}
+   if(due<=0.||distance(own.xy,near.xy)>.5){gl_FragColor=vec4(0.);return;}
+   at=vec2(start.x+from.x,dims.y-start.y-from.y)/dims;
+   at=clamp(at,lo,hi);
+  }
+  vec4 center=look(rgb,at),color=center;
+  if(soft>0.){
+   vec2 delta=vec2(1.35)/dims;
+   vec4 across=look(rgb,clamp(at+vec2(delta.x,0.),lo,hi))+look(rgb,clamp(at-vec2(delta.x,0.),lo,hi));
+   across+=look(rgb,clamp(at+vec2(0.,delta.y),lo,hi))+look(rgb,clamp(at-vec2(0.,delta.y),lo,hi));
+   color=mix(center,center*.66+across*.085,soft);
+  }
+  float big=hero?1.:ordinary?.86:1.9,shade=0.,form=1.;
+  if(center.a>.5){
+   float depth=look(depthMap,at).r;
+   float nearest=depth;
+   vec2 radius=vec2(hero?1.7:ordinary?1.45:2.1)/dims;
+   for(int index=0;index<4;index++){
+    nearest=min(nearest,look(depthMap,clamp(at+vec2(radius.x,0.),lo,hi)).r);
+    radius=vec2(-radius.y*dims.y/dims.x,radius.x*dims.x/dims.y);
+   }
+   float difference=depth-nearest;
+   float spread=clamp(fwidth(difference)*.5,.0013,.0038);
+   float line=smoothstep(.0068-spread,.0068+spread,difference);
+   bool pin=hero&&center.r>.62&&center.g<.23&&center.b<.29;
+   if(relief>0.&&!pin){
+    // Opposite depth taps cancel on any flat plane. What is left is curvature:
+    // positive in a seam or under a plate, negative along a worn metal edge.
+    float cavity=0.,edge=0.;vec2 slope=vec2(0.);
+    for(int ring=0;ring<2;ring++){
+     float reach=(ring==0?2.4:7.5)*big,unit=1099./(reach*.4557);
+     for(int k=0;k<4;k++){
+      float a=float(k)*.7854+(ring==0?0.:.39);
+      vec2 way=vec2(cos(a),sin(a)),o=way*reach/dims;
+      float near=look(depthMap,clamp(at+o,lo,hi)).r,far=look(depthMap,clamp(at-o,lo,hi)).r;
+      if(near>.9999)near=depth;
+      if(far>.9999)far=depth;
+      float bend=(depth*2.-near-far)*unit;
+      cavity+=smoothstep(.12,1.5,bend)*(1.-smoothstep(5.,13.,bend))*(ring==0?.42:.58);
+      if(ring==0){edge+=smoothstep(.34,1.3,-bend)*(1.-smoothstep(3.4,8.,-bend));slope+=way*clamp((near-far)*unit*.5,-2.4,2.4)*.5;}
+     }
+    }
+    vec3 normal=normalize(vec3(slope,1.));
+    form=.5+.5*dot(normal,normalize(vec3(-.4,.62,.68)));
+    float lit=max(color.r,max(color.g,color.b)),fire=hero?0.:ember(center.rgb);
+    bool flesh=hero&&color.r>.72&&color.g>.48&&color.b>.4&&color.r>color.b*1.12;
+    shade=min(1.,cavity*.36)*(flesh?.34:hero?.62:.95)*(1.-fire);
+    color.rgb*=mix(vec3(1.),flesh?vec3(.78,.55,.53):vec3(.27,.31,.46),shade*relief);
+    // Bevels catch the north lamps. Paint, cloth and skin stay matte.
+    float sky=smoothstep(-.35,.7,normal.y+.42*sign(keyDir.x)*normal.x);
+    if(!hero)color.rgb+=mix(vec3(.34,.38,.42),keyLight*.55,.5)*min(1.,edge*.6)*(.22+.78*sky)*(1.-fire)*relief*(.45+.55*lit);
+    else color.rgb+=vec3(.1,.1,.11)*min(1.,edge*.5)*sky*(flesh?.25:1.)*relief;
+    // Warm deck light under every overhang, strongest near the feet.
+    float ground=clamp((pixel.y-start.y)/tile-(hero?.36:.3),0.,.34)*2.9;
+    color.rgb+=(vec3(.06,.05,.045)+fillLight*.07)*max(-normal.y,0.)*ground*relief;
+    color.rgb*=1.-(hero?.1:.3)*ground*(1.-fire)*relief;
+    // The key lamp and the water light of the act cut every silhouette out of the
+    // deck from opposite sides. The courier gets the strongest pair.
+    float turn=pow(1.-normal.z,1.35);
+    float warm=turn*max(0.,dot(normal.xy,keyDir)),cold=turn*max(0.,dot(normal.xy,fillDir));
+    color.rgb+=((hero?mix(keyLight,rim,.4)*1.12:keyLight*.42)*warm+fillLight*cold*(hero?.78:.4))*(flesh?.5:1.)*(1.-.6*shade)*relief;
+    if(hero){
+     // Dark cloth keeps its folds: lift the shadows by facing, never the paint.
+     color.rgb+=vec3(.062,.078,.108)*form*form*(1.-smoothstep(.1,.55,lit))*relief;
+     if(!flesh)color.rgb*=1.+.1*form*relief;
+    }
+    if(!hero){
+     vec3 heat=vec3(0.);vec2 r=vec2(4.4*big)/dims;
+     for(int k=0;k<6;k++){float a=float(k)*1.0472;vec3 c=look(rgb,clamp(at+vec2(cos(a),sin(a))*r,lo,hi)).rgb;heat+=c*ember(c);}
+     color.rgb+=heat*.075*(1.-fire);
+    }
+    if(slot>=0.&&slot<float(${lampCount})){
+     vec4 lamp=lamps[int(slot)];
+     if(lamp.w>.004){
+      float wrap=max(0.,dot(normal,lamp.xyz)*.82+.18),shine=pow(max(0.,dot(normal,normalize(lamp.xyz+vec3(0.,0.,1.)))),hero?9.:22.);
+      float graze=pow(1.-normal.z,1.4)*max(0.,dot(normal.xy,lamp.xy));
+      // Signal orange gets brighter under any light but never drifts to yellow.
+      float paint=flesh?0.:smoothstep(.28,.55,color.r-color.b)*smoothstep(.1,.28,color.r-color.g);
+      vec3 base=color.rgb,bright=base+lampTints[int(slot)]*lamp.w*(wrap*wrap*(base*1.15+.07)+shine*(hero?.12:.4)+graze*.75)*(1.-.7*shade);
+      float top=min(1.04,max(bright.r,max(bright.g,bright.b)));
+      color.rgb=mix(bright,base*top/max(.05,base.r)+vec3(.03),paint*.9);
+     }
+    }
+   }
+   color.rgb=mix(color.rgb,vec3(.048,.042,.078)*color.a,line*(hero?.86:.92));
+   if(mark.x>0.&&!pin){
+    // A struck machine flashes white for two frames, her own body glows red. Seams and ink all stay.
+    float value=dot(color.rgb,vec3(.3,.56,.14)),body=smoothstep(.02,.72,value*(.45+.55*form));
+    vec3 cool=vec3(.62,.03,.09),hot=vec3(1.,.42,.36);
+    vec3 forge=!hero?mix(color.rgb*.42+vec3(.66,.61,.54),vec3(1.,.97,.9),body):color.rgb*(.62+.3*body)+mix(cool,hot,body)*(.3+.5*body)+(hero?vec3(.5,.2,.2):vec3(.3))*pow(1.-clamp(form*1.02,0.,1.),2.)*1.4*(1.-shade);
+    color.rgb=mix(color.rgb,forge,mark.x*(1.-line*.85)*(1.-.4*shade));
+   }
+   if(mark.y>0.)color.rgb=mix(color.rgb,vec3(1.,.22,.25),min(1.,seam)*.8*(1.-line*.6));
+   else if(mark.y<0.){
+    // Crimson light dies first, then the shell chars.
+    float q=-mark.y,dying=hero?0.:ember(center.rgb);
+    color.rgb=mix(color.rgb,vec3(.16,.02,.05),dying*smoothstep(.1,.6,q+.12*sin(q*70.)))*(1.-.5*q);
+   }
+  }
   if(color.a<.999){
-   vec2 reach=vec2(ordinary?2.65:3.2)/dims;
+   vec2 reach=vec2(ordinary?2.1:hero?2.7:3.2)/dims;
    vec2 diag=reach*.70710678;
    float edge=0.;
    for(int index=0;index<4;index++){
-    edge+=texture2D(rgb,clamp(st+vec2(reach.x,0.),lo,hi)).a;
-    edge+=texture2D(rgb,clamp(st+diag,lo,hi)).a;
+    edge+=look(rgb,clamp(at+vec2(reach.x,0.),lo,hi)).a;
+    edge+=look(rgb,clamp(at+diag,lo,hi)).a;
     reach=vec2(-reach.y*dims.y/dims.x,reach.x*dims.x/dims.y);
     diag=vec2(-diag.y*dims.y/dims.x,diag.x*dims.x/dims.y);
    }
@@ -511,23 +610,7 @@ export function create(gun){
    vec3 border=hero?mix(vec3(.04,.07,.12),rim,.14):vec3(.018,.041,.063);
    color+=vec4(border*alpha,alpha);
   }
-  if(center.a>.5){
-   float depth=texture2D(depthMap,st).r;
-   float nearest=depth;
-   vec2 radius=vec2(2.1)/dims;
-   for(int index=0;index<4;index++){
-    nearest=min(nearest,texture2D(depthMap,clamp(st+vec2(radius.x,0.),lo,hi)).r);
-    radius=vec2(-radius.y*dims.y/dims.x,radius.x*dims.x/dims.y);
-   }
-   float difference=depth-nearest;
-   float spread=clamp(fwidth(difference)*.5,.0013,.0038);
-   float line=smoothstep(.0068-spread,.0068+spread,difference);
-   color.rgb=mix(color.rgb,vec3(.048,.042,.078)*color.a,line*.92);
-   bool pin=hero&&center.r>.62&&center.g<.23&&center.b<.29;
-   vec3 flashTint=hero||ordinary?vec3(1.):vec3(1.,.67,.27);
-   if(!pin&&slot>=0.&&slot<256.)color.rgb=mix(color.rgb,flashTint*color.a,flashMask[int(slot)]*(1.-line*.76));
-  }
-  gl_FragColor=color;
+  gl_FragColor=vec4(min(color.rgb,vec3(color.a)),color.a);
  }`});
  post.add(new T.Mesh(new T.PlaneGeometry(2,2),inkPass));
  const rawMake=foundry({seraph,dress:studio(T,material),T,joint,part,profile,spike,box,oval,band,tube,merge});
@@ -547,7 +630,7 @@ export function create(gun){
   try{const actor=rawMake(scene,key);geomCache.set(key,list);return actor}finally{recordingGeos=null}
  }
  const cast=new Map(),mobs=new Map();
- for(const warmKey of ['guard','hound','lantern','seraph']){
+ for(const warmKey of ['guard','plated','warden','hound','lantern','seraph']){
   cast.set(warmKey,[make(scene,warmKey)])
  }
  const used=new Map(),scratchOff=vec(),scratchLoc=vec(),scratchProj=vec();
@@ -558,9 +641,10 @@ export function create(gun){
  const maxTexture=Math.max(width,Number(gl.getParameter(gl.MAX_TEXTURE_SIZE))||width);
  const extended=camera.clone();
  const inverse=camera.quaternion.clone().invert();
- let sampled=null,lastRender=null,canvasDirty=true;
+ let sampled=null,lastRender=null,canvasDirty=true,lamplight='';
  const unitKey=o=>{
   if(o.crown)return 'seraph';
+  if(o.kind===0)return o.warden?'warden':o.shellMax?'plated':'guard';
   return ['guard','hound','lantern'][o.kind]||null
  };
  const visualScale=o=>o.sluice?1:.72;
@@ -576,6 +660,24 @@ export function create(gun){
    sampled={owner:p,t,w,scale,walk,attack:p.attack,angle:p.a,stride:p.strideDistance,flinch:p.flinch,nodes:pose(p,w,t,scale,walk),frame:socketFrame(p,w,pose.sockets)};
   return sampled.frame;
  }
+ // Every bright effect on the deck is also a light. Emitters use projected world
+ // coordinates; the strongest few are blended into one direction per actor.
+ const lampWay=vec();
+ function shine(slot,x,y,core=0){
+  const lamp=lamps[slot];if(!lamp)return;
+  let total=0;const tint=lampTints[slot].set(0,0,0);lampWay.set(0,0,0);
+  for(const e of emitters){
+   const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy),reach=e.radius*2.3+70;
+   if(d>=reach)continue;
+   const fall=(1-d/reach)**2*e.power;
+   total+=fall;tint.x+=e.r*fall;tint.y+=e.g*fall;tint.z+=e.b*fall;
+   lampWay.x+=dx/(d+34)*fall;lampWay.y-=dy/(d+34)*fall;
+  }
+  if(slot&&core){total+=core;tint.x+=core;tint.y+=.36*core;tint.z+=.1*core;lampWay.y-=.35*core}
+  if(total<.01)return;
+  tint.multiplyScalar(1/total);lampWay.multiplyScalar(1/total);lampWay.z=.42;lampWay.normalize();
+  lamp.set(lampWay.x,lampWay.y,lampWay.z,min(.92,total*.85));
+ }
  const probes=new Map();
  function probeTarget(enemy,time){
   const key=unitKey(enemy);
@@ -590,6 +692,7 @@ export function create(gun){
   solveFrame(p,w,t,scale,walk);
   const q=[];
   for(const world of sampled.nodes){scratchProj.copy(world).project(camera);q.push(p.x+scratchProj.x*size*.5*scale,p.y*.68+(size*(1-scratchProj.y)*.5-pivot)*scale)}
+  const soles=sampled.nodes.slice(4).map(v=>[v.x*scale,v.z*scale*.68]);
   const eLen=enemies?enemies.length:0;
   const feedbackVersion=beginDisplay();
   if(!canvasDirty&&lastRender&&lastRender.feedbackVersion===feedbackVersion&&lastRender.t===t&&lastRender.owner===p&&lastRender.w===w&&lastRender.scale===scale&&
@@ -598,7 +701,7 @@ export function create(gun){
       lastRender.h0===hue[0]&&lastRender.h1===hue[1]&&lastRender.h2===hue[2]&&lastRender.eLen===eLen){
    let sameEnemies=true;
   for(let i=0;i<eLen;i++)if(enemies[i]!==lastRender.enemies[i]||enemies[i].fall!=null){sameEnemies=false;break}
-   if(sameEnemies)return {canvas,q,sockets:pose.sockets,gripError:pose.gripError,x:-size*.5*scale,y:-pivot*scale,size:size*scale,mobs}
+   if(sameEnemies)return {canvas,q,sockets:pose.sockets,gripError:pose.gripError,soles,x:-size*.5*scale,y:-pivot*scale,size:size*scale,tile:width*texels,mobs}
   }
   inkPass.uniforms.rim.value.fromArray(hue);
   material.uniforms.channel.value.fromArray(p.drawReady?[.69,1,.92]:rank>=3?hue:[.18,.9,.8]);
@@ -613,13 +716,20 @@ export function create(gun){
   const largeRows=largeCount?Math.ceil(largeCount/largeCols):0;
   const ordinaryStartY=max(width,largeRows*768);
   const ordinaryCapacity=max(1,floor(maxTexture/384));
-  const ordinaryCols=normalCount?min(16,ordinaryCapacity,max(1,normalCount)):0;
+  const ordinaryCols=normalCount?min(ordinaryCapacity,max(largeCols?4:3,Math.ceil(Math.sqrt(normalCount*1.6)))):0;
   inkPass.uniforms.layoutInfo.value.set(ordinaryStartY,largeCount,ordinaryCols,largeCols);
-  masks.fill(0);masks[0]=whiteFlash(0);
+  if(lamplight!==stageLight.mood){
+   lamplight=stageLight.mood;const m=moods[lamplight],u=material.uniforms,v=inkPass.uniforms;
+   u.sun.value.set(...m.sun).normalize();u.litTint.value.set(...m.lit);u.dimTint.value.set(...m.dim);
+   v.keyDir.value.set(...m.keyDir);v.fillDir.value.set(...m.fillDir);v.keyLight.value.set(...m.key);v.fillLight.value.set(...m.fill)
+  }
+  marks.fill(0);marks[0]=whiteFlash(0);
+  for(const lamp of lamps)lamp.w=0;
+  if(tier)shine(0,p.x,p.y*.68-62*scale);
   const normalRows=normalCount?Math.ceil(normalCount/ordinaryCols):0;
   const rowsHeight=max(width,largeRows*768,ordinaryStartY+normalRows*384);
-  const span=max(canvas.width,width,ordinaryCols*384,width+largeCols*768);
-  const height=max(canvas.height,rowsHeight);
+  const span=max(spanUnits,width,ordinaryCols*384,width+largeCols*768);
+  const height=max(heightUnits,rowsHeight);
   material.uniforms.atlas.value.set(height,ordinaryStartY);
   if(span>width||height>width){
    extended.left=camera.left;
@@ -630,8 +740,13 @@ export function create(gun){
   }else{
    extended.copy(camera);extended.updateProjectionMatrix();extended.updateMatrixWorld()
   }
-  if(canvas.width!==span||canvas.height!==height){
-   renderer.setSize(span,height,false);target.setSize(span,height);
+  // Twelve sharp enemies must not cost more than six: the crowd shares the budget.
+  const crowded=normalCount>(texels>1.6?6:4);
+  const wanted=min(maxTexture/span,maxTexture/height,[1,1.5,crowded?1.5:2][tier]);
+  if(spanUnits!==span||heightUnits!==height||texels!==wanted){
+   spanUnits=span;heightUnits=height;texels=wanted;material.uniforms.texels.value=texels;
+   inkPass.uniforms.soft.value=texels>1.2?0:1;
+   renderer.setSize(Math.round(span*texels),Math.round(height*texels),false);target.setSize(canvas.width,canvas.height);
    inkPass.uniforms.dims.value.set(span,height)
   }
   for(const items of cast.values())for(const a of items)a.pivot.visible=false;
@@ -659,7 +774,11 @@ export function create(gun){
     actor.pivot.scale.setScalar(density*size/width);
     const visual=o.sluice?o:{...o,shell:o.shell??1,shellMax:o.shellMax??1};
     const slot=largeCell?largeSlot:largeCount+normalSlot;
-    masks[slot]=o.crown?(o.ward>0?0:.21*whiteFlash(o.id)):whiteFlash(o.id);
+    if(slot<64){
+     marks[slot*4]=o.crown?(o.ward>0?0:.42*whiteFlash(o.id)):whiteFlash(o.id);
+     marks[slot*4+1]=o.fall>0?-min(1,o.fall):o.spawn>.22?min(1,(o.spawn-.22)/(o.boss?1.66:o.lord?.94:.49)):0;
+    }
+    if(tier)shine(slot,o.x,o.y*.68-fit.head*.42,largeCell?o.ward>0?.08:.3+.1*sin(t*2.6):0);
     actor.pose(visual,t,fit);recoilPose(actor,o);
     actor.pivot.updateMatrixWorld(true);
     const scale=visualScale(o),k=fit.scale/density*scale,invScale=fit.scale/actor.pivot.scale.x;
@@ -677,12 +796,17 @@ export function create(gun){
      }
      data.supported=!!data.anchor;data.lastOwner=o;
     }
-    const record={sx,sy,k,tile,base,landings,center:[cx,cy],head:scratchLoc.y*scale,hit,normal:{x:-cos(normal),y:-sin(normal),height:0}};
+    const soles=actor.weak.soles.map(foot=>{
+     scratchLoc.setFromMatrixPosition(foot.matrixWorld).sub(actor.pivot.position).multiplyScalar(invScale*scale);return [scratchLoc.x,scratchLoc.z*.68]
+    });
+    scratchLoc.setFromMatrixPosition(actor.weak.top.matrixWorld).sub(actor.pivot.position).applyQuaternion(inverse).multiplyScalar(invScale);
+    const record={soles,sx:sx*texels,sy:sy*texels,k:k/texels,tile:tile*texels,base:base*texels,landings,center:[cx,cy],head:scratchLoc.y*scale,hit,normal:{x:-cos(normal),y:-sin(normal),height:0}};
+    const project=node=>{
+     scratchLoc.setFromMatrixPosition(node.matrixWorld).sub(actor.pivot.position).applyQuaternion(inverse).multiplyScalar(invScale*scale);
+     return [o.x+scratchLoc.x,o.y*.68-scratchLoc.y];
+    };
+    if(actor.weak.tool)record.tool=project(actor.weak.tool);
     if(o.crown){
-     const project=node=>{
-      scratchLoc.setFromMatrixPosition(node.matrixWorld).sub(actor.pivot.position).applyQuaternion(inverse).multiplyScalar(invScale*scale);
-      return [o.x+scratchLoc.x,o.y*.68-scratchLoc.y];
-     };
      record.wings=actor.weak.wings.map(project);
      record.cleaver=actor.weak.cleaver&&project(actor.weak.cleaver);
     }
@@ -700,20 +824,22 @@ export function create(gun){
   target.scissorTest=false;
   renderer.setRenderTarget(target);renderer.setScissorTest(false);renderer.clear();
   target.scissorTest=useScissor;
-  if(useScissor)target.scissor.set(0,scissorY,activeSpan,activeHeight);
+  if(useScissor)target.scissor.set(0,scissorY*texels,activeSpan*texels,activeHeight*texels);
   renderer.setScissorTest(useScissor);
-  if(useScissor)renderer.setScissor(0,scissorY,activeSpan,activeHeight);
+  if(useScissor)renderer.setScissor(0,scissorY*texels,activeSpan*texels,activeHeight*texels);
   renderer.render(scene,extended);
   target.scissorTest=false;
   renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.clear();
   renderer.setScissorTest(useScissor);
-  if(useScissor)renderer.setScissor(0,scissorY,activeSpan,activeHeight);
+  if(useScissor)renderer.setScissor(0,scissorY*texels,activeSpan*texels,activeHeight*texels);
   renderer.render(post,postCamera);
   if(useScissor)renderer.setScissorTest(false);
   canvasDirty=false;
   lastRender={feedbackVersion,owner:p,t,w,scale,walk,rank,drawReady:!!p.drawReady,attack:p.attack,angle:p.a,stride:p.strideDistance,flinch:p.flinch,
    h0:hue[0],h1:hue[1],h2:hue[2],eLen,enemies:eLen?enemies.slice():[]};
-  return {canvas,q,sockets:pose.sockets,gripError:pose.gripError,x:-size*.5*scale,y:-pivot*scale,size:size*scale,mobs}
+  return {canvas,q,sockets:pose.sockets,gripError:pose.gripError,soles,x:-size*.5*scale,y:-pivot*scale,size:size*scale,tile:width*texels,mobs}
  }
- return {render,solveFrame,target:probeTarget}
+ return {render,solveFrame,target:probeTarget,
+  detail(level){const next=level==='low'?0:level==='medium'?1:2;if(next!==tier){tier=next;const samples=tier?4:0;if(target.samples!==samples){target.dispose();target.samples=samples}inkPass.uniforms.relief.value=tier?1:0;canvasDirty=true}},
+  light(list){emitters=list}}
 }

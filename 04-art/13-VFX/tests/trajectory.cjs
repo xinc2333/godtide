@@ -1,17 +1,24 @@
-const fs=require('fs'),assert=require('assert/strict');
-const {Movement}=require('../../../04-art/11-Animation/src/motion.js');
-const {WeaponTrails}=require('../../../04-art/13-VFX/src/trails.js');
-let total=0,anchors=0,launch=0,clips=0;
-for(const [id,a] of Movement.entries()){
- const w=Number(a.name[7]),clip=Number(a.name[9]);assert.equal(a.info.length,a.sockets.length);clips++;
- const trail=WeaponTrails({K:.68,burst(){}});
- for(let j=0;j<a.sockets.length;j++){
-  const p={x:247,y:180,attack:.2,dashing:0,strike:0},bolt={hostile:false,kind:'bolt',life:2.83,x:1,y:2};
-  const q=trail.update({weapon:w,shots:[bolt]},p,[id,j,j,0],1/60,[{type:'shot'}],false);
-  const s=a.sockets[j];assert.equal(s.length,12);assert(s.every(Number.isFinite));
-  for(let k=0;k<12;k++){assert(Math.abs(q[k]-s[k]-(k%2?p.y*.68:p.x))<1e-6);anchors++}
-  if(clip===2&&w===1){assert.deepEqual(trail.project(bolt),q.slice(2,4));launch++}
-  total++
- }
+// Trails must follow the given blade exactly, and a launched bolt must start at the muzzle.
+const assert=require('assert/strict');
+const {WeaponTrails}=require('../src/trails.js');
+const {library,stride}=require('../../11-Animation/src/clips.js');
+let points=0,launch=0;
+for(const weapon of [0,1,2])for(let turn=0;turn<64;turn++){
+ const trail=WeaponTrails({K:.68,burst(){}}),angle=turn*Math.PI/32;
+ const p={x:247,y:180,attack:.2,dashing:0,strike:angle,a:angle},bolt={hostile:false,kind:'bolt',life:2.83,lift:32,range:0,x:1,y:2};
+ const at=(reach,lift)=>[p.x+Math.cos(angle)*reach,p.y*.68+Math.sin(angle)*reach*.68-lift];
+ const coords=[...at(12,40),...at(75,52),...at(-6,38),...at(4,2),...at(-4,2),...at(9,41)];
+ const out=trail.update({weapon,shots:[bolt]},p,[0],1/60,[{type:'shot'}],false,coords);
+ assert.deepEqual([...out],coords);points+=coords.length/2;
+ if(weapon===1){assert.deepEqual(trail.project(bolt),coords.slice(2,4));launch++}
 }
-assert.equal(total,3328);const out={clips,frames:total,projectedPoints:anchors/2,launchChecks:launch};console.log(out);fs.writeFileSync('.cache/proof/anchors.json',JSON.stringify(out,null,2))
+// Generated motion: finite, bounded, seamless cycles, no jump larger than a real joint could make.
+const loops=new Set([1,2,3,4,5,6,7,22,40,58,73,79,85,91,97]);let fastest=0;
+assert.equal(library.length,108);
+for(const {id,count,keys} of library){
+ assert(keys.every(value=>Math.abs(value)<=32000));
+ for(let frame=1;frame<count;frame++)for(let c=0;c<stride;c++)fastest=Math.max(fastest,Math.abs(keys[frame*stride+c]-keys[(frame-1)*stride+c]));
+ for(let c=0;c<stride;c++)assert(Math.abs(keys[c]-keys[(count-1)*stride+c])<=1,(loops.has(id)?'cycle seam ':'clip does not return to rest ')+id+'/'+c);
+}
+assert(fastest<4500,'motion jumps by '+fastest);
+console.log('PASS trails',points,'points',launch,'launches, motion step',(fastest/1e4).toFixed(3));

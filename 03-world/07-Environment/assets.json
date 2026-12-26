@@ -1,22 +1,7 @@
 [
   {
-    "path": "03-world/07-Environment/assets/ink/sluice.png",
-    "bytes": 17169408,
-    "sha256": "4d24afcad81a0eb877f390ec656a8b4ce492c82410606a526e6d4413bb0bc616"
-  },
-  {
-    "path": "03-world/07-Environment/assets/ink/tideworks.png",
-    "bytes": 1952968,
-    "sha256": "8b4e3c0d289335c9d9fc09531a7128e3fa904972f0723abef72a8b9f3d506778"
-  },
-  {
-    "path": "03-world/07-Environment/assets/ink/waterline.jpg",
-    "bytes": 324347,
-    "sha256": "2977a5e305e59b155dbab5c66130ef7658562408b874b09b1c8fb813a40f0555"
-  },
-  {
     "path": "03-world/07-Environment/data/districts.json",
-    "bytes": 199,
-    "sha256": "97a1a399fd2fdcde68b61861b4d016e30902043e6a6276a0c3cb9641061d1ab5"
+    "bytes": 154,
+    "sha256": "cc765d0edf099c25c6fb2238332aa9f5cf6a69cbfaa4807fea8579aa6ad94897"
   }
 ]

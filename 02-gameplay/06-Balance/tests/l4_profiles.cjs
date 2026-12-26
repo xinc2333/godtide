@@ -161,4 +161,4 @@ function simulate(spec,inspect){
  }
  return {...result,steps:step,status:run.status,final:stats(),seedEnd:run.seed,kills:run.kills,cards:run.cards.map(card=>card.id),sets:run.sets,runes:run.runes,ash:run.ash,core:run.core,parries:run.parries};
 }
-module.exports={simulate,config};
+module.exports={simulate,config,player};

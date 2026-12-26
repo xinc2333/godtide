@@ -5,6 +5,7 @@ import { Enc } from '../../../01-foundation/01-Core/src/systems.js';
 import { Archive } from '../../../02-gameplay/05-Progression/src/records.js';
 import { sluiceCycle } from './waves.js';
 import { extendedCycle } from './extended-cycle.js';
+import { Rogue } from '../../../02-gameplay/05-Progression/src/rogue.js';
 import { Tides } from '../../../02-gameplay/05-Progression/src/tides.js';
 import locks from '../data/bridge-waves.json' with {type:'json'};
 import duration from '../data/times.json' with {type:'json'};
@@ -23,11 +24,15 @@ function enter(r){
 function finish(r,won){
  if(r.status!=='play')return;
  r.status=won?'win':'dead';let m=r.meta;
- if(won){r.core++;m.core++;event(r,'coreGranted',r.p,{reason:'boss'});m.wins++;m.best=m.best?min(m.best,r.time):r.time;m.unlocked=max(m.unlocked,min(2,r.difficulty+1))}
- Archive.log(r,r.status);
+ if(won){r.core++;m.core++;event(r,'coreGranted',r.p,{reason:'boss'});m.wins++;if(!r.rogue)m.best=m.best?min(m.best,r.time):r.time;m.unlocked=max(m.unlocked,min(2,r.difficulty+1))}
+ if(r.rogue)Rogue.finish(r,r.status);else Archive.log(r,r.status);
  event(r,won?'win':'death',r.p)
 }
 function cycle(r,dt){
+ if(r.rogue){
+  if(!Rogue.cycle(r,dt))return;
+  r.shots=[];r.hazards=[];r.orders=[];finish(r,true);return
+ }
  r.elapsed+=dt;r.nextWave-=dt;
  Enc.contract(r,dt);
  if(r.status!=='play')return;

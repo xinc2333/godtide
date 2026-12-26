@@ -13,6 +13,8 @@ import {  practice, rehearse } from '../../../03-world/08-Level/src/practice.js'
 import { advance, locomote } from '../../../02-gameplay/03-Combat/src/sequence.js';
 import { updateInteractions } from '../../../02-gameplay/03-Combat/src/interactions.js';
 import { Extended } from '../../../02-gameplay/06-Balance/src/balance.js';
+import { Rogue } from '../../../02-gameplay/05-Progression/src/rogue.js';
+import { Boons } from '../../../02-gameplay/05-Progression/src/rogue-boons.js';
 import { terrainMove } from '../../../03-world/09-Mechanism/src/pool-mechanisms.js';
 
 // GODTIDE • the full run is JSON state, including delayed damage and the random stream.
@@ -33,8 +35,9 @@ function tick(r,s,dt){
    case 'damageBreakdown':r.damageTaken+=Math.round(item.value);break;
   }
  }
+ if(r.rogue&&r.status==='play')Boons.digest(r,events);
  r.meta.totalParries=totalBefore+(r.parries-before);
- if(r.status==='win'||r.status==='dead')Archive.log(r,r.status);
+ if(r.status==='win'||r.status==='dead'){if(r.rogue)Rogue.finish(r,r.status);else Archive.log(r,r.status)}
  return events
 }
 function step(r,s,dt){
@@ -56,7 +59,7 @@ function step(r,s,dt){
  cycle(r,dt);if(r.status!=='play'||paused||r.levelState?.transition)return r.events;
  const previous=r.levelState?.id==='A5'?new Map([r.p,...r.enemies].map(actor=>[actor,{x:actor.x,y:actor.y}])):null;
  if(r.fight)s=advance(r,s);
- Tides.tick(r,dt,tideTools);controls(r,s,dt);timers(r,dt);
+ Tides.tick(r,dt,tideTools);controls(r,s,dt);timers(r,dt);if(r.rogue)Boons.tick(r,dt);
  monsters(r,dt);Enc.moveAround(r,dt);
  if(r.levelState?.id)terrainMove(r,dt,previous);
  Lockworks.tick(r,dt,switchTools);
@@ -68,13 +71,13 @@ function step(r,s,dt){
  const id=vulnerable(r)?.id||0;
  if(id&&!r.p.execute)event(r,'executable',r.enemies.find(o=>o.id===id),{id},gold);
  r.p.execute=id;
- if(!r.execution&&r.status==='play'&&r.xp>=r.next&&(!r.levelState||r.level<=Extended.experience.length)){
+ if(!r.execution&&r.status==='play'&&!r.rogue&&r.xp>=r.next&&(!r.levelState||r.level<=Extended.experience.length)){
   r.xp-=r.next;r.next=r.levelState?Extended.experience[r.level]??r.next:r.next+43+r.difficulty*5;r.level++;
   r.p.hp=min(r.p.max,r.p.hp+8);event(r,'level',r.p);draw(r)
  }
  return r.events
 }
 installSystems();
-const Engine={meta,cost,equip,upgrade,data,card,start,profile,tick,choose,moon,reroll,heal,practice,rehearse,times:Object.freeze(times)};
+const Engine={rogue:Rogue,meta,cost,equip,upgrade,data,card,start,profile,tick,choose,moon,reroll,heal,practice,rehearse,times:Object.freeze(times)};
 
 export { Engine };

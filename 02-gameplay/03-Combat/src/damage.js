@@ -3,6 +3,7 @@ import { Enc, tideTools } from '../../../01-foundation/01-Core/src/systems.js';
 import { finish } from '../../../03-world/08-Level/src/rooms.js';
 import { contains, danger, field } from './projectiles.js';
 import { shatter } from './weapons.js';
+import { Boons } from '../../05-Progression/src/rogue-boons.js';
 import { Tides } from '../../05-Progression/src/tides.js';
 import { Launcher } from '../../../04-art/10-Character/src/launcher.js';
 import { play, freeze } from './sequence.js';
@@ -12,17 +13,18 @@ import { contact } from './contact.js';
 import { Tune, Extended } from '../../06-Balance/src/balance.js';
 import { finalStage, stageOf } from '../../../03-world/08-Level/src/progress.js';
 
-function restore(r,n,free=false){const p=r.p;if(p.hp>=p.max)return;p.hp=min(p.max,p.hp+n);if(n>3)event(r,'mend',p,{amount:n},mint)}
+function restore(r,n,free=false){if(r.rogue)n=max(1,round(n*Boons.mending(r)));const p=r.p;if(p.hp>=p.max)return;p.hp=min(p.max,p.hp+n);if(n>3)event(r,'mend',p,{amount:n},mint)}
 function heal(r){
  if(r.status!=='play'||r.levelState?.transition||r.execution||!r.heals||r.p.hp>=r.p.max)return false;
- r.heals--;restore(r,round(r.p.max*.35),true);
+ r.heals--;restore(r,round(r.p.max*.35*(r.rogue?.relics.includes('flask')?1.5:1)),true);
  if(r.fight){r.fight.potion=true;play(r.p,18,26,10)}
  return true
 }
 function shield(r,n){
   const old=r.p.shield;
   r.p.shield=min(round(r.p.max*.42),old+n);
-  if(r.p.shield>old)event(r,'barrier',r.p,{value:r.p.shield-old},cyan)
+  if(r.p.shield>old)event(r,'barrier',r.p,{value:r.p.shield-old},cyan);
+  if(r.rogue&&r.p.shield>old)Boons.shielded(r)
  }
 function charge(r,amount){r.p.ult=min(100,r.p.ult+amount*r.p.charge)}
 function perish(r,o){
@@ -54,6 +56,7 @@ function perish(r,o){
  r.xp+=o.sluice?(o.crown?38:11):o.elite?42:o.kind>=3?5:3.5;charge(r,o.elite?26:1.35);
  event(r,o.elite?'elite':'kill',o,{id:o.id,kind:o.kind,a:o.a,elite:o.elite,crown:!!o.crown,sluice:!!o.sluice,shellMax:o.shellMax,push:o.pushAngle??angle(r.p,o),force:o.force||.4},o.elite?gold:red);
  if(o.elite&&!o.crown&&r.difficulty)danger(r,o,'circle',155,.94,23);
+ if(r.rogue)Boons.slain(r,o);
  if(b[14]&&r.kills%7===0)restore(r,b[14]);
  if(r.sets[0]>=3&&o.burn>0)nova(r,o,146,56,red);
  if(b[2]){
@@ -62,13 +65,14 @@ function perish(r,o){
  }
 }
 function chain(r,o,power){
+ if(r.rogue)power*=Boons.arc(r);
  const seen=new Set();let q=o;
  for(let j=0;j<5;j++){
   let target=null,d=j?315:700;
   for(let u of r.enemies)if(!seen.has(u.id)&&!u.bound&&u.hp>0&&!u.spawn&&dist(u,q)<d){d=dist(u,q);target=u}
   if(!target)return;
   event(r,'chain',q,{targetX:target.x,targetY:target.y},violet);seen.add(target.id);
-  hit(r,target,power,violet,false,r.b[9]>0,null,q);q=target
+  hit(r,target,power,violet,false,r.b[9]>0,null,q);if(r.rogue)Boons.struck(r,target);q=target
  }
 }
 function moon(r){return r.sets[3]>=9&&r.p.hp<r.p.max*.35}
@@ -81,6 +85,7 @@ function hit(r,o,amount,color=gold,primary=true,canCrit=primary,projectile=null,
  const p=r.p,b=r.b;
  const surface=r.fight?contact(o,source,projectile,previous):null;
  const bolt=primary&&r.mode==='extended'&&r.weapon===1&&(projectile?.kind==='bolt'||r.fight?.damageType==='charge');
+ const lift=r.rogue?Boons.outgoing(r,o,color,primary,projectile):1;
  const strongBolt=bolt&&(projectile?.combo===3||projectile?.piercer||r.fight.damageType==='charge');
  if(r.fight&&primary){
   amount=intercept(r,o,amount,projectile);
@@ -106,10 +111,10 @@ function hit(r,o,amount,color=gold,primary=true,canCrit=primary,projectile=null,
   amount=Tides.hit(r,o,amount,tideTools);
   if(o.dead||o.bound||o.ward>0||r.status!=='play')return;
  }
- const crit=canCrit&&R(r)<p.crit;
+ const crit=canCrit&&R(r)<p.crit+(r.rogue?Boons.crit(r):0);
  const blocked=o.kind===3&&o.exposed<=0&&cos(angle(o,p)-o.a)>.62;
  const fractureBoost=o.fracture>0?1.35:1;
- let value=max(1,round(amount*(moon(r)?2:1)*fractureBoost*(r.surge>0?1.27:1)*(crit?p.critMult:1)*(p.power+b[13]*(p.hp<p.max*.5?2:1)+((p.shield&&b[18])?12:0))*.01*(blocked?.46:1)));
+ let value=max(1,round(amount*lift*(moon(r)?2:1)*fractureBoost*(r.surge>0?1.27:1)*(crit?p.critMult:1)*(p.power+b[13]*(p.hp<p.max*.5?2:1)+((p.shield&&b[18])?12:0))*.01*(blocked?.46:1)));
  if(o.shell&&o.exposed<=0&&!projectile?.piercer){
   const rear=cos(angle(o,p)-o.a)<-.38;
   value=max(1,round(value*(rear?.85:.22)))
@@ -161,6 +166,7 @@ function hit(r,o,amount,color=gold,primary=true,canCrit=primary,projectile=null,
   event(r,'bell',o,{r:354});event(r,'reverberate',o,{id:o.id},gold)
  }
  if(o.hp<=0)perish(r,o);
+ if(r.rogue&&r.status==='play')Boons.landed(r,o,value,crit,color,primary,projectile);
  if(primary){
   r.hits++;charge(r,(r.weapon===0?1.29:r.weapon===1?.84:1.07)+(crit?.74:0));
   const drainHits=r.mode==='extended'?Extended.resonance.drainHits:15;
@@ -207,6 +213,7 @@ function hurt(r,amount,src,previous=null){
  const pressure=r.levelState?.id?Extended.pressure[stageOf(r)-1]:1;
  const cap=floor(p.max*min(r.difficulty?.4:.3,limit*pressure*(1+r.difficulty*.30)));
  let value=min(raw,cap);
+ if(r.rogue)value=max(1,round(value*Boons.guard(r,owner)));
  const absorbed=min(value,p.shield);p.shield-=absorbed;value-=absorbed;
  if(r.fight){
   protect(r,src,absorbed);
@@ -229,7 +236,8 @@ function hurt(r,amount,src,previous=null){
   const portion=r.mode==='extended'?Extended.resonance.pact:.25;
   r.locks[3]=45;restore(r,round(p.max*portion));p.inv=1.23;nova(r,p,320,159,'#d99aff');event(r,'bloodPact',p)
  }
- if(p.hp<=0){
+ if(r.rogue)Boons.wounded(r,value,absorbed,owner);
+ if(p.hp<=0&&!(r.rogue&&Boons.saved(r))){
   if(r.revive){p.hp=round(p.max*.45);p.inv=2.6;r.revive=0;event(r,'revive',p);event(r,'level',p)}else{p.hp=0;finish(r,false)}
  }
 }

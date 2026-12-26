@@ -9,11 +9,12 @@ const Launcher=(()=>{
   /* hound */    [2.04,   29,   39,    102,    94,   43,    71,    .94],
   /* lantern */  [2.10,   29,   38,     95,   156,   85,    68,   1.33],
   /* armoured */ [2.62,   48,   65,    108,   188,   98,   107,   1.62],
-  /* seraph */   [4.22,   67,   99,    160,   300,  143,   154,   2.57]
+  /* seraph */   [4.22,   67,   99,    160,   300,  143,   154,   2.57],
+  /* warden */   [3.02,   48,   68,    122,   226,  112,   124,   1.62]
  ].map(([scale,hit,stance,stride,head,strike,shadow,atlas])=>Object.freeze({scale,hit,stance,stride,head,strike,shadow,atlas}));
  const small=Object.freeze({tile:384,base:260,density:2.06}),large=Object.freeze({tile:768,base:525,density:3.56});
  const cell=o=>o.crown?large:small;
- const fit=o=>cast[o.crown?4:o.kind===0&&o.shellMax?3:o.kind];
+ const fit=o=>cast[o.crown?4:o.warden?5:o.kind===0&&o.shellMax?3:o.kind];
  const grip=[0,72,21],tip=[0,6,57],camera=[0,345,410],K=.68;
  const firingGrip=[0,84,14];
  const h=Math.hypot(...camera);

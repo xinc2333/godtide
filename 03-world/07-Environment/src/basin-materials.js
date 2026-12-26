@@ -33,51 +33,6 @@ function bolt(c,x,y,r){
 }
 
 // Fixed floor below the water. The circulation pipes run under the closer ribs.
-function grate(c){
- rect(c,0,0,768,512,'#0b202d');
- for(let y=0;y<512;y+=128){
-  rect(c,0,y+29,768,62,'#061825');
-  rect(c,0,y+40,768,19,'#103242');
-  rect(c,0,y+43,768,3,'#194656');
-  rect(c,0,y+62,768,22,'#0e2b3a');
-  for(let x=38;x<768;x+=192)rect(c,x,y+36,12,52,'#091d2c');
- }
- for(let x=0;x<768;x+=192)for(let y=0;y<512;y+=128){
-  c.save();c.translate(x,y);
-  const n=x+y*37;
-  const a=noise(n+5)>.48;
-  // Deep diagonal beams, partially visible between the punched metal slats.
-  stripe(c,'#143341',18,0,a?0:128,192,a?128:0);
-  stripe(c,'#1e4251',2,0,a?0:128,192,a?128:0);
-  const solid=noise(n)<.36;
-  if(solid){
-   rect(c,0,0,192,128,'#193848');
-   path(c,'#173543',2,116,159,2,190,2,190,124,2,124);
-   for(let i=0;i<4;i++){
-    const u=20+10*i;stripe(c,'#0e2633',4,u,102,u+13,88);
-   }
-   rect(c,147,23,22,2,'#2e5362');
-  }else{
-   for(let u=12;u<192;u+=16){
-    rect(c,u,0,6,128,'#102735');
-    rect(c,u,0,4,128,'#1c3b4a');
-    rect(c,u,0,1.8,128,'#2a4c59');
-   }
-   for(let v=26;v<128;v+=32){
-    rect(c,0,v,192,4,'#091f2d');rect(c,0,v,192,1.6,'#224456');
-   }
-  }
-  rect(c,0,0,10,128,'#0b202d');rect(c,0,0,7,128,'#244253');
-  rect(c,0,0,192,10,'#0e2737');rect(c,0,0,192,6,'#26495b');
-  rect(c,0,1,155,1.6,'#375665');rect(c,1,0,1.8,94,'#345864');
-  rect(c,2,2,3,3,'#081f2e');rect(c,16,1,43,3,noise(n+21)<.24?'#906645':'#385364');
-  c.restore();
- }
- for(let i=0;i<74;i++)rect(c,noise(41*i)*747,noise(117*i)*510,2+noise(i)*20,1.3,'#98e6f11b');
-}
-
-// A distorted periodic network makes a continuous, non-rectilinear light pattern.
-// Adjacent copies share both the displaced vertices and the curvature of each link.
 function caustics(c){
  const count=8,pitch=512/count;
  function node(i,j){
@@ -204,7 +159,7 @@ function foam(c){
  }
 }
 const definitions={
- submergedGrate:[768,512,grate],causticTile:[512,512,caustics],wetRim:[512,96,waterline],
+ causticTile:[512,512,caustics],wetRim:[512,96,waterline],
  bridgePlate:[384,192,bridge],electrode:[192,192,electrode],crestFoam:[256,1024,foam],
  pressureHousing:[256,256,housing]
 };
@@ -229,11 +184,10 @@ function cover(c,key,width,height,quality,scaleX,scaleY,dx=0,dy=0){
  c.fillRect((-width-dx)/(scaleX*ratio),(-height-dy)/(scaleY*ratio),2*width/(scaleX*ratio),2*height/(scaleY*ratio));
  c.restore();
 }
-export function basinSurface(c,w,h,t,quality,deep=true){
+export function basinSurface(c,w,h,t,quality,shine=.12){
  c.save();
- if(deep)cover(c,'submergedGrate',w,h,quality,1,1);
  // The pattern follows the world, so camera movement never makes the floor skate.
- c.globalAlpha*=deep?.34:.12;
+ c.globalAlpha*=shine;
  cover(c,'causticTile',w,h,quality,1.53,1.06,18*sin(t*.5),t*15%(512*1.06));
  if(quality){
   c.globalAlpha*=.52;

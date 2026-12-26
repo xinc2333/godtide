@@ -26,7 +26,7 @@ function mob(id){
 }
 const actors=new Map();
 function auditEnemy(id,frame,motion,enemy){
- const key=enemy.crown?'seraph':['guard','hound','lantern'][enemy.kind];
+ const key=enemy.crown?'seraph':enemy.shellMax&&!enemy.kind?'plated':['guard','hound','lantern'][enemy.kind];
  if(!actors.has(key))actors.set(key,make(scene,key));
  const actor=actors.get(key),fit=Launcher.fit(enemy);
  enemy.motion=motion;enemy.gait=enemy.moving?motion.age/motion.span:0;enemy.step=+enemy.moving;enemy.shell=enemy.shellMax;
@@ -123,7 +123,7 @@ for(const weapon of [0,1,2]){
   const frame='live/A'+actor.motion.id+'/'+weapon+'/'+index;
   auditPlayer(actor,weapon,frame,run.time,1.52);
   for(const enemy of run.enemies){
-   const key=enemy.crown?'seraph':['guard','hound','lantern'][enemy.kind],fit=Launcher.fit(enemy);
+   const key=enemy.crown?'seraph':enemy.shellMax&&!enemy.kind?'plated':['guard','hound','lantern'][enemy.kind],fit=Launcher.fit(enemy);
    const ref=weapon+'-'+enemy.id;
    if(!activeMobs.has(ref))activeMobs.set(ref,make(scene,key));
    const machine=activeMobs.get(ref);

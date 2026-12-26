@@ -12,6 +12,7 @@ export function bounds(state){
  return {x:610-130*fraction,y:480-90*fraction};
 }
 export function board(state){
+ if(state.open)return {down:false,sign:1,age:0};
  const age=state.ticks%186;
  return {down:age>=90,sign:Math.floor(state.ticks/186)%2?-1:1,age};
 }
@@ -19,6 +20,7 @@ export function wetSection(point){
  return Math.abs(point.x)<=Insulation||Math.abs(point.y)<=Insulation?0:Math.sign(point.x)+2*Math.sign(point.y);
 }
 export function gate(state){
+ if(state.open)return 0;
  const age=state.ticks%150;
  return age>=117?0:GateX*(Math.floor(state.ticks/150)%2?1:-1);
 }
@@ -53,7 +55,7 @@ export function constrain(state,actor,from=actor){
    else actor.y=Math.sign(actor.y)*rim;
   }
  }
- if(state.id==='B3'||state.id==='B2')for(const post of state.id==='B3'?Posts:Buoys){
+ if(!state.open&&(state.id==='B3'||state.id==='B2'))for(const post of state.id==='B3'?Posts:Buoys){
   const gap=radius+39,dx=actor.x-post.x,dy=actor.y-post.y,length=Math.hypot(dx,dy);
   if(length>=gap)continue;
   actor.x=post.x+(length?dx/length:1)*gap;actor.y=post.y+(length?dy/length:0)*gap;
@@ -61,5 +63,5 @@ export function constrain(state,actor,from=actor){
  return actor;
 }
 export function speedFactor(state,actor,heading){
- return state?.id==='B1'&&Math.abs(actor.x)<Channel&&Math.sin(heading)<-.1?Extended.terrain.current:1;
+ return state?.id==='B1'&&!state.open&&Math.abs(actor.x)<Channel&&Math.sin(heading)<-.1?Extended.terrain.current:1;
 }

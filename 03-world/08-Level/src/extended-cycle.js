@@ -8,7 +8,7 @@ import { current, Stages } from './progress.js';
 import { animateEnemy } from '../../../02-gameplay/03-Combat/src/sequence.js';
 
 const anchors=[[[0,-162],[-262,-92],[262,-92],[-318,182],[318,182],[0,214]],[[0,-136],[-241,-179],[241,-179],[0,254],[-256,93],[256,93]]];
-function position(run,offset,radius){
+export function position(run,offset,radius){
  const state=run.levelState,grid=anchors[state.pool-1];
  state.layoutSeed=(Math.imul(state.layoutSeed,1664525)+1013904223)>>>0;
  const mirror=state.layoutSeed>>>31?1:-1;
@@ -42,7 +42,7 @@ function sendBatch(run,row){
  }
  event(run,'batch',run.p,{stage:row.index,batch:state.batch});
 }
-function clearField(run){
+export function clearField(run){
  run.well=null;run.shots=[];run.hazards=[];run.orders=[];run.props=[];run.pillar=null;
  Object.assign(run.works,{side:0,contact:0,claimed:false,seen:[],intercepted:false});
  Object.assign(run.fight,{marks:[],zones:[],hold:0,pressed:false,held:false,pressUntil:0,well:0,notice:null,lastHit:null,heal:null,broken:null,dodge:null,water:false});

@@ -32,12 +32,12 @@ export function expression(){
    vec3 col=mix(rose,pale,.22+.78*smoothstep(-.28,.619,key));
    // Project the mobile fringe tips onto the face in local units, independent of camera roll.
    vec2 f=q-fringe;
-   float edge=min(6.45+abs(f.x+1.29)*1.08,8.78+abs(f.x+4.04)*.65);
-   edge=min(edge,8.84+.24*abs(f.x-4.14));
+   float edge=min(9.7+abs(f.x+1.1)*1.2,11.2+abs(f.x+5.9)*.6);
+   edge=min(edge,min(11.2+.55*abs(f.x-7.),12.3+.8*abs(f.x-3.6)));
    float shade=smoothstep(edge-1.3,edge+.97,f.y);
    float temple=smoothstep(7.42,10.74,abs(f.x)-.63)*smoothstep(.9,5.43,f.y);
-   col=mix(col,vec3(.613,.327,.337),.34*max(shade,temple));
-   col-=vec3(.03,.059,.053)*smoothstep(edge-.11,edge+.13,f.y);
+   col=mix(col,vec3(.70,.42,.40),.3*max(shade,temple));
+   col-=vec3(.02,.04,.036)*smoothstep(edge-.11,edge+.13,f.y);
    col=mix(col,vec3(.96,.367,.309),.198*exp(-.097*(a-6.76)*(a-6.76)-.27*(q.y-5.32)*(q.y-5.32)));
    col+=vec3(.034,.027,.034)*exp(-.11*(q.y-2.8)*(q.y-2.8)-.028*q.x*q.x);
    col+=vec3(.128,.071,.051)*segment(q,vec2(side*6.86,5.24),vec2(side*7.26,5.33),.059);
@@ -48,16 +48,16 @@ export function expression(){
    float arc=max(0.,1.-x*x),t=clamp(x,-1.,1.);
    float k=state.x;
    float base=.41*t+.08*effort-.17*shut+.095*side*smile;
-   float high=base+arc*(1.31-.17*smile-.28*effort)*k+.39*t*effort;
-   float low=base-1.31*arc*k+.39*t*effort;
+   float high=base+arc*(1.68-.17*smile-.28*effort)*k+.39*t*effort;
+   float low=base-1.36*arc*k+.39*t*effort;
    float fit=1.-smoothstep(.95,1.03,abs(x));
-   float brow=3.04+.31*arc+.59*t+effort*(.87*t-.42)+.64*shut-.36*smile+.32*side*smile;
+   float brow=3.36+.31*arc+.59*t+effort*(.87*t-.42)+.64*shut-.36*smile+.32*side*smile;
    col=mix(col,vec3(.266,.126,.135),fit*smoothEdge(abs(e.y-brow)-(.1+.16*arc)));
    col=mix(col,vec3(.68,.31,.29),.47*fit*smoothEdge(abs(e.y-high-.99)-.085));
    col=mix(col,vec3(.79,.372,.339),.27*fit*smoothEdge(abs(e.y-high-.36)-.69));
    float mask=fit*smoothEdge(max(e.y-high,low-e.y))*smoothstep(.0,.22,k);
    vec3 white=mix(vec3(.67,.555,.578),vec3(1.,.984,.941),smoothstep(.22,.94,high-e.y));
-   vec2 v=vec2(q.x-side*4.89,e.y-.01)-gaze;
+   vec2 v=(vec2(q.x-side*4.89,e.y-.12)-gaze)*.87;
    float iris=length(v*vec2(1.,.87));
    vec3 gold=mix(vec3(.852,.267,.063),vec3(.183,.045,.06),smoothstep(-1.1,.86,v.y));
    gold+=vec3(.183,.293,.036)*smoothEdge(iris-1.49)*smoothstep(.0,.79,-v.y);

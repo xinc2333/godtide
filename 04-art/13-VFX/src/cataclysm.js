@@ -1,4 +1,4 @@
-import { Tiles } from './tiles.js';
+import { tiles,forgeTiles } from './tiles.js';
 
 /* A stage effect shares the position and clock of its simulation object.
    Draw ground distortion before characters. Only particles extend above the cast. */
@@ -7,20 +7,12 @@ const Cataclysm=({g,glow,line,ring,polygon,streak,clamp,K})=>{
 const {cos,sin,PI,max,min,abs,floor}=Math;
 const gold='#ffb451',white='#fff9de',cool='#60dfff',frost='#dcfdff';
 const rand=n=>{let a=Math.sin(n*132.75+37.31)*43713.114;return a-floor(a)};
-const textures=[];
-const pin=img=>typeof createImageBitmap==='function'?createImageBitmap(img).catch(()=>img):Promise.resolve(img);
-async function load(report){
- await Promise.all(Tiles.map(async({name},idx)=>{
-  const a=new Image();a.src='assets/motion/'+name;await a.decode();textures[idx]=await pin(a);report()
- }));
-}
+const load=forgeTiles;
+// 0 meteor, 1 icicle, 2 breaker. The picture fills a w × h box around its centre.
 function tile(which,time,x,y,w,h=w){
- const atlas=Tiles[which],image=textures[which];
- if(!image)return;
- const frame=(floor(time*24)%24+24)%24;
- const [left,top,width,height]=atlas.info[frame],sx=w/256,sy=h/256;
- g.drawImage(image,frame%6*atlas.w+2,floor(frame/6)*atlas.h+2,width,height,
-  x+(left-128)*sx,y+(top-128)*sy,width*sx,height*sy)
+ const list=tiles[which];if(!list)return;
+ const im=list[(floor(time*(which===2?14:10))%list.length+list.length)%list.length].picture;
+ g.drawImage(im,x-w/2,y-h/2,w,h)
 }
 function crest(h,t,detail){
  const r=h.r,d=h.front,b=h.span,l=h.len;

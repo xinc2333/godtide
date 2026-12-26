@@ -6,21 +6,26 @@ import { enter } from '../../../03-world/08-Level/src/rooms.js';
 import { field, shoot, target } from '../../03-Combat/src/projectiles.js';
 import { chain, hit, nova, shield } from '../../03-Combat/src/damage.js';
 
+import { Rogue } from './rogue.js';
+import { Rule } from './rogue-data.js';
+import { Boons } from './rogue-boons.js';
 import { extend } from '../../03-Combat/src/sequence.js';
 
+const origin={base:Tune.player.life,life:Tune.player.lifeGrowth,gearLife:Tune.player.lifeGrowth,special:.15,dash:.1,power:15,gearPower:12,gearSpeed:.15,crit:.09,haste:21,critMult:.75,charge:.3,luck:.12,armor:.09,guard:54};
 function start(m=meta(),weapon=m.weapon,difficulty=0,seed=Date.now(),options){
- const g=i=>m.equipped.includes(i)?m.gear[i]:0,t=m.talents,life=Tune.player.life+t[0]*Tune.player.lifeGrowth+g(3)*Tune.player.lifeGrowth;
+ const g=i=>m.equipped.includes(i)?m.gear[i]:0,t=m.talents,k=options?.rogue||options?.route?Rule.growth:origin,life=k.base+t[0]*k.life+g(3)*k.gearLife;
  m.weapon=weapon;m.difficulty=difficulty;m.runs++;
  if(!difficulty)m.unlocked=0;
  const r={meta:m,tide:Tides.fresh(),weapon,difficulty,seed:seed>>>0,room:1,time:0,kills:0,ash:0,core:0,level:1,xp:0,next:40,rerolls:Tune.player.rerolls+t[5],heals:Tune.player.heals+t[6],
   perfectDodges:0,shellBreaks:0,drawCuts:0,damageTaken:0,runToken:null,
-  status:'play',worn:m.equipped.map(n=>[n,m.gear[n]]),heritage:t.slice(),parries:0,peak:0,runes:zero(3),anvil:false,volleys:0,choices:[],cards:[],events:[],uid:1,b:zero(24),timers:zero(24),sets:zero(6),locks:zero(6),hits:0,revive:t[7],luck:g(7)*.12,armor:1-.09*g(4),guard:g(8)*54,
-  p:{x:0,y:0,a:-PI/2,r:17,hp:life,max:life,shield:0,cd:0,cdMax:data.weapons[weapon].cd*(1-.15*t[4]),
-  dash:0,dashMax:Tune.player.dashCooldown*(1-.10*t[3]),ult:0,inv:0,dashing:0,moving:false,attack:0,combo:0,action:'attack',
-  power:100+15*t[1]+12*g(0),speed:Tune.player.speed*(1+.15*g(5)),crit:Tune.player.crit+.09*t[2],haste:100+21*g(1),critMult:Tune.player.critMult+g(2)*.75,charge:1+g(6)*.3,recovery:0,reset:0}};
+  status:'play',worn:m.equipped.map(n=>[n,m.gear[n]]),heritage:t.slice(),parries:0,peak:0,runes:zero(3),anvil:false,volleys:0,choices:[],cards:[],events:[],uid:1,b:zero(24),timers:zero(24),sets:zero(6),locks:zero(6),hits:0,revive:t[7],luck:g(7)*k.luck,armor:1-k.armor*g(4),guard:g(8)*k.guard,
+  p:{x:0,y:0,a:-PI/2,r:17,hp:life,max:life,shield:0,cd:0,cdMax:data.weapons[weapon].cd*(1-k.special*t[4]),
+  dash:0,dashMax:Tune.player.dashCooldown*(1-k.dash*t[3]),ult:0,inv:0,dashing:0,moving:false,attack:0,combo:0,action:'attack',
+  power:100+k.power*t[1]+k.gearPower*g(0),speed:Tune.player.speed*(1+k.gearSpeed*g(5)),crit:Tune.player.crit+k.crit*t[2],haste:100+k.haste*g(1),critMult:Tune.player.critMult+g(2)*k.critMult,charge:1+g(6)*k.charge,recovery:0,reset:0}};
  enter(r);
  if(options?.mode==='extended'){
   extend(r);r.levelState=firstPool(r.seed);r.props=[];r.next=Extended.experience[0];
+  if(options.rogue)Rogue.begin(r,options);
  }
  return r
 }
@@ -97,6 +102,7 @@ function timers(r,dt){
  timed(22,2,n=>{const u=target(r,true);if(u)field(r,u,123,n,mint,.28)})
 }
 function specialMods(r,q){
+ if(r.rogue)Boons.special(r,q);
  let b=r.b,p=r.p;
  if(r.blades===24&&r.sets[5]>=9){
   const enemies=r.enemies.filter(e=>!e.dead&&!e.bound&&e.spawn<=.23);

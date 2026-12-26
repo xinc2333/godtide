@@ -1,5 +1,5 @@
 """Render actual combat callbacks through Chrome Web Audio at a 60 Hz test clock.
-The HTML audio element is modelled by an offline gain feeding the decoded battle MP3.
+Music and effects share the page's one AudioContext, replaced here by an offline one.
 This measures cue scheduling, not the latency of a speaker or microphone.
 """
 from base64 import b64decode
@@ -21,7 +21,7 @@ from motion_capture import SAVES, START, OUTPUT, ReviewServer, Preview
 INIT = """
 if(sessionStorage.fixture)localStorage.setItem('godtide.sluice.5',sessionStorage.fixture);
 const mixed = window.mixed = new OfflineAudioContext(1,24000*6,24000);
-window.seconds=0;window.cues=[];window.frames=[];window.bed=[];window.mixTimers=[];
+window.seconds=0;window.cues=[];window.frames=[];window.mixTimers=[];
 const interval=window.setInterval;
 window.setInterval=(f,ms,...args)=>{
  if(ms===50){mixTimers.push(f);return -mixTimers.length}
@@ -41,27 +41,8 @@ window.AudioContext=function(){return new Proxy(mixed,{get(target,key){
  const value=target[key];
  return typeof value==='function'?value.bind(target):value;
 }})};
-window.Audio=class {
- constructor(src){this.src=src;this.paused=true;this.level=mixed.createGain();this.level.connect(mixed.destination)}
- get currentTime(){return seconds}
- get volume(){return this.v||0}
- set volume(v){
-  this.v=v;this.level.gain.setValueAtTime(v,seconds);
-  if(this.src.endsWith('zone1.mp3'))bed.push([seconds,v]);
- }
- play(){
-  if(this.paused&&this.src.endsWith('zone1.mp3')){
-   const source=mixed.createBufferSource();source.buffer=window.song;
-   source.connect(this.level);source.start(seconds);this.source=source;
-  }
-  this.paused=false;return Promise.resolve();
- }
- pause(){this.source?.stop(seconds);this.paused=true}
-};
 """
 CLOCK = """async () => {
- const data=await (await fetch('assets/audio/zone1.mp3')).arrayBuffer();
- window.song=await mixed.decodeAudioData(data);
  const origin=performance.now();
  performance.now=()=>origin+seconds*1000;
  let seed=679;
@@ -85,7 +66,7 @@ FINISH = """async () => {
  let peak=0,bytes='';
  for(const v of floats)peak=Math.max(peak,Math.abs(v));
  for(const v of new Uint8Array(pcm.buffer))bytes+=String.fromCharCode(v);
- return {pcm:btoa(bytes),cues,frames:frames.filter(f=>f.events.length),peak,bed};
+ return {pcm:btoa(bytes),cues,frames:frames.filter(f=>f.events.length),peak,music:GodtideCore.Audio.probe()};
 }"""
 
 
@@ -120,7 +101,8 @@ def capture(browser, url, saved, label, out):
             page.evaluate("()=>step(150)")
         report=page.evaluate(FINISH)
         assert not errors,errors
-        assert 0<report['peak']<1 and report['bed'][-1][1]>0,report['peak']
+        assert 0<report['peak']<1 and report['music']['notes']>8 and report['music']['level']>0,(report['peak'],report['music'])
+        assert report['music']['scene'] in {'bells':('finale',)}.get(label,('upper','lower','boss')),(label,report['music']['scene'])
         timepoints=[(f['tick'],e['event']) for f in report['frames'] for e in f['events']
                     if e['event'] in ('drawReady','drawCut')]
         report['timing']=timepoints
@@ -137,7 +119,7 @@ def capture(browser, url, saved, label, out):
         with wave.open(str(out/(label+'.wav')),'wb') as wav:
             wav.setparams((1,2,24000,0,'NONE',''))
             wav.writeframes(b64decode(report.pop('pcm')))
-        print('PASS',label,timepoints,report.get('bells'),report['peak'],flush=True)
+        print('PASS',label,timepoints,report.get('bells'),report['peak'],report['music']['scene'],report['music']['notes'],flush=True)
         return report
     finally:
         page.close()

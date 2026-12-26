@@ -118,7 +118,7 @@ const Signatures=({g,glow,ring,line,polygon,corona,streak,clamp,K})=>{
   g.save();g.translate(x+(o.origin[0]-x)*(1-grow),o.origin[1]+(y-249-o.origin[1])*grow);g.globalAlpha=fade;
   const n=detail?42:21;
   g.globalCompositeOperation='lighter';
-  glow(0,0,342*grow,purple,.43);glow(0,0,232*grow,'#ffc071',.51);
+  glow(0,0,342*grow,purple,.4);glow(0,0,196*grow,'#ffc071',.4);
   for(let j=0;j<n;j++){
    const a=TAU*j/n-u*.91,d=grow*(228+431*noise(j*4))*fade;
    g.save();g.rotate(a);

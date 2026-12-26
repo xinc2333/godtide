@@ -9,7 +9,10 @@ const Sound=(()=>{
   zone:(id,force)=>music?.zone(id,force),
   movement:(run,boss)=>music?.movement(run,boss)??0,
   unlock(){music?.unlock();effects?.unlock()},
-  film:value=>music?.pause(value),
+  wake:()=>effects?.unlock(),
+  follow:run=>music?.follow(run),
+  probe:()=>music?.probe(),
+  film:value=>music?.film(value),
   pause:value=>music?.pause(value),
   play(key,event){music?.accent(key);effects?.play(key,event)},
   volume(m,s){music?.volume(m);effects?.volume(s)}

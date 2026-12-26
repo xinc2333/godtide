@@ -191,18 +191,18 @@ export function drawTemplate({g,line,polygon,ring,K},item){
   case 'G10':g.scale(1,K);g.rotate(angle);line(size-36,-610,size-36,610,blue,2);break;
   case 'G11':repeat(9,angle,()=>shard(reach*1.2,41,8,blue));ringlet(23+phase*103,white);break;
   case 'G12':ringlet(reach*1.5,gold);for(let side=-1;side<=1;side++)line(side*36,0,side*36,-132*front,gold,3);break;
-  case 'E01':gear(4,28+fade*14,phase,orange);arc(19,-PI/2,tau*phase,white,3);break;
-  case 'E02':g.scale(1,K);repeat(7,angle,()=>{ray(reach*1.5,4,orange);shard(reach*1.5,14,6,steel)});break;
-  case 'E03':g.scale(1,K);g.rotate(angle);for(let offset=0;offset<size-20;offset+=72){line(offset,-14,offset+20,0,orange,3);line(offset,14,offset+20,0,orange,3)}break;
+  case 'E01':gear(4,28+fade*14,phase);arc(19,-PI/2,tau*phase,white,3);break;
+  case 'E02':g.scale(1,K);repeat(7,angle,()=>{ray(reach*1.5,4);shard(reach*1.5,14,6,steel)});break;
+  case 'E03':g.scale(1,K);g.rotate(angle);for(let offset=0;offset<size-20;offset+=72){line(offset,-14,offset+20,0,hue,3);line(offset,14,offset+20,0,hue,3)}break;
   case 'E04':spin(angle,()=>{for(let side=-1;side<=1;side++)line(0,side*11,-91,side*18,orange,3*fade)});break;
-  case 'E05':beam(2,orange);ring(0,0,21*fade+4,gold,3);break;
+  case 'E05':beam(2);ring(0,0,21*fade+4,white,3);break;
   case 'E06':spin(angle,()=>{fan(5,55,.94);spark(43,6)});break;
   case 'E07':spin(angle,()=>{arc(22,-1.1,2.2,gold,4);fan(7,52,2)});break;
   case 'E08':spin(angle,()=>{for(const side of [-1,1])spin(1.57*side,()=>fan(6,96,.65))});break;
   case 'E09':gear(3,35,-phase*3);ring(0,0,15+fade*17,gold,2);break;
   case 'E10':spin(angle,()=>{spark(73,9);arc(31,1.9,2.5,white,3)});break;
   case 'E11':g.scale(1,K);g.rotate(angle);for(let offset=0;offset<size;offset+=52)shard(offset,39,7,orange);break;
-  case 'E12':ringlet(max(1,size*phase),orange);g.scale(1,K);gear(12,max(3,size*phase-9),0,gold);break;
+  case 'E12':ringlet(max(1,size*phase));g.scale(1,K);gear(12,max(3,size*phase-9),0,gold);break;
   case 'E13':repeat(5,phase,()=>{spark(72,5);shard(reach,22,7,orange)});break;
   case 'E14':g.scale(1,K);gear(12,size,angle,gold);break;
   case 'E15':
