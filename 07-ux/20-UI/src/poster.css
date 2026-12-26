@@ -209,7 +209,7 @@
     .rg-seal { align-content:center }
     .rg-seal > .rg-glyph { width:clamp(64px,12vh,124px); height:clamp(64px,12vh,124px) }
   }
-  .rg-aspect, .rg-seal, .rg-aspect-arm { clip-path:var(--cut) }
+  .rg-aspect, .rg-seal { clip-path:var(--cut) }
   .rg-aspect, .rg-seal { position:relative; background:linear-gradient(165deg,#17313e,#0b1921 72%) }
   .rg-aspect.worn { background:linear-gradient(165deg,#4a2512,#1a1210 72%); box-shadow:inset 0 0 0 2px var(--action) }
   .rg-seal.on { background:linear-gradient(165deg,#5a1a10,#1d0d0c 72%); box-shadow:inset 0 0 0 2px var(--action) }
@@ -217,7 +217,6 @@
   .rg-seal b { font-size:1.28em; letter-spacing:.14em }
 
   @media (max-height:980px) { .rg-shop .rg-art { aspect-ratio:3.3/1 } .rg-shop .rg-card { gap:.2em; padding-bottom:.4em } .rg-shop .rg-card > p { font-size:.98em; line-height:1.35 } .rg-shop .rg-card h3 { font-size:clamp(17px,1.3vw,24px) } }
-  .rg-annals .rg-library { grid-template-columns:repeat(2,minmax(0,1fr)) } .rg-annals .rg-library > :nth-child(7) { grid-column:1/-1 }
 
   /* ---- a blessing is held out, not listed in a box ---- */
   #overlay:is([data-offer=boon],[data-offer=relic],[data-offer=rune],[data-offer=temper]) { background:radial-gradient(60% 58% at 50% 46%,color-mix(in srgb,var(--school,#ffb37a) 26%,#0a1a22e0),#060d13f2 74%) }
@@ -234,7 +233,6 @@
   .rg-cards { perspective:1400px; gap:clamp(12px,1.7vw,30px) }
   .rg-card { --rx:0; --ry:0; padding-bottom:1em; background:linear-gradient(180deg,#1a3341,#0b1820 58%) }
   .rg-card:is([data-tier="1"]) { background:linear-gradient(180deg,#123c52,#08161f 58%) } .rg-card:is([data-tier="2"]) { background:linear-gradient(180deg,#352154,#110c1e 58%) } .rg-card:is([data-tier="3"]) { background:linear-gradient(180deg,#5a3a10,#191006 58%) }
-  .rg-card .rg-tier { font-size:1.06em; padding:.16em .9em }
   .rg-card > h3 { font-style:italic; letter-spacing:.08em; font-size:clamp(22px,1.9vw,36px); text-shadow:.04em .05em #0008 }
   .rg-card > p { font-size:1.12em }
   .rg-card:not(.sold):is(:hover,.is-selected) { transform:rotateX(calc(var(--rx)*-7deg)) rotateY(calc(var(--ry)*9deg)) translateY(-8px) }
@@ -245,27 +243,12 @@
   .rk-flare { position:fixed; z-index:98; pointer-events:none; background:linear-gradient(180deg,#fff8e2,var(--school,#ffb37a)); clip-path:var(--cut) }
 
   /* ---- pause and report ---- */
-  .rg-hero .rg-face { aspect-ratio:1.18; background-size:400% auto; background-position:calc(var(--fx)*33.333%) calc(var(--fy)*88%) }
-  .rg-sheet { grid-template-columns:minmax(236px,20.5%) minmax(0,1fr) }
-  .rg-hero .rg-stats { grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr); gap:.34em .45em; font-size:clamp(11.5px,.8em,15px); margin-inline:.8em }
+
   .rg-stats dd:nth-of-type(odd) { margin-right:.5em }
-  .rg-hero .rg-stats :is(dd,dt) { white-space:nowrap }
-  .rg-hero { background:linear-gradient(180deg,#0f2733,#08141b) }
-  .rg-name b { font-size:1.7em; font-style:italic; color:#fff3d8 }
   .rg-chart-box { background:radial-gradient(120% 130% at 20% 0,#123a46,#081820 70%); border-color:#ffffff1f; clip-path:var(--cut) }
-  .rk-spoils { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:var(--gap); align-items:start }
-  .rk-spoils .gain { font-size:1.3em; border-color:var(--gold) }
-  .rk-goals { display:grid; gap:8px }
-  .rk-goal { display:grid; grid-template-columns:auto max-content minmax(0,1fr); align-items:center; gap:.2em .8em; min-height:42px; padding:.3em .9em .3em .6em; text-align:left; background:#0b1b24; border:0; border-left:4px solid var(--edge) }
-  .rk-goal span { color:var(--muted); font-size:.92em; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-  .rk-goal.now { border-color:var(--action); background:linear-gradient(90deg,#43210f,#0b1b24 80%) }
-  .rk-goal.now b { color:#ffd9b0 }
 
   @media (max-height:860px) { .rg-card .rg-art { aspect-ratio:2.6/1 } .rg-card { padding-bottom:.6em } .rg-next { min-height:1.5em } }
   @media (max-height:900px) {
-    .rk-spoils { grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:8px }
-    .rk-goals { grid-template-columns:1fr 1fr } .rk-goal { grid-template-columns:auto minmax(0,1fr); align-content:center; gap:0 .7em } .rk-goal .rg-glyph { grid-row:1/3 } .rk-goal b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.94em; line-height:1.3 } .rk-goal span { font-size:.84em; line-height:1.3 }
-    .rk-goal:nth-child(3) { display:none } .rk-spoils .gain { font-size:1.12em; min-height:2.3em } .rk-spoils .rg-loot { gap:6px }
   }
   /* ---- large monitors: the sheets keep their share of the screen ---- */
   @media (min-width:2200px) and (min-height:1200px) {
@@ -293,29 +276,24 @@
   @media (max-width:1100px), (max-height:720px) {
     #overlay:has(.progression-tab) #buttons::after { content:none }
     .gd-block { grid-template-columns:repeat(2,minmax(0,1fr)) } .gd-hands { grid-template-columns:repeat(3,minmax(0,1fr)) }
-    .rk-spoils { grid-template-columns:1fr }
   }
 }
 @layer states {
-  .rk-goal:enabled:hover { background:#1d3d4c }
   [data-menu=talents] .meta-card:enabled:hover { background:radial-gradient(90% 60% at 50% 26%,color-mix(in srgb,var(--talent) 42%,#10232e),transparent 76%),linear-gradient(180deg,#18384a,#0c1a23) }
   @media (prefers-reduced-motion:no-preference) {
     .rk-flare { animation:rk-flare 420ms cubic-bezier(.15,.8,.25,1) forwards }
     .meta-gain { animation:meta-gain 1.15s cubic-bezier(.2,.8,.3,1) }
     .bought { animation:meta-bought 480ms ease-out }
     #overlay:has(.progression-tab) #content > * { animation:rg-slide 240ms var(--ease) backwards }
-    .meta-grid > *, .rg-seals > *, .rg-aspect-row, .gd-hand, .gd-plate { animation:rg-rise 260ms calc(var(--i,0)*24ms) var(--ease) backwards }
+    .meta-grid > *, .rg-seals > *, .gd-hand, .gd-plate { animation:rg-rise 260ms calc(var(--i,0)*24ms) var(--ease) backwards }
     .meta-grid > .bought { animation:meta-bought 480ms ease-out }
     [data-outcome] .rg-chart .walked { stroke-dasharray:1; animation:rk-walk 260ms calc(500ms + var(--n)*150ms) linear backwards }
-    .rk-goal { animation:rg-rise 300ms 900ms var(--ease) backwards } .rk-goal:nth-child(2) { animation-delay:980ms } .rk-goal:nth-child(3) { animation-delay:1060ms }
-    .rk-spoils .chip { animation:rg-stamp 300ms 520ms backwards } .rk-spoils .chip:nth-child(n+2) { animation-delay:620ms } .rk-spoils .chip:nth-child(n+3) { animation-delay:760ms }
     #overlay[data-outcome=win] #headline, #overlay[data-outcome=loss] #headline { animation:rk-emerge 700ms cubic-bezier(.1,.8,.2,1) backwards }
     #overlay:is([data-offer=boon],[data-offer=relic],[data-offer=rune],[data-offer=temper]) #headline { animation:rk-emerge 420ms cubic-bezier(.1,.8,.2,1) backwards }
     .rg-card { animation:rk-deal 420ms cubic-bezier(.15,.85,.2,1) backwards }
   }
   :is(.meta-grid,.rg-seals,.gd-block) > :nth-child(2) { --i:1 } :is(.meta-grid,.rg-seals,.gd-block) > :nth-child(3) { --i:2 } :is(.meta-grid,.rg-seals,.gd-block) > :nth-child(4) { --i:3 } :is(.meta-grid,.rg-seals,.gd-block) > :nth-child(5) { --i:4 }
   :is(.meta-grid,.rg-seals,.gd-block) > :nth-child(6) { --i:5 } :is(.meta-grid,.rg-seals,.gd-block) > :nth-child(7) { --i:6 } :is(.meta-grid,.rg-seals,.gd-block) > :nth-child(n+8) { --i:7 }
-  .rg-aspect-row:nth-child(2) { --i:2 } .rg-aspect-row:nth-child(3) { --i:4 }
   @keyframes rk-emerge { from { opacity:0; filter:blur(9px) brightness(2); clip-path:inset(0 48%) } to { clip-path:inset(0) } }
   @keyframes rk-flare { from { opacity:.95 } 40% { opacity:.7 } to { opacity:0; scale:1.28; filter:blur(6px) } }
   @keyframes meta-gain { 0% { opacity:0; translate:-50% 1em; scale:.7 } 18% { opacity:1; scale:1.12 } 70% { opacity:1; scale:1 } to { opacity:0; translate:-50% -1.4em } }

@@ -19,12 +19,12 @@ def preview():
     run('node', TOOLS / 'compile.cjs', OUTPUT / 'game.js')
     interface = next(module for module in MODULES if module.name == '20-UI') / 'src'
     shutil.copyfile(interface / 'review.html', OUTPUT / 'index.html')
-    sheets = [interface / name for name in ('review.css', 'rogue.css', 'poster.css')]
+    sheets = [interface / name for name in ('review.css', 'rogue.css', 'poster.css', 'ink.css')]
     (OUTPUT / 'review.css').write_bytes(b'\n'.join(sheet.read_bytes() for sheet in sheets if sheet.exists()))
     kept = set()
     for module in MODULES:
         for asset in (module / 'assets').rglob('*'):
-            if asset.suffix in {'.png', '.mp3', '.jpg', '.webp', '.mp4'}:
+            if asset.suffix in {'.png', '.mp3', '.jpg', '.webp', '.mp4', '.woff2'} or asset.name == 'OFL.txt':  # a font travels with its licence
                 destination = OUTPUT / asset.relative_to(module)
                 kept.add(destination)
                 destination.parent.mkdir(parents=True, exist_ok=True)
@@ -54,3 +54,4 @@ def execute(command, browser):
     else:
         from catalog import catalog
         catalog(ROOT, MODULES, command == 'index')
+        run(sys.executable, '-B', '-X', 'utf8', TOOLS / 'titlefont.py', '--check')

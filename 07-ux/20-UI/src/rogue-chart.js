@@ -3,7 +3,8 @@ import { stream } from '../../../02-gameplay/05-Progression/src/rogue-data.js';
 import { GATE, LAST } from '../../../02-gameplay/05-Progression/src/rogue-map.js';
 
 // The route as a sounding chart: depth contours, channels and stamped rooms.
-const X=62,STEP=80,Y=52,ROW=68,W=X*2+STEP*LAST,H=Y*2+ROW*2;
+const X=62,STEP=80,Y=52,W=X*2+STEP*LAST;
+let ROW=68,H=Y*2+ROW*2;
 const place=node=>({x:X+node.layer*STEP,y:Y+node.col*ROW+(node.layer%2?5:-5)*(node.col%1?1:.6)});
 const tones=['#FF995C','#86DCFF','#BDB4FF','#FF96AF','#FFBD3E','#60F3DA'];
 const nested=(id,x,y,size,color)=>'<g color="'+color+'">'+glyph(id).replace('<svg ','<svg x="'+(x-size/2)+'" y="'+(y-size/2)+'" width="'+size+'" height="'+size+'" ')+'</g>';
@@ -18,7 +19,8 @@ function contours(seed){
  for(let i=0;i<26;i++)out+='<text x="'+(random()*W).toFixed(0)+'" y="'+(10+random()*(H-14)).toFixed(0)+'">'+(12+Math.floor(random()*88))+'</text>';
  return out;
 }
-export function routeChart(g,{live=true}={}){
+export function routeChart(g,{live=true,row=68}={}){
+ ROW=row;H=Y*2+ROW*2;
  const reach=live?g.map[g.layer].find(node=>node.id===g.at).next:[],done=new Set(g.path);
  let edges='',nodes='';
  for(const row of g.map)for(const node of row){

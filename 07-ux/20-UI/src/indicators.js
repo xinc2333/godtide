@@ -392,7 +392,9 @@ window.GodtideIndicators=({g,K,glow,ring,line,polygon})=>{
    seat.dx+=(seat.toX-seat.dx)*ease;seat.dy+=(seat.toY-seat.dy)*ease;
    anchor=x+seat.dx;base=y+seat.dy;
    if(seat.toX||seat.toY)frame.occupied.push({left:anchor-half-6,right:anchor+half+6,roof:base-21,floor:base+21});
+   const plaque=o.warden&&document.getElementById('boss')?.hidden===false;
    if(seats.size>40)for(const [id,old] of seats)if(frame.time-old.time>2||old.time>frame.time)seats.delete(id);
+   if(!plaque){
    g.save();g.translate(anchor,base);g.transform(1,0,-.24,1,0,0);
    if(major){g.fillStyle='#d3ecf8';g.fillRect(-w/2-4,-4,w+8,height+8)}
    g.fillStyle='#030b14';g.fillRect(-w/2-3,-3,w+6,height+6);
@@ -405,6 +407,7 @@ window.GodtideIndicators=({g,K,glow,ring,line,polygon})=>{
     g.fillRect(-w/2+i*(w+2)/o.shellMax,-10,(w+2)/o.shellMax-2,6)
    }
    g.restore()
+   }
   }
   if(execute&&!focus){
    const w=22+sin(t*10)*4;

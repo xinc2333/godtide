@@ -1,5 +1,5 @@
 // The three weapons as full illustrations, drawn with the same plates as the glyphs.
-import {change,metal,paint} from './glyph-kit.js';
+import {change,paint} from './glyph-kit.js';
 import {arc,circ,each,f,line,ngon,p,ring} from './glyph-parts.js';
 const box=(x,y,w,h,t,o)=>p([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],t,o),flat=(x,y,w,h,t,o)=>f([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],t,o);
 const bolt=(x,y,r=5)=>[p(ngon(x,y,r,6),'M',{w:3}),f(ngon(x,y,r*.42,6),'K')];
@@ -20,7 +20,7 @@ function sword(){
   p('560 -64 592 -64 576 0 544 0','O'),f('569 -64 578 -64 562 0 553 0','#ffb48f'),
   p('176 -40 196 -92 222 -78 214 -46 214 -30 176 -30','O'),p('176 34 214 34 216 52 222 88 194 100 176 46','O'),
   p('166 -46 204 -54 214 -40 214 -14 224 0 214 16 214 44 202 58 166 48','L'),f('166 6 224 0 214 16 214 44 202 58 166 48','#9db1bf',{o:.75}),
-  flat(172,-8,30,16,'#14212c'),flat(177,-3,20,6,'T'),...bolt(190,-34),...bolt(190,36),
+  flat(172,-8,30,16,'#14212c'),flat(177,-3,20,6,'O'),...bolt(190,-34),...bolt(190,36),
   seam('206 -18 206 30',2)
  ];
 }
@@ -40,7 +40,7 @@ function crossbow(){
   p('-134 -27 -26 -27 -26 27 -134 27','#1b2a36'),p('-124 -20 -64 -20 -52 -10 -52 10 -64 20 -124 20','L'),flat(-116,-6,42,12,'K'),flat(-110,-3,30,6,'O'),
   p('-34 -16 222 -16 222 16 -34 16','#22333f'),flat(-30,-5,250,10,'#081118'),flat(40,-15,170,4,'O'),flat(40,11,170,4,'O'),
   p('-30 -34 58 -34 70 -24 70 24 58 34 -30 34','L'),flat(-20,-22,74,44,'#14212c'),...each(4,k=>[flat(-16,-19+k*10,60,6,k%2?'#8ea6b4':'O'),f([[44,-19+k*10],[52,-16+k*10],[44,-13+k*10]],'L')]),
-  p('78 -3 208 -3 208 3 78 3','L',{w:4}),p('204 -9 240 0 204 9','T',{w:4}),p('214 -24 234 -20 234 -10 214 -10','L'),p('214 10 234 10 234 20 214 24','L')
+  p('78 -3 208 -3 208 3 78 3','L',{w:4}),p('204 -9 240 0 204 9','O',{w:4}),p('214 -24 234 -20 234 -10 214 -10','L'),p('214 10 234 10 234 20 214 24','L')
  ];
  return {under:below([body[0],body[5],body[9],body[13]],0,16,'#0f1b25'),limbs:[...side(-1),...side(1)],wheels:[...wheel(-1),...wheel(1)],cords:[...cord(-1),...cord(1)],body};
 }
@@ -51,7 +51,7 @@ function launcher(){
  const segment=each(8,k=>turn([p(arc(0,0,150,106,-110,-70),'#22333f'),f(arc(0,0,146,140,-108,-72),'#5d7686'),f(arc(0,0,136,126,-107,-73),'O'),f(arc(0,0,118,112,-107,-73),'O'),p('-9 -152 9 -152 7 -104 -7 -104','#0f1b25',{w:3}),flat(-3,-140,6,10,'L')],k*Math.PI/4+.5));
  const rim=[p(ring(0,0,154,102,40),'#0f1b25')];
  const oval=(a,k,t)=>turn(change([p(ring(0,0,78,71,40),t,{w:4})],([x,y])=>[x,y*k]),a);
- return {rim,segment,claws,core:[...oval(.7,.34,'#22333f'),...oval(-.75,.34,'#8ea6b4'),...change([p(circ(0,0,24),'#14212c'),p(circ(0,0,17),'T',{w:3}),f(circ(-5,-6,6),'#fff',{o:.85})],q=>q)]};
+ return {rim,segment,claws,core:[...oval(.7,.34,'#22333f'),...oval(-.75,.34,'#8ea6b4'),...change([p(circ(0,0,24),'#14212c'),p(circ(0,0,17),'O',{w:3}),f(circ(-5,-6,6),'#fff',{o:.85})],q=>q)]};
 }
 const at=(map,list)=>change([list],map);
 export function weaponShapes(index){
@@ -64,4 +64,4 @@ export function weaponShapes(index){
  const b=launcher(),tilt=([x,y])=>[360+x*1.2+y*.1,196+y*.8-x*.1],low=q=>{const z=tilt(q);return [z[0]+3,z[1]+13]};
  return [at(low,b.rim),at(tilt,b.rim),at(tilt,b.segment),at(low,b.claws.filter(q=>!q.flat).map(q=>({...q,t:'#0f1b25'}))),at(tilt,b.claws),at(tilt,b.core)];
 }
-export const drawWeapon=index=>'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="600" viewBox="0 0 720 400" color="#f4f7f7"><defs>'+metal+'</defs>'+paint([weaponShapes(index)],{rich:true,edge:7,bevel:3.6})+'</svg>';
+export const drawWeapon=index=>'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="600" viewBox="0 0 720 400" color="#f4f7f7">'+paint([weaponShapes(index)],{edge:12})+'</svg>';

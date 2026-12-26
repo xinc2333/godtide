@@ -76,8 +76,8 @@
   },
   {
     "path": "05-media/17-Localization/data/host.json",
-    "bytes": 476,
-    "sha256": "e832bdbe030dd5567dd8299a8562b2d741718c4b800242dd741b59c5e2b15619"
+    "bytes": 470,
+    "sha256": "b6bd44d44b33065a3a18f78f955fbee7f06b849225ec7cdc9489a8c1d871bdd7"
   },
   {
     "path": "05-media/17-Localization/data/objectives.json",
@@ -88,6 +88,21 @@
     "path": "05-media/17-Localization/data/zh-CN.json",
     "bytes": 10938,
     "sha256": "d4e667bf4a4747722362673bc4d91b4ff65ea58cd95826347d59b7ca3adc6517"
+  },
+  {
+    "path": "07-ux/20-UI/assets/fonts/OFL.txt",
+    "bytes": 4422,
+    "sha256": "9401f4050f1b66c26b6ccdc8b0e14a3c1cc37aac122eda84386f25854a9bec72"
+  },
+  {
+    "path": "07-ux/20-UI/assets/fonts/title.txt",
+    "bytes": 3369,
+    "sha256": "f324fd532d1f9e7ef04e39d485ef394b5c505844f21a5722d36a716e63211424"
+  },
+  {
+    "path": "07-ux/20-UI/assets/fonts/title.woff2",
+    "bytes": 148600,
+    "sha256": "785512474a5a0fdcf88e438c8d5cb4c95dadc2dad52582d6be0c7234f5a2dcfd"
   },
   {
     "path": "07-ux/20-UI/assets/ink/cg-faces.png",

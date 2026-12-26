@@ -184,7 +184,10 @@ HUD_METRICS = '''function measureGameUI(){
  if(charge)items.push('charge');
  const controls=find('#overlay button');
  const limit=cover?9:pause?5:popup?3+Number(!!find('.btn-reroll,.btn-exit-muted').length):boss?10:6+Number(ammo);
- const maxArea=cover?16:pause?17:popup?37:boss?5:2.6;
+ // In a voyage #vitals is one block that also holds the portrait and the five action keys, which this check never counted while they stood apart.
+ // Measured 2026-12-26: the block and the pause button take 4.7% at 1366x768 and 1920x1080, 7.1% at 911x512. Before, the bars alone took 2.0% and 2.5%.
+ const route=!!find('#hud.is-route').length,small=innerWidth<=1100||innerHeight<=620;
+ const maxArea=cover?16:pause?17:popup?37:(boss?5:2.6)+(route?small?4.7:2.3:0);
  const ratio=area/page*100;
  const cards=find('.pick').reduce((n,x)=>n+x.getBoundingClientRect().width*x.getBoundingClientRect().height,0)/page*100;
  return {scene:cover?'cover':pause?'pause':popup?'choice':boss?'boss':'fight',items,count:items.length,limit,ratio,maxArea,cards,overlap,
@@ -265,21 +268,25 @@ LAYOUT = '''async () => {
   if(rect.height>limit||extra>20)problems.push(['bar',label(element),rect.height,extra,limit]);
   bars[element.className]=[+rect.height.toFixed(2),+extra.toFixed(2)];
  }
+ // The choose-one strips lean eight degrees and the last one runs off the right edge on purpose.
+ // Their bounding boxes overlap although the strips do not, so a strip is measured at half height and its corners are tried along the slant.
+ const lean=item=>item.matches('.lk-card')?box(item).height*Math.tan(Math.PI*8/180)/2:0;
+ const body=item=>{const rect=box(item),k=lean(item);return k?new DOMRect(rect.x+k,rect.y,Math.min(rect.right-k,innerWidth)-rect.x-k,rect.height):rect};
  const buttons=find('button,input,[role=slider]');
  let gap=Infinity;
  for(const [index,item] of buttons.entries()){
-  const rect=box(item),scroll=item.closest('.scroll'),area=scroll?box(scroll):viewport;
+  const rect=body(item),scroll=item.closest('.scroll'),area=scroll?box(scroll):viewport;
   if(rect.height<39.9||rect.width<39.9)problems.push(['small',label(item)]);
   if(!scroll&&!fits(viewport,rect))problems.push(['out of screen',label(item)]);
   for(const other of buttons.slice(0,index)){
    if(scroll!==other.closest('.scroll'))continue;
-   const ref=box(other),gx=Math.max(ref.left-rect.right,rect.left-ref.right),gy=Math.max(ref.top-rect.bottom,rect.top-ref.bottom);
+   const ref=body(other),gx=Math.max(ref.left-rect.right,rect.left-ref.right),gy=Math.max(ref.top-rect.bottom,rect.top-ref.bottom);
    if(gx<-.1&&gy<-.1)problems.push(['overlap',label(item),label(other)]);
    if(gx<=0||gy<=0)gap=Math.min(gap,Math.max(gx,gy));
   }
   if(!fits(area,rect))continue;
   for(const [x,y] of [[rect.width/2,rect.height/2],[7,7],[rect.width-7,7],[7,rect.height-7],[rect.width-7,rect.height-7]]){
-   if(!item.contains(document.elementFromPoint(rect.x+x,rect.y+y)))problems.push(['hit',label(item),x,y]);
+   if(!item.contains(document.elementFromPoint(Math.min(rect.x+x+lean(item)*(1-2*y/rect.height),innerWidth-7),rect.y+y)))problems.push(['hit',label(item),x,y]);
   }
  }
  for(const root of find('#cover,#overlay,#hud')){
@@ -404,6 +411,7 @@ def confirmation(page, kind):
     assert page.locator('.pick[data-selected=true]').count() == 1 and selection(page) == before
     assert cards.nth(1).get_attribute('data-selected') == 'true'
     result = layout(page)
+    capture(page, kind)
     outside(page, 'choices', 'cover')
     assert page.inner_text('#start') == '继续战斗'
     assert page.evaluate('''() => {
@@ -943,8 +951,22 @@ def review(browser, url, width, height, scale, fixtures):
         key('PageDown')
         for tab, cards in [('#aspects', '.rg-aspect'), ('#seals', '.rg-seal'), ('#annals', '.rg-mark')]:
             click(tab)
-            assert page.locator(cards).count() == {'.rg-aspect': 9, '.rg-seal': 8, '.rg-mark': 12}[cards]
+            # The weapon forms are shown one weapon at a time, so nine forms are three pages of three.
+            assert page.locator(cards).count() == {'.rg-aspect': 3, '.rg-seal': 8, '.rg-mark': 12}[cards]
             layout(page)
+            if tab == '#aspects':
+                for turn in (lambda: key('e'), lambda: pad(page, 5)):
+                    before = page.inner_text('.rg-aspect')
+                    turn()
+                    assert page.locator(cards).count() == 3 and page.inner_text('.rg-aspect') != before
+                    layout(page)
+        # The logbook keeps milestones, library and voyages on separate pages.
+        key('e')
+        assert page.locator('.lk-shelf').count() == 8
+        layout(page)
+        key('e')
+        assert not page.locator('.rg-mark,.lk-shelf').count()
+        layout(page)
         outside(page, 'annals', 'cover')
         active(page, '#talents')
         click('#talents')
@@ -971,7 +993,11 @@ def review(browser, url, width, height, scale, fixtures):
         key('ArrowDown')
         active(page, '[data-setting="sfxVol"]')
         click('#manual')
-        layout(page)
+        # The guide has three pages; the shoulder buttons turn them.
+        for cards in ('.gd-hand', '.gd-plate', '.gd-plate'):
+            assert page.locator(cards).count() == 6
+            layout(page)
+            pad(page, 5)
         key('PageDown')
         click('#buttons .primary')
         click('[data-bind="attack"]')
@@ -1110,7 +1136,9 @@ def review(browser, url, width, height, scale, fixtures):
             Object.assign(run.fight,{stop:300,hold:15});
             Object.assign(run.p,{ult:50,holdTime:.25,drawReady:0,clash:.2,cd:2.7,cdMax:4});
         }''')
-        page.wait_for_selector('#flux[data-charge="charging"]')
+        # The voyage display has no energy bar any more. Holding to charge fills the attack key, and an arc with the release mark is drawn around the hero.
+        page.wait_for_selector('#flux[data-charge="charging"]', state='attached')
+        page.wait_for_selector('.rk-skill[data-skill="attack"].charging')
         assert not page.locator('#hold').count()
         assert page.inner_text('.special-hot .act-name') == '迎击!' and page.inner_text('.special-hot .act-cd') == '2.7s'
         layout(page)
@@ -1119,13 +1147,14 @@ def review(browser, url, width, height, scale, fixtures):
             run.fight.hold=20;
             Object.assign(run.p,{drawReady:1,holdTime:run.fight.hold/60});
         }''')
-        page.wait_for_selector('#flux[data-charge="ready"]')
+        page.wait_for_selector('#flux[data-charge="ready"]', state='attached')
         page.evaluate('''() => {
             const {run}=GodtideCore.getState();
             run.fight.hold=30;
             run.p.holdTime=.5;
         }''')
-        page.wait_for_selector('#flux[data-charge="full"]')
+        page.wait_for_selector('#flux[data-charge="full"]', state='attached')
+        assert page.locator('.rk-skill[data-skill="attack"].charging').evaluate('item=>+getComputedStyle(item).getPropertyValue("--v")') >= .99
         assert not page.locator('#hold').count()
         layout(page)
         for tiers in [(0, 1, 2), (1, 2, 3)]:

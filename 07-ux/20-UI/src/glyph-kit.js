@@ -3,7 +3,7 @@
 export const INK='#07111a',ORANGE='#ff5b25',TEAL='#57ead2';
 const {sin,cos,PI,hypot,min,max,sqrt,ceil}=Math,rad=PI/180;
 const LIGHT=[-.6,-.8];
-let steps=5;
+let steps=11;
 // Curves are cut into this many chords: few for icons, more for card pictures.
 export function withDetail(count,draw){const old=steps;steps=count;try{return draw()}finally{steps=old}}
 
@@ -129,9 +129,32 @@ function edges(c,w){
  });
  return [lit,dark];
 }
+// Small icons are flat paper cut-outs: a warm ink line, one hard shadow on the side away from the light, no bevel.
+// The colours that must answer to the ground are variables, so a cream, dark or orange card can set them.
+const FLAT={L:'var(--i-paper,#fff1d6)',M:'#d3b994',D:'#54405f',K:'var(--i-ink,#170d18)',O:'var(--i-hot,#ff5b25)',H:'#fffaf0',T:'#35c4b1',G:'#ffb638',R:'#e4251b',I:'#9adcec',V:'#a78bff',E:'#b5350d',S:'#8b7597'};
+// Card pictures and weapon art keep the lit metal.
 const TONES={L:'currentColor',M:'#8ea6b4',D:'#33495a',K:'#0c1a25',O:ORANGE,H:'#fff3dc',T:TEAL,G:'#ffc15a',R:'#ff4660',I:'#9fe6ff',V:'#b99bff',E:'#c33d10',S:'#5d7686'};
-// edge: outline width. rich: the lit-metal finish of the card pictures and weapon art.
-export function paint(list,{accent=ORANGE,edge=7,rich=false,ink=INK,bevel=rich?1.5:2.1}={}){
+// The colours older drawings wrote out by hand, in the flat palette.
+const WARM={'#f4f7f7':FLAT.L,'#ffffff':FLAT.H,'#fff':FLAT.H,'#1b2a36':'#2b1d33','#22333f':'#3a2943','#14212c':'#170d18','#0f1b25':'#170d18',
+ '#a9bccb':'#cbb5ac','#9db1bf':'#cbb5ac','#8fa6b5':'#cbb5ac','#9fb3c2':'#cbb5ac','#8ea6b4':'#b9a49c','#b8c9d4':'#d9cabd','#5d7686':'#5f4a69','#4a6071':'#54405f','#0c1720':'#170d18','#081118':'#170d18'};
+function paintFlat(list,accent,edge){
+ if(accent===ORANGE)accent=FLAT.O;
+ const deep='color-mix(in srgb,'+accent+' 62%,#2a1020)',ink='var(--i-ink,#170d18)';
+ const tone=t=>t==='A'?accent:t==='B'?deep:FLAT[t]||WARM[t]||t;
+ const all=list.flat(9),turned=q=>q.c.map((one,i)=>(area(one)>0)===!i?one:[...one].reverse());
+ let out='<g stroke="'+ink+'" stroke-width="'+edge+'" stroke-linejoin="round" paint-order="stroke">',group=0;
+ for(const q of all){
+  const c=turned(q),d=c.map(write).join('');
+  if(q.g&&q.g!==group)out+='<path d="'+all.filter(z=>z.g===q.g).map(z=>turned(z).map(write).join('')).join('')+'" fill="'+ink+'"/>';
+  group=q.g;
+  const part=q.s?c.map(one=>beyond(one,q.s===1?middle(c[0]):q.s)).filter(one=>one.length>2):[];
+  out+=(q.o?'<g opacity="'+q.o+'">':'')+'<path d="'+d+'" fill="'+tone(q.t)+'"'+(q.flat||q.g?' stroke="none"':q.w?' stroke-width="'+n1(q.w*.7)+'"':'')+'/>'
+   +(part.length?'<path d="'+part.map(write).join('')+'" fill="#4a1030" fill-opacity="'+(q.k||.26)+'" stroke="none"/>':'')+(q.o?'</g>':'');
+ }
+ return out+'</g>';
+}
+export function paint(list,{accent=ORANGE,edge=7,rich=false,ink=INK,bevel=1.5}={}){
+ if(!rich)return paintFlat(list,accent,edge===7?4.8:edge*.7);
  const deep='color-mix(in srgb,'+accent+' 58%,#0a1520)';
  const tone=t=>t==='A'?accent:t==='B'?deep:TONES[t]||t;
  let out='<g stroke="'+ink+'" stroke-width="'+edge+'" stroke-linejoin="miter" stroke-miterlimit="2.4" paint-order="stroke">',cover='';

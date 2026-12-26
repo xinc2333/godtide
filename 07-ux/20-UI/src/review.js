@@ -3,6 +3,7 @@ import { Extended } from '../../../02-gameplay/06-Balance/src/balance.js';
 import { describeBond, GodtideRewards } from './review-rewards.js';
 import { createLeaderboard,localBoard } from './leaderboard.js';
 import { RogueUI } from './rogue-ui.js';
+import { titled } from './rogue-hud.js';
 import { connectFeel } from './feel.js';
 import { glyphNode,picture } from './glyphs.js';
 import { guide } from './manual.js';
@@ -92,11 +93,10 @@ function refreshHints(){
   cap.dataset.hintKey=label(action);
   cap.setAttribute('aria-label',label(action));
  }
- const tabHint=root.querySelector('.codex-tab-hint');
- if(tabHint)tabHint.textContent=(pad?'LB / RB':'Q / E')+' 切换分类 · '+label('back')+' 返回';
+ for(const hint of root.querySelectorAll('.lk-turn'))hint.textContent=pad?'LB / RB':'Q / E';
  if(menu==='manual'){
   $('subtitle').textContent=pad?'左杆移动，右杆瞄准，松开右杆保持朝向':'鼠标指定方向，可在设置中开关辅助瞄准';
-  root.querySelector('.info')?.replaceChildren(...guide({label,pad,node,execute:Math.round(D.combat.execute*100)}));
+  root.querySelector('.info')?.replaceChildren(...guide({label,pad,node,execute:Math.round(D.combat.execute*100),chapter}));
  }
  if(menu==='remap')$('subtitle').textContent='选择一个动作，再按新键。已占用的键会互换。'+label('back')+' 取消。';
  if(!['game','cover','loading'].includes(menu)){
@@ -107,7 +107,6 @@ function refreshHints(){
    if(menu!=='result'&&item.matches('.btn-back')){
     const cap=capFor(item,'back');
     cap.style.marginInlineStart='.45em';
-    cap.style.fontSize='.84em';
    }
   }
  }
@@ -190,7 +189,7 @@ function show(name,title='',sub=''){
  $('overlay').hidden=['cover','game'].includes(name);
  $('cover').hidden=name!=='cover';
  $('hud').hidden=name!=='game'||hideHud;
- $('headline').textContent=title;$('subtitle').textContent=sub;
+ titled($('headline'),title);$('subtitle').textContent=sub;
  $('buttons').className='';$('content').className='';
  $('buttons').replaceChildren();$('content').replaceChildren();
  $('toast').textContent='';
@@ -202,6 +201,27 @@ function show(name,title='',sub=''){
   const first=$('overlay').querySelector('.primary:not(:disabled),.pick:not(:disabled):not([aria-disabled=true]),[data-pick]:not(:disabled):not([aria-disabled=true]),[role="tab"][aria-selected="true"]:not(:disabled)');
   (first||controls().find(item=>!item.disabled))?.focus({preventScroll:true});
  })
+}
+function pages(names,current,go,dress){
+ const bar=node('div','','lk-tabs');
+ bar.setAttribute('role','tablist');
+ names.forEach((name,index)=>{
+  const tab=button(bar,name,()=>go(index),'lk-tab');
+  tab.setAttribute('role','tab');
+  tab.setAttribute('aria-selected',String(index===current));
+  dress?.(tab,index);
+ });
+ const hint=node('span','Q / E','lk-turn');
+ hint.setAttribute('aria-hidden','true');
+ bar.append(hint);
+ return bar;
+}
+// Q / E and the shoulder buttons turn the page wherever there is one to turn.
+function turnPage(step){
+ const tabs=[...$('content').querySelectorAll('.lk-tab')];
+ if(!tabs.length)return false;
+ tabs[(tabs.findIndex(tab=>tab.getAttribute('aria-selected')==='true')+step+tabs.length)%tabs.length].click();
+ return true;
 }
 const action=(label,fn,variant=false)=>{
  const cls=variant===true||variant==='primary'?'primary':variant==='back'?'btn-back':variant==='danger'?'btn-danger':typeof variant==='string'?variant:'';
@@ -216,7 +236,7 @@ function shortcut(id,label,panel,icon=uiIcon(id)){
 function extras(){
  const links=node('span','','shortcuts');
  links.setAttribute('role','navigation');
- links.append(shortcut('training','试刀场',training),shortcut('codex','战绩与图鉴',codex));
+ links.append(shortcut('training','试刀场',training),shortcut('codex','流派图鉴',codex));
  $('buttons').append(links);
 }
 function arm(i){
@@ -702,7 +722,7 @@ function pauseMenu(){
  const resumeBtn=action('继续 ',resume,true);
  resumeBtn.append(node('span','(ESC)','resume-keyboard'),node('span','(B)','resume-pad'));
  shortcut('pause-settings',labels.settings,settings,pauseIcon());
- shortcut('codex','战绩与图鉴',codex,pauseIcon('codex'));
+ shortcut('codex','流派图鉴',codex,pauseIcon('codex'));
  if(court)shortcut('manual',labels.guide,manual,pauseIcon('manual'));
  if(run){
   const restart=action('立即重开',()=>again(),'restart-run');
@@ -718,7 +738,7 @@ function pauseMenu(){
 function voyagePause(run){
  show('pause','航程暂停');
  $('overlay').dataset.menu='voyage';
- $('content').append(route.sheet(run));
+ $('content').append(...route.sheet(run,()=>refresh(pauseMenu)));
  const resumeBtn=action('继续 ',resume,true);
  resumeBtn.append(node('span','(ESC)','resume-keyboard'),node('span','(B)','resume-pad'));
  shortcut('pause-settings',labels.settings,settings,pauseIcon());
@@ -734,6 +754,7 @@ function voyagePause(run){
 function pause(){
  if(S().cinematic!=null){C.skipCinema();return}
  if(S().mode==='finale')return;
+ route.openAt(0);
  if(S().run)C.setPaused(true);
  else if(S().court){C.setInputBlocked(true);pauseMenu()}
 }
@@ -746,6 +767,7 @@ function remap(){
  for(const id of Object.keys(actions)){
   const b=button(grid,actions[id],()=>{listening=id;refresh(remap)},'option');
   b.dataset.bind=id;
+  b.classList.toggle('is-selected',listening===id);
   b.append(node('strong',listening===id?'请按键':key(id)))
  }
  function use(bindings){listening='';C.updateSettings({bindings});refresh(remap)}
@@ -754,9 +776,11 @@ function remap(){
  action('旧版',()=>use({...D.defaultBindings,heal:'KeyE',special:'KeyK'}));
  action('返回',back,'back');
 }
+let chapter=0;
 function manual(){
  show('manual',labels.guide,'武器会自动瞄准附近目标，也可用鼠标指定方向');
- const el=node('div','','info scroll');$('content').append(el);
+ const el=node('div','','info scroll');
+ $('content').append(pages(['操作','战斗','航程'],chapter,index=>{chapter=index;refresh(manual)}),el);
  action(labels.controls,open(remap),true).prepend(uiIcon('controls'));
  action('重看引导',()=>{route.relearn();notify('下次启程时从头显示')},'relearn');
  action('返回',back,'back');
@@ -764,7 +788,7 @@ function manual(){
 function codex(tabIndex){
  if(typeof tabIndex==='number')codexTab=(tabIndex+2)%2;else codexTab=0;
  const s=S(),m=s.meta||{},history=m.history||[];
- show('codex','战绩与图鉴','武器机制、六大流派共鸣与历史战绩');
+ show('codex','流派图鉴','武器机制、六大流派共鸣与挑战战绩');
  const content=$('content');
  const tabBar=node('div','','codex-tabs');
  tabBar.setAttribute('role','tablist');
@@ -776,7 +800,7 @@ function codex(tabIndex){
   tb.setAttribute('aria-selected',String(codexTab===idx));
   tb.dataset.tabIndex=String(idx);
  });
- tabBar.append(tabList,node('span','Q / E 或 LB / RB 切换分类 · Esc / B 返回','codex-tab-hint'));
+ tabBar.append(tabList,node('span','Q / E','lk-turn'));
  content.append(tabBar);
  const scrollBox=node('div','','codex-scroll scroll');
  scrollBox.dataset.tab=String(codexTab);
@@ -943,7 +967,7 @@ function metaCurrencyBar(m){
  const bar=node('div','','currency-bar');
  for(const [key,label] of [['ash','余烬'],['core','神核']]){
   const chip=node('span','','currency-chip '+key);
-  chip.append(node('em',label),node('b',String(m[key])));
+  chip.append(glyphNode('cur-'+key,'rg-glyph'),node('em',label),node('b',String(m[key])));
   bar.append(chip);
  }
  if(S().hasSave)bar.append(node('span','下局生效','currency-note'));
@@ -1007,14 +1031,14 @@ function talents(){
   icon.append(talentIcon(i));
   const body=node('div','','meta-body');
   const top=node('div','','meta-head');
-  top.append(node('b',t.name),node('span',lv+' / '+t.max,'meta-lvl'),metaPips(lv,t.max));
+  top.append(node('b',t.name),metaPips(lv,t.max));
   const cost=node('strong',c?c.ash+' 余烬':'已满','meta-cost');
   const details=node('div','','meta-details');
   const value=route.growth.talents[i];
   if(i===7)details.append('濒死回 ',node('b',value),' 血');
   else details.append(node('b',value),' '+label);
   const unit=value.match(/^([+−])(\d+)(%?)$/);
-  body.append(top,details,node('small',i===7?(lv?'已点燃':'每局一次'):lv?'现在 '+unit[1]+unit[2]*lv+unit[3]:'尚未修习','meta-now'));
+  body.append(top,details,i===7||lv?node('small',i===7?'每局一次':'现在 '+unit[1]+unit[2]*lv+unit[3],'meta-now'):'');
   b.append(icon,body,cost);
   b.setAttribute('aria-label',t.name+' '+lv+'/'+t.max+' '+value+' '+label+' '+cost.textContent+(state==='short'?' 余烬不足':''));
   b.disabled=!affordable
@@ -1037,14 +1061,14 @@ function gear(){
   icon.append(glyphNode('gear-'+i,'ui-icon gear-icon'));
   const body=node('div','','meta-body');
   const top=node('div','','meta-head');
-  top.append(node('b',(equipped?'◆ ':'')+t.name),node('span',lv+' / 3'+(equipped?' · 已装备':''),'meta-lvl'));
+  top.append(node('b',t.name),equipped?node('span','已装备','meta-lvl'):'');
   body.append(top,node('span','每级'+route.growth.gear[i],'meta-desc'),metaPips(lv,3));
   const cost=node('div','','meta-cost');
-  if(equip)cost.append(node('strong','装备'),node('small','点击穿戴'));
-  else if(!c)cost.append(node('strong','已满级'),node('small',equipped?'穿戴中':'满阶圣物'));
+  if(equip)cost.append(node('strong','装备'));
+  else if(!c)cost.append(node('strong','已满'));
   else{
    const need=c.ash+' 余烬'+(c.core?' + '+c.core+' 神核':'');
-   cost.append(node('strong',need),node('small',affordable?'可锻造':'待积攒'));
+   cost.append(node('strong',need));
   }
   b.append(icon,body,cost);
   b.disabled=!equip&&!affordable
@@ -1055,7 +1079,7 @@ const {hud,reset:resetHud}=GodtideHud({C,S,D,$,node,artwork,key:hudKey,specialNa
 const rewards=GodtideRewards({C,D,$,node,artwork,schoolIcon,button,action,arm,show,sync,home,specialName,selectedWeapon:()=>weapon,
  feel:{select:()=>feel?.select(),claim:()=>feel?.claim()}});
 const {choices}=rewards;
-route=RogueUI({C,D,S,$,node,button,action,show,sync,home,again,notify,refresh,open,back,usingPad,key,celebrate,tabs:progressionTabs,currency:metaCurrencyBar,
+route=RogueUI({C,D,S,$,node,button,action,show,sync,home,again,notify,refresh,open,back,usingPad,key,celebrate,tabs:progressionTabs,currency:metaCurrencyBar,pages,
  feel:{select:()=>feel?.select(),claim:()=>feel?.claim()}});
 const turn=()=>route.active()?route.rewards:rewards;
 const decisions={ready:()=>turn().ready(),round:()=>turn().round(),choose:index=>turn().choose(index),reroll:()=>turn().reroll(),cancel:()=>turn().cancel(),leaveHome:()=>turn().leaveHome()};
@@ -1109,7 +1133,7 @@ if(C.Features.input)connectMenu({
  handlers,$,S,C,read:()=>({menu,listening,weapon,codexTab}),
  clearListening:()=>{listening='';refresh(remap)},
  toggleHud:()=>{hideHud=!hideHud;resetHud();hud()},deviceChanged:()=>{refreshHints();resetHud();hud()},
- notify,pause,resume,back,start:()=>start(),home,selectWeapon,codex,rewards:decisions,
+ notify,pause,resume,back,start:()=>start(),home,selectWeapon,codex,rewards:decisions,turnPage,
  feel:{move:()=>feel?.move(),back:()=>feel?.back()}
 });
 // Registered after the menu guards, so a blocked click also stays silent.

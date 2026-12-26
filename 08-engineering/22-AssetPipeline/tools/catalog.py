@@ -49,7 +49,7 @@ def catalog(root, modules, write):
                 continue
             if source.suffix == '.json':
                 json.loads(source.read_text('utf-8'))
-            if source.suffix in {'.mp3', '.png', '.jpg', '.webp', '.mp4'}:
+            if source.suffix in {'.mp3', '.png', '.jpg', '.webp', '.mp4', '.woff2'}:
                 if relative in destinations:
                     raise ValueError(f'输出路径冲突 {relative}')
                 destinations.add(relative)

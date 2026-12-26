@@ -38,7 +38,7 @@ export function toggleFullscreen(){
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  else document.documentElement.requestFullscreen?.().catch(()=>{});
 }
-export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceChanged,notify,C,pause,resume,back,start,home,selectWeapon,codex,rewards,feel}){
+export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceChanged,notify,C,pause,resume,back,start,home,selectWeapon,codex,rewards,feel,turnPage=()=>false}){
  const root=()=>$(read().menu==='cover'?'cover':'overlay');
  const device=setInputMode;
  window.addEventListener('godtide:inputmode',deviceChanged);
@@ -202,6 +202,7 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
    const step=control==='shoulderLeft'?-1:1;
    if(menu==='cover')return selectWeapon((weapon+step+3)%3);
    if(menu==='codex')return codex(codexTab+step);
+   if(turnPage(step))return;
    return scrollList(root(),step);
   }
  });
@@ -238,6 +239,7 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
   if(code.startsWith('Arrow'))return navigate(code.slice(5).toLowerCase());
   if(code==='Enter'||code==='Space'||code==='NumpadEnter')return confirm();
   if(menu==='codex'&&(code==='KeyQ'||code==='KeyE'))return codex(codexTab+(code==='KeyQ'?-1:1));
+  if((code==='KeyQ'||code==='KeyE')&&turnPage(code==='KeyQ'?-1:1))return;
   if(menu==='choices'&&code==='KeyR')return rewards.reroll();
   if(/^Digit[1-6]$/.test(code)){
    const index=Number(code[5])-1;

@@ -265,7 +265,7 @@
   }
   .shortcut, [data-menu="manual"] .primary { display:inline-flex; align-items:center; justify-content:center; gap:max(8px,.55em) }
   .shortcut::after { content:""; display:inline-block; width:.5em; height:.5em; margin:0 0 .1em .35em; border:solid var(--muted); border-width:2px 2px 0 0; transform:rotate(45deg) }
-  .currency-bar, .build-context-bar {
+  .currency-bar {
     display:flex;
     flex-wrap:wrap;
     align-self:start;
@@ -277,29 +277,18 @@
     border-left:3px solid var(--action);
     background:var(--ink);
   }
-  .currency-chip, .build-ctx-school { display:inline-flex; align-items:center; gap:.55em }
+  .currency-chip { display:inline-flex; align-items:center; gap:.55em }
   .currency-chip { color:var(--gold) }
   .currency-chip.core { color:var(--focus) }
   .currency-chip b { font-size:1.17em }
   .currency-chip::before, [data-menu=talents] .meta-card[data-state=affordable] .meta-cost::before { content:""; width:.8em; height:1em; background:linear-gradient(115deg,#FFF4B2 44%,#FF952E 46%); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%) }
   .currency-chip.core::before { background:linear-gradient(115deg,#B2FFFA 44%,#33D8BE 46%) }
   .currency-note { color:var(--muted); margin-inline-start:auto }
-  .build-context-bar { font-size:clamp(14px,1em,18px) }
-  .build-ctx-schools { display:flex; align-items:center }
-  .build-ctx-pill:first-child { color:var(--gold) }
-  .build-ctx-pill:not(:first-child) { display:inline-flex; align-items:center; gap:.35em; font-size:clamp(15px,1.08em,19px); font-weight:800; white-space:nowrap; color:#F4FAFF }
-  .build-ctx-pill:not(:first-child)::before { content:""; width:1.12em; height:1.12em; background:var(--paper) }
-  .build-ctx-pill.ctx-life::before { background:#FF8949; clip-path:polygon(0 35%,12% 10%,36% 10%,50% 25%,64% 10%,88% 10%,100% 35%,94% 55%,50% 98%,6% 55%) }
-  .build-ctx-pill.ctx-ward::before { background:var(--focus); clip-path:polygon(50% 0,94% 13%,87% 70%,50% 100%,13% 70%,6% 13%) }
-  .ctx-arm::before { clip-path:polygon(100% 0,91% 34%,47% 72%,60% 86%,49% 96%,30% 80%,12% 100%,0 88%,20% 69%,4% 51%,14% 40%,28% 53%,66% 9%) }
-  .build-ctx-school { gap:.3em; white-space:nowrap }
-  .build-ctx-school b { color:var(--school) }
-  .build-ctx-school .school-icon { width:1.4em; height:1.4em }
   .meta-pips, #beat span { display:flex; gap:4px; transform:skew(-10deg) }
   .meta-pips i, #beat i { width:1.18em; height:5px; background:var(--edge) }
   .meta-pips .filled, #beat i.done { background:var(--focus) }
   @media (max-width:1100px), (max-height:720px) {
-    .currency-bar, .build-context-bar { padding-block:5px; column-gap:1em }
+    .currency-bar { padding-block:5px; column-gap:1em }
   }
 }
 

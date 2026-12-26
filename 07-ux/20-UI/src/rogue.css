@@ -3,8 +3,6 @@
   .rg-glyph { display:block; width:1.8em; height:1.8em; flex:none }
   .rg-glyph svg { display:block; width:100%; height:100% }
   .rg-art > img { display:block; width:100%; height:100%; object-fit:cover }
-  .rg-face { width:clamp(92px,11vw,168px); aspect-ratio:1; background:#0b1a23 url(assets/ink/cg-faces.png) 0 0 / 400% 200%;
-    background-position:calc(var(--fx)*33.333%) calc(var(--fy)*100%); clip-path:var(--cut); flex:none }
   .chip { display:inline-flex; align-items:center; gap:.4em; min-height:2.1em; padding:.1em .8em .1em .5em; background:#071219; border-left:3px solid var(--action); font-size:.95em }
   .chip b { font-variant-numeric:tabular-nums }
   .chip span { color:var(--muted); font-size:.88em }
@@ -16,8 +14,6 @@
   .rg-offer { display:grid; grid-template-columns:auto 1fr; gap:var(--gap); align-items:start; min-height:0 }
   .rg-offer > * { grid-column:1/-1 }
   .rg-offer > .rg-purse { justify-self:end; margin-top:calc(var(--key)*-1.05); position:relative; z-index:2 }
-  .rg-offer:has(> .rg-face) > .rg-face { grid-column:1 }
-  .rg-offer:has(> .rg-face) > .rg-cards { grid-column:2 }
   .rg-purse { display:flex; flex-wrap:wrap; gap:.5em }
   .rg-cards { display:grid; grid-auto-columns:minmax(0,420px); justify-content:center; grid-auto-flow:column; gap:clamp(10px,1.2vw,20px); min-width:0; padding:4px }
   .rg-shop { grid-auto-flow:row; grid-template-columns:repeat(3,minmax(0,1fr)); justify-content:stretch }
@@ -31,9 +27,6 @@
   .rg-art > img { transition:scale 260ms var(--ease) }
   .rg-pick:is(:hover,.is-selected) .rg-art > img { scale:1.06 }
   .rg-key { position:absolute; z-index:3; top:.55em; left:.55em; min-width:1.7em; padding:.12em .4em; text-align:center; background:#060d12e6; border:1px solid #ffffff3d; font:800 .9em/1.35 Arial,sans-serif }
-  .rg-tags { display:flex; align-items:center; gap:.5em; font-size:.86em }
-  .rg-tier { padding:.1em .7em; background:var(--rank,var(--edge)); color:#071017; clip-path:var(--tag) }
-  .rg-slot { color:var(--muted); font-weight:700 }
   .rg-card h3, .rg-deed h3 { font-size:clamp(19px,1.55vw,28px); line-height:1.2; letter-spacing:.03em; color:#fffaf0 }
   .rg-pick p { font-size:1.04em; line-height:1.55; color:#dbe8ec; text-wrap:pretty }
   .rg-pick p b { color:var(--gold); font-weight:900 }
@@ -56,7 +49,6 @@
   .rg-pick[aria-disabled=true] { filter:saturate(.3) brightness(.72); cursor:not-allowed }
   .rg-pick.sold .rg-art, .rg-pick.sold h3 { opacity:.35 }
   #overlay[data-menu=offer][data-guard-state=locked] .rg-pick { cursor:wait }
-  .rg-relic .rg-art { aspect-ratio:2/1 }
   .rg-price { display:flex; align-items:center; gap:.35em; margin-top:auto; padding-top:.55em; border-top:1px solid #ffffff17; font-weight:900; font-size:1.16em; color:#a8f7e8 }
   .short .rg-price { color:var(--price-short) }
   .rg-shop .rg-art { aspect-ratio:2.6/1 }
@@ -65,7 +57,6 @@
   .rg-shop p { font-size:.95em; line-height:1.4 }
   .rg-shop .rg-price { padding-top:.3em }
   .big { width:clamp(56px,5.4vw,92px); height:clamp(56px,5.4vw,92px) }
-  .rg-plain .rg-art { display:grid; place-items:center; background:repeating-linear-gradient(135deg,#ffffff07 0 1px,transparent 1px 7px),#0b1922 }
   .rg-deed { align-items:center; justify-content:center; gap:.7em; min-height:clamp(210px,31vh,330px); padding:1.6em 1.2em 2.6em; text-align:center }
   .rg-deed .rg-key { left:.7em; top:.7em }
   .rg-event { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:var(--gap) }
@@ -105,23 +96,12 @@
 
   /* run sheet and ending */
   #overlay[data-menu=voyage] > article { width:min(95vw,1480px); max-width:none; max-height:calc(95vh / var(--z,1)) }
-  .rg-sheet { display:grid; grid-template-columns:minmax(210px,19%) minmax(0,1fr); gap:var(--gap); min-height:0 }
-  .rg-hero { display:flex; flex-direction:column; gap:.6em; align-self:start; padding:0 0 .8em; background:#0a1922; border:1px solid var(--line) }
-  .rg-hero .rg-face { width:100%; clip-path:none; border-bottom:3px solid var(--action) }
-  .rg-hero > :not(.rg-face) { margin-inline:.9em }
-  .rg-name { display:flex; align-items:baseline; gap:.6em }
-  .rg-name b { font-size:1.35em; letter-spacing:.05em }
-  .rg-name span, .rg-arm span { color:var(--muted) }
+   .rg-arm span { color:var(--muted) }
   .rg-arm { display:grid; grid-template-columns:auto 1fr; column-gap:.6em; align-items:center }
   .rg-arm .rg-glyph { grid-row:1/3; width:2.4em; height:2.4em }
-  .rg-voice { padding:.5em .7em; background:#ffffff0d; border-left:3px solid var(--action); color:#fff3df; line-height:1.45 }
-  .rg-trait { display:grid; gap:.1em; padding:.4em .7em; background:#0f2a30; border-left:3px solid var(--focus) }
-  .rg-trait b { color:#a4f7e8 }
-  .rg-trait span { color:var(--muted); font-size:.86em; line-height:1.35 }
   .rg-stats { display:grid; grid-template-columns:1fr auto; gap:.18em .6em; margin-block:0; font-size:.93em }
   .rg-stats dt { color:var(--muted) }
   .rg-stats dd { margin:0; text-align:right; font-weight:800; font-variant-numeric:tabular-nums }
-  .rg-main { display:grid; gap:calc(var(--gap)*.75); min-width:0; min-height:0; align-content:start }
   .rg-build { display:grid; gap:8px; max-height:31vh; overflow:auto; align-content:start }
   .rg-school, .rg-gear { display:grid; grid-template-columns:minmax(215px,30%) 1fr; gap:.7em; align-items:center; padding:.45em .7em; background:#0b1b24; border-left:3px solid var(--school,var(--edge)) }
   .rg-school-head { display:grid; grid-template-columns:auto auto 1fr; gap:.1em .5em; align-items:center; color:var(--school) }
@@ -134,22 +114,14 @@
   .rg-chip .rg-glyph { width:100%; height:100% }
   .rg-chip:is(:hover,:focus-visible) { background:#24485a; outline:2px solid var(--focus); outline-offset:0 }
   .rg-chip.relic { background:#0d1c25 }
-  [data-rank="0"].relic, .rg-relic[data-rank="0"] { --rank:#AFC1CD; --rim:#7f97a5 }
-  [data-rank="1"].relic, .rg-relic[data-rank="1"] { --rank:#59E4FF; --rim:#28D4FF }
-  [data-rank="2"].relic, .rg-relic[data-rank="2"] { --rank:#FFE27A; --rim:#FFB830 }
-  [data-rank="3"].relic, .rg-relic[data-rank="3"] { --rank:#FF7D92; --rim:#E23557 }
+  [data-rank="0"].relic { --rank:#AFC1CD; --rim:#7f97a5 }
+  [data-rank="1"].relic { --rank:#59E4FF; --rim:#28D4FF }
+  [data-rank="2"].relic { --rank:#FFE27A; --rim:#FFB830 }
+  [data-rank="3"].relic { --rank:#FF7D92; --rim:#E23557 }
   .rg-note { min-height:2.4em; padding:.5em .8em; background:#071219; color:var(--muted); font-size:.95em; line-height:1.45 }
   .rg-note > b { margin-right:.8em; color:#fffaf0 }
   .rg-note span b { color:var(--gold) }
   .rg-empty { padding:1em; color:var(--muted) }
-  .rg-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); grid-auto-flow:column; gap:1px; background:var(--line); border:1px solid var(--line) }
-  .rg-facts > div { display:grid; gap:.1em; padding:.5em .8em; background:#0b1b24 }
-  .rg-facts span { color:var(--muted); font-size:.84em }
-  .rg-facts b { font-size:1.35em; font-variant-numeric:tabular-nums }
-  .rg-loot { display:flex; flex-wrap:wrap; gap:.6em }
-  .rg-loot .chip { min-height:2.6em; font-size:1.05em }
-  .rg-loot .mark { border-color:var(--gold); background:#241d0c }
-  .rg-voyage .rg-build { max-height:calc(23vh / var(--z,1)) }
   #overlay[data-menu=voyage][data-outcome=win] #headline { color:#ffe9bd }
   #overlay[data-menu=voyage] #subtitle { color:var(--muted) }
 
@@ -167,11 +139,6 @@
   .rg-aspects, .rg-seals, .rg-annals { min-height:0; overflow:auto; max-height:none; align-content:start }
   .progression-tab, .progression-tab:disabled { min-width:6em; font-size:1.12em }
   .rg-aspects { display:grid; gap:.8em }
-  .rg-aspect-row { display:grid; grid-template-columns:minmax(150px,17%) repeat(3,minmax(0,1fr)); gap:.7em }
-  .rg-aspect-arm { display:grid; grid-template-rows:1fr auto auto; justify-items:center; padding:.5em; background:repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 7px),#0a1820; border-left:4px solid var(--action) }
-  .rg-aspect-arm img { width:100%; height:clamp(64px,10vh,120px); object-fit:contain }
-  .rg-aspect-arm b { font-size:1.25em; letter-spacing:.1em }
-  .rg-aspect-arm span { color:var(--muted); font-size:.85em }
   .rg-aspect { display:grid; grid-template-rows:1fr auto; gap:8px; background:#10232E; border:1px solid var(--line) }
   .rg-aspect.worn { border-color:var(--action); background:#2a1d14 }
   .rg-wear { display:grid; grid-template-columns:auto 1fr; gap:.2em .7em; padding:.7em .8em; text-align:left; align-content:start; background:none; color:inherit; cursor:pointer }
@@ -211,7 +178,6 @@
   .rg-mark p { color:var(--muted); font-size:.84em }
   .rg-core { display:flex; align-items:center; gap:.2em }
   .rg-core .rg-glyph { width:1.25em; height:1.25em }
-  .rg-library { display:grid; gap:8px }
   .rg-chips .lead { width:2.3em; height:2.3em; align-self:center }
   .rg-chip.unknown { opacity:.4 }
   .rg-chip.unknown .rg-glyph { width:60%; height:60%; margin:auto }
@@ -231,7 +197,7 @@
   .rg-drop { display:grid; place-items:center; padding-inline:1em }
 
   /* heads-up display */
-  .rg-top, .rg-bag, .rg-rack, .rg-title, .rg-gates { position:absolute; pointer-events:none }
+  .rg-top, .rg-bag, .rg-title, .rg-gates { position:absolute; pointer-events:none }
   .rg-top { left:var(--hud-x); top:var(--hud-y); display:flex; align-items:center; gap:.55em; padding:.35em .9em .35em .5em; background:#06101ad9; border-left:3px solid var(--action) }
   .rg-top > .rg-glyph { width:2.1em; height:2.1em }
   .rg-where { display:grid; gap:.28em }
@@ -245,9 +211,6 @@
   .rg-bag .chip { background:#06101ad9; font-size:1.05em }
   .rg-bag .rg-glyph { width:1.5em; height:1.5em }
   .rg-bag kbd { padding:0 .35em; background:#ffffff1f; font:800 .75em/1.5 Arial,sans-serif }
-  .rg-rack { left:var(--hud-x); top:calc(var(--hud-y) + 3.6em); display:grid; grid-template-columns:repeat(6,1.75em); gap:.25em }
-  .rg-rack .rg-glyph { width:1.75em; height:1.75em; padding:.12em; background:#06101ab8; border-bottom:2px solid var(--rank,var(--edge)) }
-  .rg-rack [data-rank="1"] { --rank:#59E4FF } .rg-rack [data-rank="2"] { --rank:#FFE27A } .rg-rack [data-rank="3"] { --rank:#FF7D92 }
   .rg-flow { display:flex; align-items:center; gap:4px; margin-bottom:.35em; height:7px }
   .rg-flow i { width:2.7em; height:6px; background:linear-gradient(90deg,#60F3DA calc(var(--v)*100%),#ffffff24 0); transform:skew(-18deg) }
   .rg-flow span { margin-left:.5em; font-size:.74em; font-weight:800; line-height:1; color:#8ff5e2 }
@@ -287,9 +250,7 @@
   @keyframes rg-veil { from { background-position:130% 0 } to { background-position:-30% 0 } }
 }
 @layer accessibility {
-  @media (max-height:860px) {
-    .rg-hero .rg-face { aspect-ratio:1.4; background-size:400% auto; background-position:calc(var(--fx)*33.333%) calc(var(--fy)*77.8%) }
-    .rg-hero { gap:.4em } .rg-stats { font-size:.88em; gap:.08em .6em } .rg-build { max-height:27vh } .rg-voyage .rg-build { max-height:17vh }
+  @media (max-height:860px) { .rg-stats { font-size:.88em; gap:.08em .6em } .rg-build { max-height:27vh }
     .rg-shop .rg-art { aspect-ratio:3.1/1 } .rg-shop .rg-card { gap:.2em } .rg-shop p { line-height:1.3 }
   }
   @media (max-width:1100px), (max-height:720px) {
@@ -297,6 +258,5 @@
     .rg-pick p { line-height:1.4 } .rg-deed { min-height:180px } .rg-stats { font-size:.86em }
   }
   @media (max-width:900px) {
-    .rg-aspect-row { grid-template-columns:1fr } .rg-sheet { grid-template-columns:1fr } .rg-hero .rg-face { display:none }
   }
 }

@@ -20,7 +20,8 @@ export function connectFeel({C,S,overlay}){
  const say=key=>C.Audio.play(key);
  const locked=()=>overlay.dataset.guardState==='locked'&&!overlay.hidden;
  const tone=button=>button.matches('.btn-back,.rank-close,.btn-exit-muted')?'uiBack':
-  button.matches('.primary,.launch')?'uiConfirm':'uiPress';
+  button.matches('.primary,.launch')?'uiConfirm':
+  button.matches('[role=tab],.progression-tab')?'uiTick':'uiPress'; // turning a page is not pressing a button
  let hovered=null;
  document.addEventListener('pointerover',event=>{
   const target=event.target.closest?.('button:enabled')||null;

@@ -1,5 +1,20 @@
 [
   {
+    "path": "07-ux/20-UI/assets/fonts/OFL.txt",
+    "bytes": 4422,
+    "sha256": "9401f4050f1b66c26b6ccdc8b0e14a3c1cc37aac122eda84386f25854a9bec72"
+  },
+  {
+    "path": "07-ux/20-UI/assets/fonts/title.txt",
+    "bytes": 3369,
+    "sha256": "f324fd532d1f9e7ef04e39d485ef394b5c505844f21a5722d36a716e63211424"
+  },
+  {
+    "path": "07-ux/20-UI/assets/fonts/title.woff2",
+    "bytes": 148600,
+    "sha256": "785512474a5a0fdcf88e438c8d5cb4c95dadc2dad52582d6be0c7234f5a2dcfd"
+  },
+  {
     "path": "07-ux/20-UI/assets/ink/cg-faces.png",
     "bytes": 2289590,
     "sha256": "d02f5a7574a56a44c447fac4b09a2d25b22d3eb481b31c07303b2c58f211535f"

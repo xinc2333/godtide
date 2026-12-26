@@ -91,6 +91,7 @@ def main():
                 if now['kind'] == 'warden' and not mapped:
                     page.keyboard.press('m'); until(lambda s: s['menu'] == 'voyage', 'map opens'); photo('map')
                     assert page.locator('.rg-chart .stop').count() > 20 and page.locator('.rg-chart .here').count() == 1
+                    page.keyboard.press('e'); assert page.locator('.lk-build').is_visible(), 'the build is the second page of the pause'; photo('build')
                     page.keyboard.press('m'); until(lambda s: s['menu'] is None, 'map closes'); mapped = True
                 page.evaluate(EMPTY); layer = now['at']
                 until(lambda s: s['phase'] != 'fight' or s['at'] != layer or s['status'] == 'win', 'room clears')
@@ -122,6 +123,8 @@ def main():
         assert result['report']['outcome'] == 'win' and result['wins'] == 1 and result['history'] == 1 and result['board'] == 0, result
         assert result['ash'] >= result['report']['ash'] > 0 and 'win' in result['marks'], result
         # The player can take the battle notes home, and they describe the voyage that was just played.
+        # The export sits on the report's second page, so the first one only shows the result.
+        page.locator('#buttons .lk-open').click(); photo('voyage-end-record')
         with page.expect_download() as saved: page.locator('#buttons .export-notes').click()
         if os.environ.get('GODTIDE_ROUTE_NOTES'): saved.value.save_as(os.environ['GODTIDE_ROUTE_NOTES'])
         notes = json.loads(Path(saved.value.path()).read_text('utf-8')); voyage = notes['runs'][0]
