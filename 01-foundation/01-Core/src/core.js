@@ -13,17 +13,16 @@ import {mountInterface} from '@gt/ui';
 
 import {Bindings} from '../../../07-ux/21-Interaction/src/bindings.js';
 import {Strike} from '../../../02-gameplay/06-Balance/src/balance.js';
-import {computeScore,extractRunMetrics,SCORE_RULES} from '../../../02-gameplay/05-Progression/src/score.js';
 import {createJournal} from '../../../02-gameplay/05-Progression/src/journal.js';
 import {ROOM_NOTES} from '../../../05-media/17-Localization/src/hints.js';
 import {createCinema} from '@gt/cg';
 import {aspectCost,forgeAspect,selectAspect,setSeal} from '../../../02-gameplay/05-Progression/src/rogue-meta.js';
 
 const DEFAULT_SETTINGS=Vault.defaults;
-const state={meta:Engine.meta(),settings:{...DEFAULT_SETTINGS},run:null,court:null,savedRun:null,mode:'loading',loaded:false,paused:false,inputBlocked:false};
+const state={meta:Engine.meta(),settings:{...DEFAULT_SETTINGS},run:null,court:null,savedRun:null,retired:false,mode:'loading',loaded:false,paused:false,inputBlocked:false};
 try{
  const saved=localStorage.getItem(Vault.slot);
- if(saved)Object.assign(state,Vault.unpack(saved))
+ if(saved)Object.assign(state,Vault.open(saved))
 }catch(error){console.warn('无法读取本地记录',error)}
 // Battle notes only watch. A fault in them is reported once and then the game goes on without them.
 const journal=createJournal({storage:localStorage,probe:()=>({screen:[innerWidth,innerHeight,devicePixelRatio],quality:state.settings.quality,assist:state.settings.assist,pad:[...navigator.getGamepads?.()||[]].some(Boolean)})});
@@ -41,7 +40,6 @@ function on(name,callback){
 }
 function emit(name,payload){for(const callback of listeners.get(name)||[])callback(payload)}
 const canvasEl=()=>document.getElementById('world');
-const CHOICE_SETTLE=.78;
 const DEATH_SETTLE=1.05;
 let choiceDelay=0;
 let deathDelay=0,lastFatal=null,heartbeat=0;
@@ -87,14 +85,15 @@ function enter(active,cut){
  Sound.unlock();Sound.zone(Sound.movement(active));Sound.play('start');
  canvasEl().hidden=false;View.clear();
  if(cut&&state.settings.cinematics)emit('cinematicSuggested',cut);
- else if(active.levelState&&!active.execution&&(active.rogue?active.rogue.kind==='boss':progress(active).stage===14))warmCut(CINEMATICS[1]);
+ else if(active.rogue?.kind==='boss'&&!active.execution)warmCut(CINEMATICS[1]);
  if(!cinema?.current)View.render(active,0,state.settings);
  syncModeEvent();save();return true
 }
-function startRun(weapon=state.meta.weapon,difficulty=0,{skipIntro=false,runToken=null,route=false}={}){
+// The one way to play: a voyage of twelve rooms.
+function startRun(weapon=state.meta.weapon,difficulty=0,{skipIntro=false,runToken=null}={}){
  if(!state.loaded||state.run||state.court||!Number.isInteger(weapon)||!Engine.data.weapons[weapon]||!Vault.validRunToken(runToken))return false;
  state.meta.difficulty=state.meta.unlocked=0;
- state.savedRun=null;state.run=Engine.start(state.meta,weapon,0,Date.now(),{mode:'extended',rogue:route});
+ state.savedRun=null;state.run=Engine.start(state.meta,weapon,0,Date.now(),{mode:'extended',rogue:true});
  state.run.runToken=runToken;
  return enter(state.run,skipIntro?null:CINEMATICS[0])
 }
@@ -103,9 +102,9 @@ function setRunToken(token,run=state.run){
  if(!run||run!==state.run||!Vault.validRunToken(token))return false;
  run.runToken=token;save();return true
 }
-function lastScoreReport(){
- const latest=state.meta.history[0];
- return latest?.metrics?latest:null
+// A save from before the fixed mode was taken out may still hold one of its runs. It is dropped once; this says so once.
+function settleRetired(){
+ const was=state.retired;state.retired=false;if(was)save();return was
 }
 function resumeSavedRun(){
  if(!state.savedRun||state.run||state.court)return false;
@@ -131,59 +130,21 @@ function setPaused(value=true){
 }
 function setInputBlocked(value){state.inputBlocked=!!value;clearInput(value?undefined:'cancel');resetClock()}
 function saveAndReturnHome(abandon=false){
+ let left=null;
  choiceDelay=deathDelay=heartbeat=0;lastFatal=null;
  cinema?.stop('leave');
  if(abandon){
-  const left=state.run||state.savedRun;
+  left=state.run||state.savedRun;
   // Giving up a voyage settles like a defeat: what was earned is kept.
   if(left?.rogue&&!left.rogue.report){left.meta=state.meta;left.status='dead';Engine.rogue.finish(left,'dead');note('end',left,null,'quit')}
+  else left=null;
   state.savedRun=null;
  }
  else if(state.run&&['play','choice'].includes(state.run.status))state.savedRun=state.run;
  state.run=state.court=null;state.paused=false;setInputBlocked(false);canvasEl().hidden=true;
- Sound.zone(0);save();syncModeEvent()
+ Sound.zone(0);save();syncModeEvent();
+ if(left)emit('voyageSettled',{run:left,quit:true})
 }
-  function offer(){
-    const r=state.run;
-    emit('offer',{anvil:r.anvil,choices:r.anvil?r.runes.map((n,i)=>Engine.data.rune(r.weapon*3+i,n+1)):r.choices,rerolls:r.rerolls});
-  }
-  function chooseOption(index) {
-    const r = state.run;
-    if (!r || r.status !== 'choice' || choiceDelay > 0) return false;
-    choiceDelay = 0;
-    const isAnvil = !!r.anvil;
-    const chosenCard = !isAnvil ? r.choices[index] : null;
-    const build = chosenCard?.build;
-    const first=chosenCard&&!r.meta.seen[chosenCard.id];
-    const cursor=r.events.length;
-    if (!Engine.choose(r, index)) return false;
-    if(first)emit('codexUnlocked',{card:chosenCard});
-    for(const e of r.events.slice(cursor))if(e.type==='coreGranted')emit(e.type,e);
-    if (!isAnvil && build !== undefined) {
-      const rank = r.sets[build];
-      emit('resonanceProgress',{build,rank});
-      if (rank === 3 || rank === 6 || rank === 9) {
-        View.awaken(build, rank);
-        if(canPlay())slow=.6;
-        Sound.play('awaken', { kind: build, rank });
-        emit('resonanceAwakened', { build, rank, school: Engine.data.builds[build], bond: Engine.data.builds[build].bonds[rank/3-1] });
-      } else {
-        Sound.play('upgrade');
-      }
-    } else {
-      Sound.play('upgrade');
-    }
-    if(!isAnvil&&!r.levelState&&r.cards.length<=3&&r.runes.reduce((sum,rank)=>sum+rank,0)<r.cards.length){
-      r.anvil=true;r.status='choice';
-    }
-    if(r.anvil)offer();
-    clearInput();
-    save();
-    lastTime = performance.now();
-    syncModeEvent();
-    return true;
-  }
-
   // The route shares one door for every decision: boons, relics, shops, camps and events.
   function decide(act,cue='upgrade',deed='pick',index=null){
     const run=state.run;
@@ -211,14 +172,6 @@ function saveAndReturnHome(abandon=false){
   function grow(act){
     if(state.run||!act(state.meta))return false;
     Sound.play('upgrade');save();syncModeEvent();return true;
-  }
-
-  function rerollChoices() {
-    if (choiceDelay > 0 || !state.run || !Engine.reroll(state.run)) return false;
-    offer();
-    save();
-    syncModeEvent();
-    return true;
   }
 
   function useHealPotion() {
@@ -372,9 +325,9 @@ function frame(now){
   if(!deathDelay){save();syncModeEvent()}
  }
  else if(canPlay()&&state.run?.status==='choice'&&choiceDelay>0){
-  const run=state.run,settleDt=choiceDelay>.56?delta*.65:delta;
+  const run=state.run;
   choiceDelay=Math.max(0,choiceDelay-delta);
-  View.render(run,settleDt,state.settings,[]);
+  View.render(run,delta,state.settings,[]);
   emit('tick',run);
   if(choiceDelay===0){save();syncModeEvent()}
  }else if(isLivePlay()||isLiveCourt()){
@@ -401,11 +354,11 @@ function frame(now){
    if(run.rogue){
     if(batch.some(item=>item.type==='roomEnter')){glide.clear();View.clear();save()}
     else if(batch.some(item=>item.type==='gateOpen'||item.type==='lootTaken'))save();
-   }else if(run.levelState&&batch.some(item=>item.type==='stageClear'||item.type==='poolEnter')){clearInput();save()}
+   }
    View.capture(run,state.settings,batch);
    if(run.fight?.stop||batch.some(event=>event.type==='gateFinish'))break
   }
-  if(run.rogue?.report)note('end',run,lastFatal);
+  if(run.rogue?.report){note('end',run,lastFatal);emit('voyageSettled',{run,quit:false})}
   if(run===state.run&&run.status==='dead'&&!deathDelay){
    deathDelay=DEATH_SETTLE;run.fatalCause=lastFatal;clearInput();save();
   }
@@ -423,7 +376,7 @@ function frame(now){
   }
   if(!cinema?.current)glide.draw(run,run.status==='play'&&!run.execution?elapsed:1/120,()=>View.render(run,delta,state.settings,events));
   if(run===state.run&&run.status==='choice'&&choiceDelay===0){
-   choiceDelay=!run.rogue?CHOICE_SETTLE:run.rogue.station?.22:.5;clearInput();save();
+   choiceDelay=run.rogue.station?.22:.5;clearInput();save();
   }else if(run.status!=='play'&&!deathDelay){save();syncModeEvent()}
   else if(!run.practice&&run.time-checkpoint>5){checkpoint=run.time;save()}
   emit('tick',run)
@@ -462,16 +415,16 @@ async function boot({onProgress}={}){
  syncModeEvent();requestAnimationFrame(frame);warmOpening()
 }
 window.GodtideCore={Features,Audio:Sound,Media:{CINEMATICS},SSOT:{...Engine.data,combat:Strike,roomNotes:ROOM_NOTES,defaultBindings:Bindings.origin},
- computeScore,extractRunMetrics,SCORE_RULES,setRunToken,getRunToken,lastScoreReport,
+ setRunToken,getRunToken,settleRetired,
  on,boot,getState,startRun,resumeSavedRun,saveAndReturnHome,setInputBlocked,setPaused,sendControls,visitCourt,selectCourtWeapon,setTrialSchoolPreset,toggleLesson,
  getUpgradeCost,upgradeMeta,equipGear,setPreferredWeapon,resetTalents,getTalentRefundPreview,assignBinding,resetBindings,updateSettings,
- getBindingLabel:id=>Bindings.label(state.settings,id),chooseOption,rerollChoices,useHealPotion,formatRune:Engine.data.rune,
+ getBindingLabel:id=>Bindings.label(state.settings,id),useHealPotion,formatRune:Engine.data.rune,
  pickOffer,rerollOffer,skipOffer,forgeAspect:id=>grow(meta=>forgeAspect(meta,id)),selectAspect:id=>grow(meta=>selectAspect(meta,id)),setSeal:(id,value)=>grow(meta=>setSeal(meta,id,value)),
  getAspectCost:id=>aspectCost(state.meta,id),journalCount:()=>note('count')||0,exportJournal:()=>note('dump',{gpu:graphics()}),project:(x,y)=>View.project(x,y),
  skipCinema(){if(!cinema?.current)return false;cinema.stop('skipped');return true}};
 window.Godtide={snapshot(){
  const run=state.run||state.court;
- return {mode:state.mode,renderer:View.renderer(),wave:run?.wave,time:run?.time,hp:run?.p.hp,kills:run?.kills,weapon:run?.weapon,enemies:run?.enemies.length,attack:run?.p.attack,x:run?.p.x,shots:run?.shots.length,ballistics:run?View.ballistics(run):null,sockets:run?View.sockets():null,...run&&!run.practice?{...progress(run),ruleset:run.mode||'classic',phase:run.levelState?.phase,transition:run.levelState?.transition}:{} }
+ return {mode:state.mode,renderer:View.renderer(),wave:run?.wave,time:run?.time,hp:run?.p.hp,kills:run?.kills,weapon:run?.weapon,enemies:run?.enemies.length,attack:run?.p.attack,x:run?.p.x,shots:run?.shots.length,ballistics:run?View.ballistics(run):null,sockets:run?View.sockets():null,...run&&!run.practice?{...progress(run),phase:run.levelState?.phase,transition:run.levelState?.transition}:{} }
 }};
 
 if(Features.ui)mountInterface();else boot().then(()=>visitCourt());

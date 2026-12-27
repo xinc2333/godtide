@@ -4,32 +4,21 @@ import hashlib
 import subprocess
 import threading
 from functools import partial
-from http.server import ThreadingHTTPServer
 from math import cos
 
 from playwright.sync_api import sync_playwright
 
-from review_test import INIT, OUTPUT, ROOT, Preview, fixture
+from review_test import INIT, OUTPUT, ROOT, Preview, ReviewServer, fixture
 
 
 def bridge_save():
-    # l4_victory.capture() retains the first weapon to reach each named room.
-    # Simulate Piercer separately, then use the live browser controls from B4:1.
+    # The first step of the bridge room with the Piercer in hand, reached through a real chart.
     script = """
-        const {Engine,pilot,pick,dt}=require('./02-gameplay/06-Balance/tests/sim.cjs');
-        const {pack}=require('./08-engineering/23-QA/tests/l4_victory.cjs');
-        const run=Engine.start(Engine.meta(),1,0,679,{mode:'extended'});
-        for(let n=0;n<9600;n++){
-            if(run.status==='choice'){Engine.choose(run,pick(run));continue}
-            if(run.status!=='play')break;
-            if(run.levelState.id==='B4'&&run.levelState.ticks===1)break;
-            const input=pilot(run);
-            input.held=!!input.fire&&!run.p.drawReady;
-            input.special=input.special&&(!run.p.cd||run.p.clash>0||run.p.reprise>0);
-            Engine.tick(run,input,dt);
-        }
-        if(run.status!=='play'||run.levelState.id!=='B4'||run.levelState.ticks!==1)
-            throw Error('Piercer seed 679 did not reach B4:1');
+        const {room,pack}=require('./08-engineering/23-QA/tests/voyage_saves.cjs');
+        const {Engine,dt}=require('./02-gameplay/06-Balance/tests/sim.cjs');
+        const run=room('B4',1);
+        while(run.levelState.ticks<1)Engine.tick(run,{},dt);
+        run.p.inv=30;
         process.stdout.write(pack(run));
     """
     return subprocess.check_output(['node', '-e', script], cwd=ROOT, encoding='utf-8')
@@ -219,12 +208,12 @@ def check(browser, url, saved, width, height, scale):
 if __name__ == '__main__':
     saved = bridge_save()
     build = hashlib.sha256((OUTPUT / 'game.js').read_bytes()).hexdigest()
-    with ThreadingHTTPServer(('127.0.0.1', 0), partial(Preview, directory=str(OUTPUT))) as server:
+    with ReviewServer(('127.0.0.1', 0), partial(Preview, directory=str(OUTPUT))) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(channel='chrome', headless=True, args=['--enable-unsafe-swiftshader'])
-                print('Chrome', browser.version, 'extended 679 Piercer', build, flush=True)
+                print('Chrome', browser.version, 'Piercer on the bridge', build, flush=True)
                 for size in [(911, 512, 1.5), (1920, 1080, 1)]:
                     check(browser, f'http://127.0.0.1:{server.server_port}/index.html', saved, *size)
                 browser.close()

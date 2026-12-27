@@ -4,21 +4,15 @@ import subprocess
 import tempfile
 import threading
 from functools import partial
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from review_test import INIT, OUTPUT, ROOT, SCALES, SIZES, Preview, active, fixture, layout, outside, pad
+from review_test import INIT, OUTPUT, ROOT, SCALES, SIZES, Preview, ReviewServer, active, fixture, layout, outside, pad
 
 
 def saves():
-    script = """
-        const {capture}=require('./08-engineering/23-QA/tests/l4_victory.cjs');
-        const states=capture();
-        process.stdout.write(JSON.stringify(Object.fromEntries(
-            ['choice','anvil','A6','B4','finish1'].map(key=>[key,states[key]]))));
-    """
-    return json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT))
+    states = json.loads(subprocess.check_output(['node', Path(__file__).with_name('voyage_saves.cjs'), '--fixtures'], cwd=ROOT))
+    return {key: states[key] for key in ['boon', 'rune', 'A2', 'A6', 'B4', 'finish1']}
 
 
 def check_charge(page, viewport):
@@ -34,18 +28,6 @@ def check_charge(page, viewport):
     page.wait_for_function('start=>GodtideCore.getState().run.fight.frame>=start+21', arg=start)
     assert page.evaluate('!GodtideCore.getState().run.p.holdTime && !GodtideCore.getState().run.p.attack')
     page.mouse.up()
-    page.wait_for_function('GodtideCore.getState().run.levelState.id==="A1"')
-    page.evaluate("""() => {
-        const run=GodtideCore.getState().run;
-        const off=GodtideCore.on('gameplayEvents',({events})=>{
-            if(events.some(event=>event.type==='stageClear')){
-                run.fight.stop=600;
-                off();
-            }
-        });
-        run.enemies=[];
-    }""")
-    page.wait_for_function('GodtideCore.getState().run.levelState.transition>0')
     page.mouse.down()
     page.evaluate("""() => {
         const run=GodtideCore.getState().run;
@@ -60,17 +42,18 @@ def check_charge(page, viewport):
         run.p.ult=0;
         run.fight.stop=0;
     }""")
-    page.wait_for_selector('#flux[data-charge=full]')
+    page.wait_for_selector('#flux[data-charge=full]', state='attached')
+    page.wait_for_selector('.rk-skill[data-skill=attack].charging')
     assert page.evaluate('chargeStates') == ['charging', 'ready', 'full']
-    assert page.evaluate("""() => {
-        const flux=document.getElementById('flux'),run=GodtideCore.getState().run;
-        return run.levelState.id==='A2' && run.p.ult===0 && run.p.drawReady===1 && flux.dataset.chargeFree==='1' &&
-            flux.style.getPropertyValue('--tide-cost')==='0%' &&
-            getComputedStyle(flux.querySelector('.gauge'),'::after').content==='none';
+    # Charging is free: it neither needs nor spends the tide that feeds the ultimate.
+    state = page.evaluate("""() => {
+        const flux=document.getElementById('flux'),{p}=GodtideCore.getState().run;
+        return [p.ult<9,p.drawReady,flux.dataset.chargeFree,flux.style.getPropertyValue('--tide-cost')];
     }""")
+    assert state == [True, 1, '1', '0%'], state
     page.mouse.up()
     page.wait_for_function('released=>GodtideCore.getState().run.drawCuts===released+1', arg=released)
-    page.wait_for_selector('#flux[data-charge=idle]')
+    page.wait_for_selector('#flux[data-charge=idle]', state='attached')
 
 
 def check(browser, url, source, states, width, height, scale):
@@ -131,18 +114,14 @@ def check(browser, url, source, states, width, height, scale):
         outside(page, 'talents', 'cover')
         intro = (width, height) == SIZES[0] and scale == SCALES[0]
         page.evaluate('cinematics=>GodtideCore.updateSettings({cinematics})', intro)
-        # The fourteen gates start from the score board. The main button starts a voyage (route_browser.py).
-        page.click('#rankCard')
-        page.click('.personal-best .primary')
+        page.click('#start')
         if intro:
             page.wait_for_selector('#cinema-stage')
             page.mouse.move(viewport['width'] // 2, viewport['height'] // 2)
             page.mouse.down()
             page.keyboard.press('Escape')
-            page.wait_for_function("""() => {
-                const stage=GodtideCore.getState().run.levelState;
-                return stage.id==='A1' && stage.ticks>=8;
-            }""")
+            # The hand that was down during the film charges the first strike. It is never let go for her.
+            page.wait_for_function('GodtideCore.getState().run.fight.hold===30')
             assert page.evaluate("""() => {
                 const run=GodtideCore.getState().run;
                 return run.fight.held && run.fight.hold===30 && run.p.drawReady===1 && !run.drawCuts;
@@ -150,53 +129,61 @@ def check(browser, url, source, states, width, height, scale):
             page.mouse.up()
             page.wait_for_function('GodtideCore.getState().run.drawCuts===1')
         page.wait_for_selector('#hud')
+        page.evaluate('GodtideCore.getState().run.rogue.loot.x=-480')  # out of her way
         axis([.8, 0, 0, -1])
         mode('gamepad')
         page.wait_for_function('GodtideCore.getState().run.p.x>0')
         axis([0, 0, 0, 0])
         assert page.inner_text('#pause kbd') == 'Start'
-        assert page.inner_text('#actions [data-action="dash"] kbd') == 'LB'
+        dash = page.locator('.rk-skill[data-skill="dash"]').evaluate('el=>[el.textContent,document.body.dataset.inputMode,document.body.dataset.device]')
+        assert 'LB' in dash[0], dash
         pad(page, 9)
-        page.wait_for_selector('#overlay[data-menu="pause"]')
+        page.wait_for_selector('#overlay[data-menu="voyage"]')
         sample()
         pad(page, 1)
         page.wait_for_selector('#hud')
         page.keyboard.press('Escape')
         mode('kbm')
-        outside(page, 'pause', 'game')
+        outside(page, 'voyage', 'game')
         assert page.inner_text('#pause kbd') == 'Esc'
+        fixture(page, states['A2'])
+        page.click('#start')
+        page.wait_for_selector('#hud')
+        page.evaluate('()=>{const {run}=GodtideCore.getState();run.p.inv=60;for(const enemy of run.enemies)enemy.hp=enemy.max=1e5}')
         check_charge(page, viewport)
         page.evaluate("""() => {
             const run=GodtideCore.getState().run;
             run.fight.stop=300;run.fight.hold=15;
             Object.assign(run.p,{ult:56,holdTime:.25,drawReady:0,clash:.2,cd:2.7});
         }""")
-        page.wait_for_selector('#flux[data-charge=charging]')
+        page.wait_for_selector('#flux[data-charge=charging]', state='attached')
         assert page.eval_on_selector('#flux', 'el=>el.style.getPropertyValue("--charge-fill")') == '50%'
-        assert page.inner_text('.special-hot .act-cd') == '2.7s'
+        assert page.inner_text('.rk-skill[data-skill=special] b') == '2.7'
         sample()
         locks = []
-        for kind in ['choice', 'anvil']:
+        for kind in ['boon', 'rune']:
             fixture(page, states[kind])
             page.click('#start')
             page.wait_for_selector('#overlay[data-guard-state=locked]')
-            page.evaluate('window.savedConfirm=document.querySelector(".pick:not(:disabled)")')
+            page.evaluate('window.savedCard=document.querySelector(".rg-pick")')
             pad(page, 0)
-            assert not page.locator('#reward-confirm').count()
+            assert not page.locator('.rg-confirm').count()
             page.wait_for_selector('#overlay[data-guard-state=ready]')
             locks.append(page.evaluate('guardTimes.at(-1)'))
             assert locks[-1] >= 599, locks
             pad(page, 0)
-            assert page.is_enabled('#reward-confirm')
-            assert page.inner_text('#reward-confirm kbd') == 'A'
+            assert page.evaluate('savedCard.matches(".is-selected") && savedCard.contains(document.querySelector(".rg-confirm"))')
+            assert page.inner_text('.rg-pass kbd') == 'B'
+            # Another device in the hand changes the hints, not the choice.
             page.keyboard.press('ArrowRight')
             mode('kbm')
-            assert page.evaluate('savedConfirm===document.getElementById("reward-confirm")')
-            assert page.inner_text('#reward-confirm kbd') == 'Enter / A'
+            assert page.evaluate('savedCard===document.querySelector(".rg-pick.is-selected")')
+            assert page.inner_text('.rg-pass kbd') == 'Esc'
             sample()
             pad(page, 1)
-            assert not page.locator('#reward-confirm').count()
-            outside(page, 'choices', 'cover')
+            assert not page.locator('.rg-confirm').count()
+            page.click('.btn-exit-muted')
+            page.wait_for_selector('#start:enabled')
         for stage in ['A6', 'B4']:
             fixture(page, states[stage])
             page.evaluate("""stage=>{
@@ -213,27 +200,27 @@ def check(browser, url, source, states, width, height, scale):
                 } else Object.assign(run.levelState.mechanism,{axis:0,contact:0});
                 for(const enemy of run.enemies)enemy.wind=stage==='B4'?.4:0;
             }""", stage)
-            text = '踩黄阀转喷口' if stage == 'A6' else '沿绿桥闪避'
-            page.wait_for_selector('#cue:has-text("' + text + '")')
+            if stage == 'B4':
+                # An attack about to land on her is drawn on the floor. No words tell the player what to do.
+                page.wait_for_function('GodtideCore.getState().run.hazards.length')
+                page.wait_for_timeout(400)
+                assert page.evaluate('GodtideCore.getState().run.hazards[0].delay') > 0
+                assert page.is_hidden('#cue') and not page.locator('.boss-warn,#cue.red').count()
+                continue
+            page.wait_for_selector('#cue:has-text("踩黄阀转喷口")')
             axis([0, 0, .9, .3])
             mode('gamepad')
-            assert page.inner_text('#cue kbd') == ('LS' if stage == 'A6' else 'LB')
+            assert page.inner_text('#cue kbd') == 'LS'
             page.mouse.move(200, 170)
             page.mouse.move(260, 175)
             mode('kbm')
-            assert page.inner_text('#cue kbd') == ('W A S D' if stage == 'A6' else '空格')
+            assert page.inner_text('#cue kbd') == 'W A S D'
             sample()
-            if stage == 'B4':
-                page.evaluate("Object.assign(GodtideCore.getState().run.p,{dash:.3})")
-                page.wait_for_selector('#cue:has-text("走出红区")')
-                assert page.inner_text('#cue kbd') == 'W A S D'
-                page.evaluate("GodtideCore.getState().run.hazards[0].x=400")
-            else:
-                page.evaluate("GodtideCore.getState().run.levelState.mechanism.axis=1")
+            page.evaluate("GodtideCore.getState().run.levelState.mechanism.axis=1")
             page.wait_for_selector('#cue', state='hidden')
         fixture(page, states['finish1'])
         page.click('#start')
-        page.wait_for_selector('#overlay[data-menu=result]')
+        page.wait_for_selector('#overlay[data-menu=voyage][data-outcome=win]')
         pad(page, 14)
         assert page.get_attribute('#buttons .btn-back', 'data-hint-key') == 'B'
         sample()
@@ -241,6 +228,10 @@ def check(browser, url, source, states, width, height, scale):
         page.wait_for_selector('#cover')
         assert not errors, errors
         print('PASS live controls', viewport, scale, 'guard ms', locks, 'errors', len(errors), flush=True)
+    except Exception:
+        # What the page showed when it went wrong.
+        print('FAIL', viewport, scale, page.evaluate('({menu:document.querySelector("#overlay").dataset.menu,hidden:document.querySelector("#overlay").hidden,mode:GodtideCore.getState().mode,phase:GodtideCore.getState().run?.rogue?.phase,input:document.body.dataset.inputMode})'), flush=True)
+        raise
     finally:
         if errors:
             print('Browser errors', errors[:5], flush=True)
@@ -257,7 +248,7 @@ def main():
         source = Path(directory) / 'game.js' if args.source else None
         if source:
             subprocess.run(['node', '08-engineering/22-AssetPipeline/tools/compile.cjs', str(source)], cwd=ROOT, check=True)
-        with ThreadingHTTPServer(('127.0.0.1', 0), partial(Preview, directory=str(OUTPUT))) as server:
+        with ReviewServer(('127.0.0.1', 0), partial(Preview, directory=str(OUTPUT))) as server:
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 with sync_playwright() as playwright:

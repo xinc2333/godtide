@@ -1,17 +1,17 @@
 import { GodtideHud } from './review-hud.js';
 import { Extended } from '../../../02-gameplay/06-Balance/src/balance.js';
-import { describeBond, GodtideRewards } from './review-rewards.js';
+import { describeBond } from './bonds.js';
 import { createLeaderboard,localBoard } from './leaderboard.js';
-import { RogueUI } from './rogue-ui.js';
+import { RogueUI,aspectName,clock } from './rogue-ui.js';
 import { titled } from './rogue-hud.js';
 import { connectFeel } from './feel.js';
 import { glyphNode,picture } from './glyphs.js';
+import { lookAhead } from './ahead.js';
 import { guide } from './manual.js';
 import { livingCover } from './cover-live.js';
 import {mountMeter} from './meter.js';
 import { bindButton,connectMenu,toggleFullscreen } from '@gt/menu';
 import labels from '../../../05-media/17-Localization/data/host.json' with {type:'json'};
-import { progress } from '../../../03-world/08-Level/src/progress.js';
 import { hintFor } from '../../21-Interaction/src/bindings.js';
 export function mountInterface(){
 const C=window.GodtideCore,D=C.SSOT,S=C.getState,$=id=>document.getElementById(id);
@@ -71,23 +71,9 @@ function refreshHints(){
    cap.style.position='absolute';cap.style.inset='.45em .55em auto auto';
   }
  }
- if(menu==='choices'){
-  const confirm=$('reward-confirm');
-  if(confirm){
-   confirm.querySelector('kbd').dataset.hintAction='confirm';
-   confirm.title='再按 '+label('confirm')+' 或再次点击此卡确认';
-  }
-  const refresh=root.querySelector('.btn-reroll kbd'),exit=root.querySelector('.btn-exit-muted kbd');
-  if(refresh)refresh.dataset.hintAction='reroll';
-  if(exit){
-   exit.dataset.hintAction='back';
-   exit.parentElement.title=label('confirm')+' 暂离，'+label('back')+' 取消';
-  }
-  root.querySelectorAll('.pick-keycap,.tier em').forEach((cap,index)=>cap.dataset.hintAction='pick'+(index+1));
- }
  for(const cap of root.querySelectorAll('[data-hint-action]:not(button)')){
   const action=cap.dataset.hintAction;
-  const value=cap.closest('#reward-confirm')&&!pad?'Enter / A':label(action);
+  const value=label(action);
   if(!value)continue;
   if(cap.textContent!==value)cap.textContent=value;
   cap.dataset.hintKey=label(action);
@@ -139,12 +125,10 @@ function pulseCurtain(tone){
  curtain.dataset.tone=tone;
 }
 function clearCurtain(event){
- const tone=curtain.dataset.tone;
- if(tone&&event.animationName===(tone==='stage'?'stage-fade':'tide-fade'))delete curtain.dataset.tone;
+ if(event.animationName==='tide-fade')delete curtain.dataset.tone;
 }
 curtain.addEventListener('animationend',clearCurtain);
 curtain.addEventListener('animationcancel',clearCurtain);
-let codexTab=0;
 const controls=()=>[...document.querySelectorAll('#cover:not([hidden]) button,#overlay:not([hidden]) :is(button,input,[role=slider])')];
 function remember(){
  const active=document.activeElement;
@@ -176,7 +160,7 @@ function back(){
  const routes={cover,talents,pause:pauseMenu,settings,manual,gear,leaderboard,codex,aspects:route.aspects,seals:route.seals,annals:route.annals,result:sync};
  routes[last.menu]();restore(last);
 }
-function notify(s){$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',1850)}
+function notify(s,time=1850){$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',time)}
 function show(name,title='',sub=''){
  outsidePointer=null;
  if(name!=='choices')route?.release();
@@ -198,7 +182,7 @@ function show(name,title='',sub=''){
  queueMicrotask(()=>{
   if(menu===name)refreshHints();
   if(menu!==name||document.activeElement!==document.body||$('overlay').hidden)return;
-  const first=$('overlay').querySelector('.primary:not(:disabled),.pick:not(:disabled):not([aria-disabled=true]),[data-pick]:not(:disabled):not([aria-disabled=true]),[role="tab"][aria-selected="true"]:not(:disabled)');
+  const first=$('overlay').querySelector('.primary:not(:disabled),[data-pick]:not(:disabled):not([aria-disabled=true]),[role="tab"][aria-selected="true"]:not(:disabled)');
   (first||controls().find(item=>!item.disabled))?.focus({preventScroll:true});
  })
 }
@@ -220,7 +204,8 @@ function pages(names,current,go,dress){
 function turnPage(step){
  const tabs=[...$('content').querySelectorAll('.lk-tab')];
  if(!tabs.length)return false;
- tabs[(tabs.findIndex(tab=>tab.getAttribute('aria-selected')==='true')+step+tabs.length)%tabs.length].click();
+ const next=tabs[(tabs.findIndex(tab=>tab.getAttribute('aria-selected')==='true')+step+tabs.length)%tabs.length];
+ next.focus({preventScroll:true});next.click();
  return true;
 }
 const action=(label,fn,variant=false)=>{
@@ -401,7 +386,7 @@ function updateRankScroll(list){
 const rankResize=new ResizeObserver(entries=>entries.forEach(entry=>updateRankScroll(entry.target)));
 function leaderboard(){
  const local=account.mode==='local';
- show('leaderboard',local?'本地挑战榜':'全服排行榜');
+ show('leaderboard',local?'本地榜':'全服排行榜');
  const toolbar=node('span','','rank-toolbar'),player=local?localBoard(S().meta).self:account.user;
  $('subtitle').append(toolbar);
  if(!local){
@@ -419,12 +404,6 @@ function leaderboard(){
  close.setAttribute('aria-label','关闭排行榜');
  close.title='关闭排行榜 · Esc';
  const personal=node('section','','personal-best'),info=node('div','','rank-info');
- button(personal,'挑战十四闸',()=>{
-  if(S().run&&!S().run.rogue)return again();
-  if(S().run)C.saveAndReturnHome();
-  if(S().savedRun?.rogue)return notify('先走完或放弃当前的航程');
-  cover();start(false,false)
- },'primary');
  personal.prepend(info);
  const columns=node('div','','rank-columns rank-head');
  for(const label of ['排名',local?'本地目标':'昵称','武器','战绩','最高分'])columns.append(node('span',label));
@@ -475,8 +454,10 @@ function leaderboard(){
     score.append(node('small',(rival.gap?'追赶目标 · ':'')+row.dataset.chase,'chase-target'));
    }
    const equipment=rankWeapon(entry.weapon);
-   const result=entry.target?'目标分':entry.cleared?'通关 · '+Math.round(entry.time_sec)+'s':entry.stage?'阶段 '+entry.stage+'/14':'—';
-   row.append(node('b',String(entry.rank),'rank-number'),name,equipment,node('span',result),score);
+   const result=node('span',entry.target?'目标分':entry.cleared?'通关 '+clock(entry.time_sec):entry.layer?'第 '+entry.layer+' 间':'—','rank-result');
+   if(entry.seals)result.append(node('small','潮印 '+entry.seals));
+   if(entry.aspect!=null&&aspectName(entry.aspect))equipment.title=aspectName(entry.aspect);
+   row.append(node('b',String(entry.rank),'rank-number'),name,equipment,result,score);
    list.append(row);
   }
   const own=list.querySelector('.is-self');
@@ -495,25 +476,54 @@ function leaderboard(){
   else notify('连接中断，显示上次更新的榜单');
  });
 }
-// The route is the game. The fixed fourteen-gate trial keeps its own board.
-async function start(skipIntro=false,voyage=true){
+// Every voyage carries a token from the server, or its score cannot be filed. On a bad line this asks again until it has one.
+let asking=false;
+async function entitle(){
+ const {run}=S();
+ if(asking||!run?.rogue||run.runToken||run.rogue.report||account.mode!=='online')return;
+ asking=true;
+ const token=await competition.start(run.weapon);
+ asking=false;
+ if(token&&S().run===run&&!run.rogue.report)C.setRunToken(token,run);
+}
+setInterval(entitle,15000);
+const filings=new WeakMap();let given=null;
+C.on('voyageSettled',({run,quit})=>{
+ if(filings.has(run))return;
+ const filing=competition.submit(run);filings.set(run,filing);
+ if(quit)given=run.rogue.report;
+ filing.done?.then(answer=>{filing.answer=answer;if(menu==='cover')rankCard()});
+});
+// Where a finished voyage stands: at once on this computer, and on the server's board as soon as it has answered.
+function standing(run){
+ const line=node('p','','lk-standing'),filing=filings.get(run),say=(state,...parts)=>{line.dataset.state=state;line.replaceChildren(...parts)};
+ line.setAttribute('role','status');
+ const answered=answer=>{
+  if(answer.error)return say('refused','这次没有上榜：'+answer.error);
+  const up=answer.rank_delta>0?[node('em','↑'+answer.rank_delta)]:[];
+  say('ranked',node('b',answer.new_rank?'全服 #'+answer.new_rank:'未上榜'),...up,rivalry({rank:answer.new_rank,next_rival:answer.next_rival},false));
+ };
+ if(filing?.answer)answered(filing.answer);
+ else if(filing?.sent){
+  say('sending','正在上榜…');
+  filing.done.then(answered);
+  filing.tried.then(()=>{if(!filing.answer)say('kept','网络不通，成绩已经存好，连上后自动补交')});
+ }else{
+  const {self}=localBoard(S().meta),note=account.mode==='online'?[node('span','这次没连上全服榜，只记在本机')]:[];
+  say('local',...note,node('b',self.rank?'本地第 '+self.rank+' 名':'还没有上榜'),rivalry(self,true));
+ }
+ return line;
+}
+function giveUp(){
+ given=null;C.saveAndReturnHome(true);cover();
+ if(given?.score)notify('航程停在第 '+given.layer+' 间，记 '+points(given.score)+' 分');
+}
+async function start(skipIntro=false){
  if(menu!=='cover'||gated())return;
  C.Audio.unlock();document.activeElement?.blur();
- let runToken=null;
- if(account.mode==='online'&&!voyage&&!S().hasSave){
-  starting=true;
-  $('cover').inert=true;
-  $('start').textContent='准备中';
-  runToken=await competition.start(weapon);
-  starting=false;
-  $('cover').inert=false;
-  $('start').textContent=labels.start;
-  if(menu!=='cover'||gated())return;
- }
- if(S().hasSave)C.resumeSavedRun();else C.startRun(weapon,0,{skipIntro,runToken,route:voyage});
- route.begin();
+ if(S().hasSave)C.resumeSavedRun();else C.startRun(weapon,0,{skipIntro});
+ entitle();route.begin();
  if(menu==='game'&&S().mode==='play')pulseCurtain(skipIntro?'ember':'tide');
- if(account.mode==='online'&&!S().run?.rogue&&!C.getRunToken())notify('本局仅记录本地成绩');
 }
 function home(){
  pulseCurtain('ember');
@@ -523,141 +533,15 @@ function again(){
  const active=S().run;
  C.saveAndReturnHome(true);
  selectWeapon(active.weapon);
- start(true,!!active.rogue)
-}
-function buildSummary(run,win){
- const strip=node('section','','result-build');
- const weapon=D.weapons[run.weapon];
- const title=node('h3','本局构筑');
- title.append(node('small',run.cards.length+' 份祝福'));
- const equipment=node('div','','result-arm');
- equipment.append(arm(run.weapon),node('b',weapon.type+' · '+weapon.name));
- const schools=node('div','',win?'result-tags result-schools':'result-tags');
- if(!win)schools.append(node('strong','共鸣'));
- D.builds.forEach((school,index)=>{
-  const count=run.sets[index];
-  const layers=win?count:school.bonds.findLast(bond=>count>=bond.need)?.need;
-  if(!layers)return;
-  const tag=node('span',school.name+(win?'×'+layers:' '+layers+' 层'));
-  tag.prepend(schoolIcon(index));
-  tag.dataset.school=String(index);
-  schools.append(tag);
- });
- if(!schools.querySelector('[data-school]'))schools.append(node('small',win?'暂无祝福':'尚未激活'));
- const runes=node('div','','result-tags');
- runes.append(node('strong','锻纹'));
- run.runes.forEach((rank,index)=>{
-  if(rank)runes.append(node('span',C.formatRune(run.weapon*3+index,rank).name+' '+rank+' 阶','result-rune'));
- });
- if(runes.children.length===1)runes.append(node('small','尚未铭刻'));
- strip.append(title,equipment,schools,runes);
- return strip;
-}
-function lootSummary(run){
- const card=node('section','','result-loot');
- const rewards=node('div','','earnings');
- for(const [label,amount] of [['余烬',run.ash],['神核',run.core]]){
-  const item=node('span',label);
-  item.append(node('b',' +'+amount));
-  rewards.append(item);
- }
- card.append(node('h3','局外战利品'),rewards);
- return card;
+ start(true)
 }
 function canAfford(meta,cost){
  return !!cost&&meta.ash>=cost.ash&&meta.core>=cost.core;
 }
-function scorePanel(run){
- const {finalScore}=run,submission=competition.submit(run);
- const section=node('section','','score-panel');
- section.setAttribute('aria-live','polite');
- function render(result,pending=false){
-  const local=!result&&!pending;
-  const player=local?localBoard(S().meta).self:account.user;
-  const banner=node('div','','score-banner'),score=node('div','','total-score');
-  score.append(node('span','本局竞技总分'),node('b',points(result?.score??finalScore.total)));
-  const recap=node('div','','score-recap'),badges=node('div','','score-badges');
-  const newBest=result?.is_new_best??finalScore.isNewBest;
-  if(pending)badges.append(node('strong','正在更新排名…'));
-  else{
-   if(newBest)badges.append(node('strong','★ 个人新高 NEW BEST!','new-best'));
-   const rise=result?.rank_delta>0&&result.prev_rank;
-   const rank=player.rank?'#'+player.rank:'未上榜';
-   const placement=node('strong',rise?'▲ 排名 #'+result.prev_rank+' → '+rank:(local?'本地榜 ':'全服排名 ')+rank,rise?'rank-change rise':'rank-change');
-   if(player.rank&&player.rank<=3)placement.dataset.rank=player.rank;
-   badges.append(placement);
-  }
-  const target=pending?'正在核算本局得分':local&&account.enabled?'本局仅记录本地成绩':'';
-  recap.append(badges,target?node('strong',target,'chase'):rivalry(player,local));
-  if(!pending&&!newBest)recap.append(node('span','最高分 '+points(player.best_score)));
-  banner.append(score,recap);
-  const breakdown=result?.breakdown||finalScore.breakdown;
-  const strip=node('div','','stats');
-  let topGap=0,topCell;
-  for(const [key,label] of Object.entries({progress:'推进',clear:'通关',tech:'动作技术',survival:'生存',speed:'速通'})){
-   const value=breakdown[key],limit=C.SCORE_RULES.max[key],cell=node('div',label);
-   if(limit-value>topGap){topGap=limit-value;topCell=cell}
-   cell.dataset.score=key;
-   if(value===limit)cell.append(node('em','满分','max-score'));
-   const measure=node('span');
-   measure.append(node('b',points(value)),node('small',' / '+points(limit)));
-   cell.append(measure);
-   cell.style.setProperty('--fill',100*value/limit+'%');
-   cell.title=label+' · '+measure.textContent;
-   strip.append(cell);
-  }
-  if(topCell){
-   topCell.dataset.topGap='true';
-   topCell.insertBefore(node('em','可提 +'+points(topGap)),topCell.firstElementChild);
-  }
-  section.dataset.source=pending?'pending':local?'local':'online';
-  section.replaceChildren(banner,strip);
- }
- render(null,!!submission);
- submission?.then(result=>{
-  if(section.isConnected)render(result);
-  else if(menu==='cover')rankCard();
-  else if(menu==='leaderboard'&&result&&S().run===run)refresh(leaderboard);
- });
- return section;
-}
-function summary(r,win){
- const {stage,total,targets}=progress(r);
- show('result',win?labels.ready:labels.failed);
- $('subtitle').append(node('strong','阶段 '+stage+' / '+total),
-  node('span','击破 '+r.kills+' / '+targets),node('span',r.time.toFixed(1)+'s'));
- $('overlay').dataset.outcome=win?'win':'loss';
- const meta=S().meta;
- if(win){
-  const medal=node('strong','','result-medal');
-  medal.append(uiIcon('victory'));
-  medal.setAttribute('aria-label','通关 × '+meta.wins);
-  medal.dataset.wins=String(meta.wins);
-  $('headline').append(medal);
- }
- const cards=node('div','','result-cards');
- cards.append(buildSummary(r,win),lootSummary(r));
- $('content').append(scorePanel(r));
- if(!win&&r.fatalCause){
-  const fatal=node('div','','fatal-cause');
-  fatal.append(node('b','致命伤'),node('strong',r.fatalCause.label),node('em','−'+r.fatalCause.amount));
-  $('content').append(fatal);
- }
- $('content').append(cards);
- action('立即冲榜再战',again,true);
- action(account.mode==='local'?'本地榜':'全服排行榜',openBoard,'result-board');
- const available=kind=>(item,index)=>canAfford(meta,C.getUpgradeCost(kind,index));
- const canUpgrade=D.talents.some(available('talent'))||D.gear.some(available('gear'));
- const upgrade=action('前往养成',()=>{home();$('talents').focus({preventScroll:true});handlers.talents()},'result-upgrade');
- upgrade.dataset.available=String(canUpgrade);
- upgrade.title='余烬 '+meta.ash+' · 神核 '+meta.core;
- if(canUpgrade)upgrade.append(node('small','可升级'));
- action('返回主页',home,'back')
-}
 function sync(){
  const s=S(),r=s.run;
- if(r&&s.mode==='end'&&s.cinematic==null)return (r.rogue?route.voyage:summary)(r,r.status==='win');
- if(s.mode==='choice')return (r.rogue?route.offer:choices)(r);
+ if(r&&s.mode==='end'&&s.cinematic==null)return route.voyage(r,r.status==='win');
+ if(s.mode==='choice')return route.offer(r);
  if(s.paused)return pauseMenu();
  if(r||s.court){show('game');hud();return}
  if(s.loaded&&C.Features.input)accountReady()
@@ -675,78 +559,41 @@ function exitTraining(){
  $('training')?.focus();
 }
 const pauseIcon=id=>glyphNode('ui-'+(id||'settings'),'ui-icon '+(id?'pause-icon':'settings-cog'));
-// What this run has become: every school in play, its next bond, and the forged runes.
-function pauseBuild(run){
- const panel=node('div','','pause-build');
- panel.setAttribute('aria-label','本局构筑');
- D.builds.forEach((school,index)=>{
-  const count=Number(run.sets?.[index])||0;
-  if(!count)return;
-  const goal=(school.bonds.find(bond=>count<bond.need)||school.bonds.at(-1)).need;
-  const item=node('span','','pause-school');
-  item.dataset.school=String(index);
-  item.append(schoolIcon(index),node('strong',school.name),node('b',Math.min(count,goal)+'/'+goal));
-  panel.append(item);
- });
- run.runes?.forEach((rank,index)=>{
-  if(!rank)return;
-  const item=node('span','','pause-rune');
-  item.append(node('strong',C.formatRune(run.weapon*3+index,rank).name),node('b',rank+' 阶'));
-  panel.append(item);
- });
- return panel.children.length?panel:null;
-}
 function pauseMenu(){
  const {run,court}=S();
- if(run?.rogue)return voyagePause(run);
- const stage=run&&progress(run);
- const info=run&&(run.sluice||run.levelState)?
-  stage.poolName+' '+stage.stage+'/'+stage.total+' · 击破 '+run.kills+'/'+stage.targets:'进度已暂存';
- show('pause',run?labels.pause:'试刀场',run?info:'切换武器与流派');
- if(court){
-  const presets=node('div','','presets scroll');
-  $('content').append(presets);
-  D.weapons.forEach((item,index)=>{
-   const option=button(presets,item.name,()=>{C.selectCourtWeapon(index);resume()},'option');
-   option.dataset.weapon=String(index);
-   option.prepend(arm(index));
-   option.setAttribute('aria-pressed',String(court.weapon===index));
-  });
-  D.builds.forEach((build,index)=>{
-   const option=button(presets,build.name+' 9 层',()=>{C.setTrialSchoolPreset(index+6);resume()},'option');
-   option.setAttribute('aria-pressed',String(court.preset===index+6));
-  })
- }
- const build=run&&pauseBuild(run);
- if(build)$('content').append(build);
- const resumeBtn=action('继续 ',resume,true);
- resumeBtn.append(node('span','(ESC)','resume-keyboard'),node('span','(B)','resume-pad'));
+ if(run)return voyagePause(run);
+ show('pause','试刀场','切换武器与流派');
+ const presets=node('div','','presets scroll');
+ $('content').append(presets);
+ D.weapons.forEach((item,index)=>{
+  const option=button(presets,item.name,()=>{C.selectCourtWeapon(index);resume()},'option');
+  option.dataset.weapon=String(index);
+  option.prepend(arm(index));
+  option.setAttribute('aria-pressed',String(court.weapon===index));
+ });
+ D.builds.forEach((build,index)=>{
+  const option=button(presets,build.name+' 9 层',()=>{C.setTrialSchoolPreset(index+6);resume()},'option');
+  option.setAttribute('aria-pressed',String(court.preset===index+6));
+ });
+ const resumeBtn=action('继续',resume,true);
+ resumeBtn.append(node('kbd','Esc','resume-keyboard'),node('kbd','B','resume-pad'));
  shortcut('pause-settings',labels.settings,settings,pauseIcon());
  shortcut('codex','流派图鉴',codex,pauseIcon('codex'));
- if(court)shortcut('manual',labels.guide,manual,pauseIcon('manual'));
- if(run){
-  const restart=action('立即重开',()=>again(),'restart-run');
-  restart.prepend(pauseIcon('restart'));
- }
- const leave=action(run?'保存并返回':'返回养成',run?home:exitTraining,'back');
- if(run){
-  const icon=node('span','','ui-icon return-icon');
-  icon.setAttribute('aria-hidden','true');
-  leave.prepend(icon);
- }
+ shortcut('manual',labels.guide,manual,pauseIcon('manual'));
+ action('返回养成',exitTraining,'back');
 }
 function voyagePause(run){
  show('pause','航程暂停');
  $('overlay').dataset.menu='voyage';
  $('content').append(...route.sheet(run,()=>refresh(pauseMenu)));
- const resumeBtn=action('继续 ',resume,true);
- resumeBtn.append(node('span','(ESC)','resume-keyboard'),node('span','(B)','resume-pad'));
+ const resumeBtn=action('继续',resume,true);
+ resumeBtn.append(node('kbd','Esc','resume-keyboard'),node('kbd','B','resume-pad'));
  shortcut('pause-settings',labels.settings,settings,pauseIcon());
  shortcut('manual',labels.guide,manual,pauseIcon('manual'));
  shortcut('annals','潮志',route.annals,pauseIcon('codex'));
  action('放弃本局',open(()=>{
   show('abandon','放弃这次航程？','祝福和遗物会散去，已经走过的房间照常结算余烬。');
-  action('继续航程',back,true);action('确认放弃',()=>{C.saveAndReturnHome(true);cover()},'danger')
+  action('继续航程',back,true);action('确认放弃',giveUp,'danger')
  }),'restart-run').prepend(pauseIcon('restart'));
  const leave=action('保存并返回',home,'back'),mark=node('span','','ui-icon return-icon');
  mark.setAttribute('aria-hidden','true');leave.prepend(mark);
@@ -785,87 +632,46 @@ function manual(){
  action('重看引导',()=>{route.relearn();notify('下次启程时从头显示')},'relearn');
  action('返回',back,'back');
 }
-function codex(tabIndex){
- if(typeof tabIndex==='number')codexTab=(tabIndex+2)%2;else codexTab=0;
- const s=S(),m=s.meta||{},history=m.history||[];
- show('codex','流派图鉴','武器机制、六大流派共鸣与挑战战绩');
+function codex(){
+ show('codex','流派图鉴','武器机制与六大流派共鸣');
  const content=$('content');
- const tabBar=node('div','','codex-tabs');
- tabBar.setAttribute('role','tablist');
- const tabList=node('div','','codex-tab-list');
- const tabDefs=['武器与六大流派','历史战绩'];
- tabDefs.forEach((label,idx)=>{
-  const tb=button(tabList,label,()=>codex(idx),'codex-tab');
-  tb.setAttribute('role','tab');
-  tb.setAttribute('aria-selected',String(codexTab===idx));
-  tb.dataset.tabIndex=String(idx);
- });
- tabBar.append(tabList,node('span','Q / E','lk-turn'));
- content.append(tabBar);
  const scrollBox=node('div','','codex-scroll scroll');
- scrollBox.dataset.tab=String(codexTab);
  content.append(scrollBox);
- if(codexTab===0){
-  const weapons=node('section','','codex-block codex-weapons codex-weapons-compact');
-  D.weapons.forEach((w,i)=>{
-   const card=node('article','', 'codex-card codex-weapon-card');
-   const head=node('div','','codex-weapon-head');
-   head.append(node('b',w.name+' · '+w.type),node('span',WEAPON_ROLES[i]||w.type,'weapon-role-tag'));
-   const skill=specialName(i);
-   card.append(head,node('p',w.desc),node('small','特技 '+skill+' · 终极 '+w.ult));
-   weapons.append(card);
-  });
-  scrollBox.append(weapons);
-  const schools=node('section','','codex-block codex-schools');
-  D.builds.forEach((b,i)=>{
-   const card=node('article','', 'codex-card codex-school-card');
-   card.dataset.school=String(i);
-   const head=node('div','','codex-school-head');
-   const icon=schoolIcon(i);
-   icon.classList.add('codex-sigil');
-   const headCopy=node('div','','codex-school-title');
-   const schoolHint=i<=1&&Extended.resonance.exposed>1?
-    '首领燃烧或减速时受到的伤害 +'+Math.round(100*(Extended.resonance.exposed-1))+'%，两者不叠加':b.desc||'三、六、九层解锁共鸣';
-   headCopy.append(node('b',b.name),node('span',schoolHint,'codex-school-desc'));
-   head.append(icon,headCopy);
-   card.append(head);
-   const bonds=node('div','','codex-bonds');
-   for(const bond of b.bonds||[]){
-    const row=node('div','','codex-bond');
-    const copy=node('div','','bond-copy');
-    copy.append(node('span',describeBond(i,bond)));
-    row.append(node('span',bond.need+'层','bond-need'),copy);
-    bonds.append(row);
-   }
-   card.append(bonds);
-   schools.append(card);
-  });
-  scrollBox.append(schools);
- }else{
-  const records=node('section','','codex-block codex-history');
-  const wins=m.wins??history.filter(h=>h.outcome==='win').length;
-  const summaryBar=node('div','','history-summary');
-  summaryBar.append(
-   node('span','总出征 '+(m.runs??history.length)+' 次','history-pill'),
-   node('span','通关 '+wins+' 次','history-pill win'),
-   node('span','神核 '+m.core,'history-pill')
-  );
-  records.append(summaryBar);
-  if(!history.length)records.append(node('p','尚无挑战记录。完成或战死后，结果会保存在这里。','history-empty'));
-  else history.slice(0,8).forEach((entry,i)=>{
-   const wName=D.weapons[entry.weapon]?.name||'未知武器',school=entry.build>=0?D.builds[entry.build]?.name||'未知流派':'未成形';
-   const row=node('div','','history-row '+(entry.outcome==='win'?'is-win':'is-dead'));
-   row.append(
-    node('span',String(i+1).padStart(2,'0'),'h-idx'),
-    node('strong',entry.outcome==='win'?'破晓胜利':'挑战陨落','h-outcome'),
-    node('span',wName+' · '+school,'h-build'),
-    node('span','第 '+entry.room+' 房','h-room'),
-    node('span',entry.time+' 秒 · 击破 '+entry.kills,'h-stat')
-   );
-   records.append(row);
-  });
-  scrollBox.append(records);
- }
+ const weapons=node('section','','codex-block codex-weapons codex-weapons-compact');
+ D.weapons.forEach((w,i)=>{
+  const card=node('article','', 'codex-card codex-weapon-card');
+  const head=node('div','','codex-weapon-head');
+  head.append(node('b',w.name+' · '+w.type),node('span',WEAPON_ROLES[i]||w.type,'weapon-role-tag'));
+  const skill=specialName(i);
+  card.append(head,node('p',w.desc),node('small','特技 '+skill+' · 终极 '+w.ult));
+  weapons.append(card);
+ });
+ scrollBox.append(weapons);
+ const schools=node('section','','codex-block codex-schools');
+ D.builds.forEach((b,i)=>{
+  const card=node('article','', 'codex-card codex-school-card');
+  card.dataset.school=String(i);
+  const head=node('div','','codex-school-head');
+  const icon=schoolIcon(i);
+  icon.classList.add('codex-sigil');
+  const headCopy=node('div','','codex-school-title');
+  const schoolHint=i<=1&&Extended.resonance.exposed>1?
+   '首领燃烧或减速时受到的伤害 +'+Math.round(100*(Extended.resonance.exposed-1))+'%，两者不叠加':b.desc||'三、六、九层解锁共鸣';
+  headCopy.append(node('b',b.name),node('span',schoolHint,'codex-school-desc'));
+  head.append(icon,headCopy);
+  card.append(head);
+  const bonds=node('div','','codex-bonds');
+  for(const bond of b.bonds||[]){
+   const row=node('div','','codex-bond');
+   const copy=node('div','','bond-copy');
+   copy.append(node('span',describeBond(i,bond)));
+   row.append(node('span',bond.need+'层','bond-need'),copy);
+   bonds.append(row);
+  }
+  card.append(bonds);
+  schools.append(card);
+ });
+ scrollBox.append(schools);
  action('返回',back,'back');
 }
 const lastVolume={musicVol:.55,sfxVol:.79,filmVol:.79};
@@ -949,9 +755,9 @@ function settings(){
  const bindings=action(labels.controls,open(remap),'primary shortcut');
  bindings.prepend(uiIcon('controls'));
  shortcut('manual',labels.guide,manual);
- if(S().hasSave&&!S().run&&!S().court)button(layout,'放弃挂起的挑战',open(()=>{
+ if(S().hasSave&&!S().run&&!S().court)button(layout,'放弃停泊的航程',open(()=>{
   show('abandon','放弃本局？','保留已获取的余烬和神核，本局构筑和进度将清除。');
-  action('保留进度',back,true);action('确认放弃',()=>{C.saveAndReturnHome(true);cover()},'danger')
+  action('保留进度',back,true);action('确认放弃',giveUp,'danger')
  }),'btn-danger');
  action('返回',back,'back');
 }
@@ -1076,13 +882,9 @@ function gear(){
  progressionTabs(m);
 }
 const {hud,reset:resetHud}=GodtideHud({C,S,D,$,node,artwork,key:hudKey,specialName,usingPad,hidden:()=>hideHud,inGame:()=>menu==='game',route:()=>route});
-const rewards=GodtideRewards({C,D,$,node,artwork,schoolIcon,button,action,arm,show,sync,home,specialName,selectedWeapon:()=>weapon,
+route=RogueUI({C,D,S,$,node,button,action,show,sync,home,again,giveUp,standing,points,notify,refresh,open,back,usingPad,key:hudKey,celebrate,tabs:progressionTabs,currency:metaCurrencyBar,pages,
  feel:{select:()=>feel?.select(),claim:()=>feel?.claim()}});
-const {choices}=rewards;
-route=RogueUI({C,D,S,$,node,button,action,show,sync,home,again,notify,refresh,open,back,usingPad,key,celebrate,tabs:progressionTabs,currency:metaCurrencyBar,pages,
- feel:{select:()=>feel?.select(),claim:()=>feel?.claim()}});
-const turn=()=>route.active()?route.rewards:rewards;
-const decisions={ready:()=>turn().ready(),round:()=>turn().round(),choose:index=>turn().choose(index),reroll:()=>turn().reroll(),cancel:()=>turn().cancel(),leaveHome:()=>turn().leaveHome()};
+const decisions=route.rewards;
 const handlers={
  start:()=>start(),rankCard:openBoard,
  settings:open(settings),talents:open(talents),pause,skip:()=>C.skipCinema()
@@ -1130,28 +932,20 @@ if(C.Features.input)window.addEventListener('keydown',event=>{
  }
 },true);
 if(C.Features.input)connectMenu({
- handlers,$,S,C,read:()=>({menu,listening,weapon,codexTab}),
+ handlers,$,S,C,read:()=>({menu,listening,weapon}),
  clearListening:()=>{listening='';refresh(remap)},
  toggleHud:()=>{hideHud=!hideHud;resetHud();hud()},deviceChanged:()=>{refreshHints();resetHud();hud()},
- notify,pause,resume,back,start:()=>start(),home,selectWeapon,codex,rewards:decisions,turnPage,
+ notify,pause,resume,back,start:()=>start(),home,selectWeapon,rewards:decisions,turnPage,
  feel:{move:()=>feel?.move(),back:()=>feel?.back()}
 });
 // Registered after the menu guards, so a blocked click also stays silent.
 if(C.Features.input)feel=connectFeel({C,S,overlay:$('overlay')});
 mountMeter();
+const warmUp=lookAhead({C,S});
 
 if(C.Features.input)document.addEventListener('fullscreenchange',syncFullscreen);
 if(C.Features.input)window.addEventListener('godtide:gamepad',({detail})=>{
  if(menu==='choices'&&detail.pressed&&detail.control==='actionY')decisions.reroll();
-});
-C.on('gameplayEvents',({events,run})=>{
- const state=S();
- if(!run||run!==state.run)return;
- if(run.rogue)return;
- const pool=events.find(event=>event.type==='poolEnter');
- if(pool?.pool===2)pulseCurtain('tide');
- else if(!pool&&menu==='game'&&state.mode==='play'&&run.status==='play'&&!state.paused&&state.cinematic==null&&
-         events.some(event=>event.type==='gateWave'&&event.stage>1))pulseCurtain('stage');
 });
 C.on('modeChanged',sync);
 C.on('stateChanged',s=>{if(s.paused&&menu==='game')pauseMenu()});
@@ -1182,9 +976,11 @@ async function boot(){
  });
 C.boot({controls:C.Features.input,onProgress:(_,n)=>{$('start').textContent='载入 '+n+'%'}})
  .then(()=>{
+  warmUp();
+  if(C.settleRetired())notify('旧的十四闸挑战已经撤下，没打完的那一局不再保留。养成和设置全部保留。',5200);
   if(!C.Features.input){
    for(const el of document.querySelectorAll('main,section,button'))el.inert=true;
-   C.startRun(0,0);
+   C.startRun(0);
    sync()
   }})
  .catch(e=>{$('start').textContent=labels.error;console.error(e)});

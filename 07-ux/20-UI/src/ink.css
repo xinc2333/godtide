@@ -15,8 +15,6 @@ body {
   @supports (width:round(1px,1px)) { --s:round(max(4px,.3*var(--u)),1px) }
   /* states, the same everywhere: the fill says what a thing is, a paper line around it says where you are, a step down says pressed */
   --ring:3px solid var(--leaf); --lit:color-mix(in srgb,var(--leaf) 45%,#fff);
-  /* an icon that stands on orange draws its orange parts in this */
-  --wine:color-mix(in srgb,var(--sun) 42%,var(--night));
   /* the older sheets read these */
   --ink:var(--night); --panel:var(--shade); --steel:var(--dusk); --paper:var(--leaf); --muted:var(--soft); --edge:#80697f; --line:#4a3a55; --action:var(--signal); --on-action:var(--night); --gold:var(--sky); --nav-ring:var(--leaf); --fine:var(--t1);
 
@@ -31,8 +29,8 @@ body {
     &.lk-under > :is(#vitals,.rk-skills) { opacity:.28 }
 
     /* one block, bottom left: face, life, tide, five actions */
-    & :is(#vitals,.rk-skills) { font-size:calc(.86*var(--t2)) }
-    & #vitals { display:block; left:0; bottom:0; width:34.4em; height:7.9em; padding:0; border:0; background:none; box-shadow:none; filter:none; isolation:isolate }
+    & :is(#vitals,.rk-skills) { font-size:calc(.79*var(--t2)) }
+    & #vitals { display:block; left:0; bottom:0; width:33.4em; height:7.5em; padding:0; border:0; background:none; box-shadow:none; filter:none; isolation:isolate }
     & #vitals::before, & #vitals::after { content:""; position:absolute; inset:0 .7em 0 0; z-index:-1; background:var(--night); clip-path:polygon(0 0,100% 0,calc(100% - 1.11em) 100%,0 100%) }
     & #vitals::after { z-index:-2; right:0; background:var(--signal) }
     & #vitals.is-critical { animation:none }
@@ -40,9 +38,9 @@ body {
     & #vitals.is-critical::after { background:#ff2645 }
     & #vitals.is-hurt::before { background:#6a0e1c }
     & #vitals.is-shield-break::before { background:#0e4a5a }
-    & .rk-face { position:absolute; left:0; bottom:0; width:7.7em; height:9.3em; margin:0; border:0; background-color:#17232f; background-size:43.2em 21.6em;
+    & .rk-face { position:absolute; left:0; bottom:0; width:7.7em; height:8.9em; margin:0; border:0; background-color:#17232f; background-size:43.2em 21.6em;
       background-position:calc(var(--fx,0)*-10.8em - 1.95em) calc(var(--fy,0)*-10.8em - .05em); clip-path:polygon(0 0,100% 0,83% 100%,0 100%) }
-    & .meters { position:absolute; left:8.1em; top:.5em; display:grid; grid-template-columns:17em auto; align-items:center; gap:0 .8em; padding:0 }
+    & .meters { position:absolute; left:8.1em; top:.42em; display:grid; grid-template-columns:17em auto; align-items:center; gap:0 .8em; padding:0 }
     & .meters strong { display:none }
     & .meters .gauge { height:1.2em; background:#4b3340; transform:skewX(var(--lean)) }
     & #hp { background:var(--signal) }
@@ -53,14 +51,14 @@ body {
     & #barrier[hidden] { display:none }
     & #barrier .gauge { position:static; height:.34em; background:none; outline:0; box-shadow:none }
     & #barrier b { position:absolute; right:.6em; top:.32em; font:900 var(--t1)/1.25 Arial,sans-serif; color:var(--night); background:#7cf3ff; padding:0 .4em; text-shadow:none }
-    & .rg-flow { position:absolute; left:7.9em; top:2.3em; width:17em; height:.7em; margin:0; gap:.3em }
-    & .rg-flow i { flex:1; width:auto; height:.7em; transform:skewX(var(--lean)); background:linear-gradient(90deg,#61e6d2 calc(var(--v)*100%),#ffffff26 0); box-shadow:none }
+    & .rg-flow { position:absolute; left:7.9em; top:2.1em; width:17em; height:.6em; margin:0; gap:.3em }
+    & .rg-flow i { flex:1; width:auto; height:.6em; transform:skewX(var(--lean)); background:linear-gradient(90deg,#61e6d2 calc(var(--v)*100%),#ffffff26 0); box-shadow:none }
     & .rg-flow span { position:absolute; left:calc(100% + .9em); margin:0; min-width:0; font:900 var(--t1)/1 "Microsoft YaHei UI",sans-serif; color:#8df1e1; white-space:nowrap }
     & .rg-flow[data-level="3"] i { background:var(--sky) }
     & .rg-flow[data-level="3"] span { color:var(--sky) }
 
     /* An action is a plate with its picture, and its key underneath, always in the same strip. Paper: ready. Dark and filling up: not yet. */
-    & .rk-skills { --strip:1.2em; left:7.45em; right:auto; bottom:.5em; gap:.42em; align-items:stretch }
+    & .rk-skills { --strip:max(1.2em,1.22*var(--t1)); left:7.45em; right:auto; bottom:.4em; gap:.42em; align-items:stretch }
     & .rk-skill { width:4.2em; height:4em; background:none; box-shadow:none; clip-path:none; transform:skewX(var(--lean)); overflow:hidden }
     & .rk-skill[data-skill=ult] { width:5.8em; height:4em }
     & .rk-skill > * { transform:skewX(calc(var(--lean)*-1)) }
@@ -80,15 +78,15 @@ body {
     & .rk-skill.hot .rk-fill { background:var(--signal) }
     & .rk-skill.charging .rk-fill { background:linear-gradient(0deg,var(--signal) calc(var(--v)*100%),var(--leaf) 0) }
     & .rk-skill.urgent .rk-fill { background:#4fe08f }
-    & .rk-skill:is(.hot,.charging,[data-skill=ult].ready) { --i-hot:var(--wine) }
+    & .rk-skill:is(.hot,.charging,[data-skill=ult].ready) { }
 
     /* where she is */
-    & .rg-top { left:0; top:0; gap:1em; padding:.62em 2.2em .42em var(--hud-x); border:0; background:var(--night); clip-path:polygon(0 0,100% 0,calc(100% - .55em) 100%,0 100%) }
+    & .rg-top { left:0; top:0; gap:.7em; padding:.2em 1.6em .2em calc(.6*var(--hud-x)); border:0; background:var(--night); clip-path:polygon(0 0,100% 0,calc(100% - .55em) 100%,0 100%) }
     & .lk-room { display:flex; align-items:baseline; gap:.3em; transform:skewX(var(--lean)) }
-    & .lk-room b { font:900 var(--t4)/.95 Arial,sans-serif; color:var(--signal) }
+    & .lk-room b { font:900 var(--t3)/1.1 Arial,sans-serif; color:var(--signal) }
     & .lk-room span { font:900 var(--t1)/1 Arial,sans-serif; color:#a99cab }
-    & .rg-where { gap:.42em }
-    & .rg-where b { font-size:var(--t2); color:var(--leaf); line-height:1 }
+    /* Its name is called out at the door and stands on the chart. A boss needs the whole top edge, and there is no thirteenth room to count towards. */
+    & .rg-where b, &:has(#boss:not([hidden])) .rg-top { display:none }
     & .rg-steps { gap:.2em; transform:skewX(var(--lean)) }
     & .rg-steps i { width:.95em; height:.36em; background:#ffffff2e }
     & .rg-steps .gate { height:.36em; margin:0; width:1.5em }
@@ -99,24 +97,26 @@ body {
     & .rg-bag .chip { min-height:0; padding:.4em 1em .4em 1.2em; border:0; background:var(--night); color:var(--leaf); font-size:var(--t2); clip-path:polygon(.3em 0,100% 0,100% 100%,0 100%) }
 
     /* boss: a banner that hangs from the top edge */
-    & #boss { top:0; width:calc(42*var(--u)); padding:.5em 2.6em .7em; background:var(--night); clip-path:polygon(0 0,100% 0,calc(100% - .75em) 100%,.75em 100%); filter:none }
-    & #boss > span { font-size:var(--t2); text-shadow:none }
+    & #boss { top:0; display:grid; grid-template:auto auto/max-content minmax(0,1fr); align-items:center; column-gap:.9em; width:calc(42*var(--u)); padding:.32em 1.7em .42em; background:var(--night); clip-path:polygon(0 0,100% 0,calc(100% - .75em) 100%,.75em 100%); filter:none }
+    & #boss[hidden] { display:none }
+    & #boss > span { grid-row:1/3; display:flex; align-items:baseline; gap:.5em; margin:0; font-size:var(--t2); text-shadow:none }
     & #boss .boss-name { font-size:var(--t3); font-style:normal; letter-spacing:.12em; transform:none; font-family:var(--poster); color:var(--leaf) }
-    & #boss .boss-badge { font-size:var(--t1); color:var(--sky) }
+    & #boss .boss-badge { font-size:var(--t1); color:var(--sky) } & #boss .boss-trait { align-self:center; width:1.55em; height:1.55em; margin:-.3em 0 }
     & #boss:has(.boss-defense[data-ward=false][data-broken=false]) .boss-badge { display:none }
-    & #boss .meter, & #boss.is-champion .meter { height:.85em; margin-top:.42em; outline:0; background:#4b1520; transform:skewX(var(--lean)) }
+    & #boss .meter, & #boss.is-champion .meter { height:.85em; margin:0; outline:0; background:#4b1520; transform:skewX(var(--lean)) }
     & #boss .meter i { background:var(--sun) }
     & #boss .boss-trail { background:var(--leaf) }
     & #boss .boss-defense { height:.42em; margin-top:.22em; gap:.22em; background:none; box-shadow:none; transform:skewX(var(--lean)) }
     & #boss .boss-defense[data-ward=false] i { box-shadow:none; background:var(--sky) } & #boss .boss-defense[data-ward=false] .broken { background:#ffffff26 }
 
     /* one line, one place */
-    & :is(#cue,.rg-title,.rk-tip,.rk-coach,.rk-gains) { top:5.5em; bottom:auto; left:50%; right:auto; translate:-50% 0; visibility:hidden }
-    &[data-line=danger] #cue, &[data-line=cue] #cue, &[data-line=title] .rg-title, &[data-line=tip] .rk-tip, &[data-line=coach] .rk-coach, &[data-line=gain] .rk-gains { visibility:visible }
+    & :is(#cue,.rg-title,.rk-tip,.rk-coach,.rk-gains) { top:5.5em; bottom:auto; left:50%; right:auto; translate:-50% 0 }
+    & #cue, & .rg-title, & .rk-tip, & .rk-coach, & .rk-gains { visibility:hidden }
+    &[data-line=cue] #cue, &[data-line=title] .rg-title, &[data-line=tip] .rk-tip, &[data-line=coach] .rk-coach, &[data-line=gain] .rk-gains { visibility:visible }
     & :is(#cue,.rk-tip) { display:flex; align-items:center; gap:.7em; padding:.55em 1.5em; border:0; background:var(--night); color:var(--leaf); font-size:var(--t2); clip-path:polygon(.34em 0,100% 0,calc(100% - .34em) 100%,0 100%) }
     & :is(#cue,.rk-tip,.rk-coach)[hidden] { display:none }
     & #cue span { display:flex; align-items:center; gap:.7em; font-weight:900; font-size:var(--t3) }
-    & #cue.red { background:var(--sun) } & #cue.gold { background:var(--sky); color:var(--night) }
+    & #cue.gold { background:var(--sky); color:var(--night) }
     & :is(#cue,.rk-tip,.rk-coach) kbd { margin:0; min-width:0; padding:.12em .55em; border:0; background:var(--leaf); color:var(--night); font:900 var(--t2)/1.3 Arial,"Microsoft YaHei UI",sans-serif }
     & .rk-tip b { font-size:var(--t3) } & .rk-tip span { color:#cdbfae }
     & .rk-coach { gap:.4em }
@@ -131,13 +131,15 @@ body {
     & .rg-title small { display:none }
     & .rg-title b, & .rg-title:is([data-kind=warden],[data-kind=boss],[data-kind=clear]) b { margin:0; font-size:var(--t4); font-style:normal; letter-spacing:.08em; color:var(--leaf); text-shadow:none; transform:none; font-family:var(--poster) }
     & .rg-title span, & .rg-title[data-kind=clear] span { font-size:var(--t2); font-weight:700; letter-spacing:0; color:#d8cbb8 }
-    & .rg-title:is([data-kind=elite],[data-kind=warden],[data-kind=boss]) { background:#5a0d14 } & .rg-title:is([data-kind=elite],[data-kind=warden],[data-kind=boss])::before { background:var(--sun) }
+    & .rg-title:is([data-kind=elite],[data-kind=warden],[data-kind=boss])::before { background:var(--sun) }
 
     & .rg-gate { padding:.4em 1.1em .45em; border:0; background:var(--night); clip-path:polygon(.24em 0,100% 0,calc(100% - .24em) 100%,0 100%) }
     & .rg-gate b { font-size:var(--t2) } & .rg-gate span { font-size:var(--t1) }
     & .rg-gate.near { background:var(--leaf); color:var(--night) } & .rg-gate.near span { color:#a5320f }
   }
-  & #hud:not([data-line=""]) ~ #toast { display:none }
+  & #toast { top:calc(.9*var(--u)); padding:.55em 1.8em; border:0; background:var(--leaf); color:var(--night); font-size:var(--t2); font-weight:900; clip-path:polygon(.4em 0,100% 0,calc(100% - .4em) 100%,0 100%) }
+  & #hud:not([hidden]) ~ #toast { top:4.6em; padding:.4em 1.6em; font-size:var(--t2) }
+  & #hud[data-line]:not([data-line=""],[hidden]) ~ #toast { display:none }
 
   /* ---------- decisions and results fill the screen ---------- */
   & #overlay:where([data-offer=boon],[data-offer=relic],[data-offer=rune],[data-offer=temper],[data-menu=voyage][data-outcome]) {
@@ -166,32 +168,48 @@ body {
     & .lk-card { outline:0; flex:1 1 0; height:100%; padding:0; border:0; clip-path:none; overflow:hidden; background:var(--dusk); transform:skewX(var(--lean)) }
     & .lk-card::before { content:none }
     & .lk-card::after { border:0; z-index:6 }
-    & .lk-card:is(:focus-visible,[data-device=pad] :focus)::after { box-shadow:inset 0 0 0 calc(1.5*var(--s)) var(--leaf) }
-    & .lk-card:hover:not(.is-selected) .rg-art { scale:1.04 } & .lk-card:hover:not(.is-selected) .lk-body { background:var(--lit) }
+    & .lk-card:is(:focus-visible,[data-device=pad] :focus)::after { box-shadow:inset 0 0 0 calc(1.2*var(--s)) var(--signal) }
+    & .lk-card:hover:not(.is-selected) .rg-art { scale:1.04 }
     & .lk-card:active { filter:brightness(.92) }
-    & .lk-card.is-selected::after { box-shadow:none }
     & .lk-card:is(:hover,.is-selected) { transform:skewX(var(--lean)); background:var(--dusk) }
-    & .lk-card .rg-art { position:absolute; inset:0 -9vh 28%; margin:0; aspect-ratio:auto; border:0; background:none; transform:skewX(calc(var(--lean)*-1)); transition:scale 160ms var(--ease) }
+    /* the picture is a header and no more: it says which school at a glance, the words below decide */
+    & .lk-card .rg-art { position:absolute; inset:0 -9vh 71%; margin:0; aspect-ratio:auto; border:0; background:none; transform:skewX(calc(var(--lean)*-1)); transition:scale 160ms var(--ease) }
     & .lk-card:last-child .rg-art { right:2vh } /* the last strip runs on past the screen; its picture sits in the part that shows */
     & .lk-card .rg-art::before, & .lk-card .rg-art::after { content:none }
     & .lk-card .rg-key { top:0; left:0; min-width:0; padding:.28em .75em .24em 2.1em; margin-left:-1.4em; border:0; background:var(--night); color:var(--leaf); font:900 var(--t4)/1 Arial,sans-serif }
-    & .lk-card .lk-body { position:absolute; inset:auto 0 0; min-height:34%; margin:0; padding:calc(3.1*var(--u)) calc(2*var(--u)) calc(2.2*var(--u)) calc(3.2*var(--u)); display:grid; align-content:start; gap:calc(.8*var(--u)); background:var(--leaf); color:var(--night); clip-path:polygon(0 calc(2.3*var(--u)),100% 0,100% 100%,0 100%); transition:background-color 160ms }
+    & .lk-card .lk-body { position:absolute; inset:26.5% 0 0; margin:0; padding:0 calc(2*var(--u)) calc(5.4*var(--u)) calc(2.6*var(--u)); display:flex; flex-direction:column; gap:calc(.7*var(--u)); background:var(--body); color:var(--word); clip-path:polygon(0 calc(1.7*var(--u)),100% 0,100% 100%,0 100%) }
     & .lk-body > * { transform:skewX(calc(var(--lean)*-1)) }
-    & .lk-body h3 { font-family:var(--poster); font-size:var(--t4); -webkit-text-stroke:.02em; font-style:normal; letter-spacing:.02em; line-height:1.1; color:var(--night); text-shadow:none }
-    & .lk-body p { font-size:var(--t3); font-weight:700; line-height:1.5; color:#2a1d26 }
-    & .lk-body p b { color:#c4240f }
-    & .lk-more { display:none; gap:calc(.6*var(--u)) }
-    & .is-selected .lk-body { --i-hot:var(--wine); background:var(--signal); padding-bottom:calc(6.2*var(--u)) }
-    & .is-selected .lk-more { display:grid }
-    & .is-selected :is(.lk-kick b,p,p b) { color:var(--night) }
-    & .rg-affix { padding:0; border:0; background:none; font-size:var(--t2); font-weight:900; color:var(--night) }
-    & .rg-bond { margin:0; padding:.7em 0 0; border-top:1px solid #0d081259; color:var(--night); font-size:var(--t2) }
-    & .rg-track i { height:.5em; background:#0d081230 } & .rg-track .on { background:var(--night) } & .rg-track .new { background:var(--leaf); box-shadow:none } & .rg-track .knot { height:.85em; margin-top:-.17em; outline:0 }
-    & .rg-next { min-height:0; font-size:var(--t2); font-weight:700; color:var(--night) }
-    & .lk-card .rg-confirm { inset:auto 0 0; padding:.8em 0 .95em; background:var(--night); color:var(--leaf); font-size:var(--t3); letter-spacing:.08em }
-    & .rg-cards:has(.is-selected) .lk-card:not(.is-selected) { filter:brightness(.5) saturate(.75) }
-    & .lk-card.is-selected { flex-grow:1.42 }
+    & .lk-body h3 { font-family:var(--poster); font-size:calc(1.12*var(--t4)); -webkit-text-stroke:.02em; font-style:normal; letter-spacing:.02em; line-height:1.05; color:inherit; text-shadow:none }
+    & .lk-body p { font-size:var(--t3); font-weight:700; line-height:1.45; color:inherit }
+    & .lk-body p b { color:var(--figure) }
+    /* a relic or a rune has less to say than a blessing, so its picture may stand a little taller */
+    &:is([data-offer=relic],[data-offer=rune]) .lk-card { & .rg-art { bottom:60% } & .lk-body { top:37.5% } }
+    /* grade: a full band in its own colour, with marks to count */
+    & .lk-grade { order:-1; flex:none; margin:0 calc(-2*var(--u)) 0 calc(-2.6*var(--u)); padding:calc(1.9*var(--u)) calc(2*var(--u)) calc(.5*var(--u)) calc(2.4*var(--u)); background:var(--grade); color:var(--on-grade); transform:none; & > * { flex:none; white-space:nowrap; transform:skewX(calc(var(--lean)*-1)) } & > b { font-family:var(--poster); font-weight:400; font-size:calc(.74*var(--t4)); -webkit-text-stroke:.02em; line-height:1.15; letter-spacing:.06em; color:inherit } & > span { margin-left:auto; font-size:var(--t2); font-weight:900 } }
+    & .lk-card:last-child .lk-grade { margin-right:calc(-8vh - 1.4*var(--u)); padding-right:calc(8vh + 2.9*var(--u)) }
+    & .lk-card .lk-kick { align-items:center; gap:.5em; & .rg-glyph { width:1.7em; height:1.7em } & b { color:inherit } & span { margin-left:.2em; padding:.05em .6em; color:inherit; background:none; box-shadow:inset 0 0 0 1.5px currentColor } }
+    /* the number that decides */
+    & .lk-gist { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .5em; font-size:var(--t2); & b { font:900 calc(1.72*var(--t4))/1 Arial,"Microsoft YaHei UI",sans-serif; letter-spacing:-.02em; color:var(--figure) } & s { font:900 var(--t3)/1 Arial,sans-serif; opacity:.6 } & s::after { content:"→"; display:inline-block; margin-left:.4em } & span { font-weight:900 } }
+    & .lk-more { display:grid; gap:calc(.45*var(--u)); margin-top:auto }
+    & .rg-affix { justify-self:start; padding:0; border:0; background:none; font-size:var(--t2); font-weight:900; color:var(--figure) }
+    & .rg-bond { display:flex; align-items:center; gap:.6em; margin:0; padding:.6em 0 0; border-top:1px solid var(--rule); color:inherit; font-size:var(--t2) } & .rg-bond > b { white-space:nowrap } & .rg-track { flex:1 }
+    & .rg-track i { height:.5em; background:var(--rule) } & .rg-track .on { background:currentColor } & .rg-track .new { background:var(--signal); box-shadow:none } & .rg-track .knot { height:.85em; margin-top:-.17em; outline:0 }
+    & .rg-next { min-height:0; font-size:var(--t2); font-weight:700; line-height:1.4; color:inherit; opacity:.86 } & .rg-next.hit { opacity:1; font-weight:900; color:var(--figure) }
+    & .lk-card .rg-confirm { inset:auto 0 0; padding:.6em 0 .7em; background:var(--signal); color:var(--night); font-size:var(--t3); letter-spacing:.08em }
+    & .lk-card.is-selected::after { box-shadow:inset 0 0 0 calc(1.2*var(--s)) var(--signal) }
+    & .rg-cards:has(.is-selected) .lk-card:not(.is-selected) { filter:brightness(.72) saturate(.85) }
   }
+  & .lk-grade { display:flex; align-items:center; gap:.7em; background:var(--grade); color:var(--on-grade) }
+  & .lk-marks { display:flex; gap:.28em; font-size:var(--t2) } & .lk-marks i { width:.62em; height:.62em; rotate:45deg; border:2px solid currentColor; opacity:.45 } & .lk-marks .on { background:currentColor; opacity:1 } & .lk-marks:empty { display:none }
+  /* The four grades. Always words on light paper, tinted more richly with each step up to gold, so a glance is enough. The pairs, the legends and the cursed have their own band. */
+  & :is(.lk-card,.lk-ware)[data-tier] { --grade:#a59d97; --on-grade:var(--night) }
+  & .lk-card[data-tier] { --body:var(--leaf); --word:#1d121c; --figure:#c4240f; --rule:#0d081230 }
+  & :is(.lk-card,.lk-ware)[data-tier="1"] { --grade:#23a6d8 } & .lk-card[data-tier="1"] { --body:#dceff2; --figure:#0a5f8a }
+  & :is(.lk-card,.lk-ware)[data-tier="2"] { --grade:#8238d6; --on-grade:#fff } & .lk-card[data-tier="2"] { --body:#e6d8f6; --figure:#6a1fc0 }
+  & :is(.lk-card,.lk-ware)[data-tier="3"] { --grade:#ffc22e } & .lk-card[data-tier="3"] { --body:linear-gradient(172deg,#fff4d3 34%,#ffdc82); --figure:#a34a00 }
+  & :is(.lk-card,.lk-ware)[data-rare=legend] { --grade:linear-gradient(98deg,#ff4a1c 30%,#ffc22e 78%) } & .lk-card[data-rare=legend] { --body:linear-gradient(172deg,#ffeed6 34%,#ffb98a); --figure:#b52a08 }
+  & :is(.lk-card,.lk-ware)[data-rare=duo] { --grade:linear-gradient(98deg,var(--school) 49.6%,var(--pair,var(--leaf)) 50%) } & .lk-card[data-rare=duo] { --body:linear-gradient(98deg,color-mix(in srgb,var(--school) 30%,#fff6e2) 20%,color-mix(in srgb,var(--pair,var(--leaf)) 34%,#fff6e2) 80%); --figure:#5b1f74 }
+  & :is(.lk-card,.lk-ware)[data-rare=curse] { --grade:#a3101f; --on-grade:#fff } & .lk-card[data-rare=curse] { --body:linear-gradient(172deg,#f8e2da 34%,#e9a9a3); --figure:#a3101f }
 
   /* ---------- the voyage report ---------- */
   & #overlay[data-menu=voyage][data-outcome] {
@@ -207,16 +225,25 @@ body {
     & .lk-sun { position:absolute; left:56%; top:calc(6*var(--u)); width:calc(40*var(--u)); aspect-ratio:1; border-radius:50%; background:var(--sun) }
     & .lk-sea { position:absolute; inset:74% 0 0; background:repeating-linear-gradient(0deg,#f6ead0 0 .16em,transparent 0 2.7em),var(--deep) }
     & .lk-sea::before { content:""; position:absolute; inset:0 14% 0 50%; background:repeating-linear-gradient(0deg,var(--sun) 0 .8em,transparent 0 1.7em); clip-path:polygon(0 0,100% 0,70% 100%,30% 100%) }
-    & .lk-lensi { position:absolute; z-index:1; right:calc(-3*var(--u)); bottom:0; width:calc(54*var(--u)); aspect-ratio:1278/1230; background:url(assets/ink/lensi.png) 50% 100% / contain no-repeat; filter:drop-shadow(-3px 0 0 var(--night)) drop-shadow(3px 0 0 var(--night)) drop-shadow(6px -2px 0 var(--leaf)) }
-    & .lk-front { display:grid; justify-items:start; gap:calc(2.2*var(--u)); padding-top:calc(1.8*var(--u)); max-width:46% }
+    & .lk-lensi { position:absolute; z-index:1; right:calc(-3*var(--u)); bottom:0; width:calc(54*var(--u)); aspect-ratio:1278/1230; background:url(assets/ink/lensi.webp) 50% 100% / contain no-repeat; filter:drop-shadow(-3px 0 0 var(--night)) drop-shadow(3px 0 0 var(--night)) drop-shadow(6px -2px 0 var(--leaf)) }
+    & .lk-front { display:grid; justify-items:start; gap:calc(1.7*var(--u)); max-width:46% }
     & .lk-voice { font-size:var(--t3); font-weight:700; color:#e6d8bf }
+    & .lk-tally { display:grid; gap:calc(.7*var(--u)) }
+    @media (max-height:600px) { & .lk-front { gap:calc(1.5*var(--u)) } & .lk-voice, & #buttons .result-upgrade small { display:none } }
+    & .lk-score { display:flex; align-items:baseline; gap:calc(1*var(--u)) }
+    & .lk-score b { font:900 var(--t5)/.86 Arial,sans-serif; letter-spacing:-.03em; color:var(--signal) }
+    & .lk-score span { font-size:var(--t3); font-weight:700; color:var(--leaf) }
+    & .lk-score em { align-self:center; padding:.2em .8em; background:var(--signal); color:var(--night); font-size:var(--t2); font-style:normal; font-weight:900; clip-path:polygon(.35em 0,100% 0,calc(100% - .35em) 100%,0 100%) }
+    & .lk-standing { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2em .9em; font-size:var(--t2); color:#d8cbb8 }
+    & .lk-standing > b { font-size:var(--t3); color:var(--leaf) } & .lk-standing .chase { font-size:inherit } & .lk-standing em { font-style:normal; font-weight:900; color:var(--sky) } & .lk-standing .chase b { color:var(--signal) }
     & .lk-facts { display:flex; gap:calc(4*var(--u)) }
     & .lk-facts > div { display:grid; gap:.2em }
     & .lk-facts span { font-size:var(--t2); color:#b9a9b0 }
+    & .lk-front .lk-facts { gap:calc(2.4*var(--u)); & > div { display:flex; align-items:baseline; gap:.5em } & b { font-size:var(--t3) } }
     & .lk-facts b { font:900 var(--t4)/1 Arial,sans-serif; color:var(--leaf) }
     & .lk-loot { display:flex; gap:calc(.8*var(--u)); margin-left:.3em }
-    & .lk-gain { display:flex; align-items:center; gap:.7em; padding:.65em 1.7em .65em 1.3em; background:var(--signal); color:var(--night); --i-hot:var(--wine); clip-path:polygon(.62em 0,100% 0,calc(100% - .62em) 100%,0 100%) }
-    & .lk-gain + .lk-gain { background:var(--leaf); --i-hot:var(--signal) }
+    & .lk-gain { display:flex; align-items:center; gap:.7em; padding:.65em 1.7em .65em 1.3em; background:var(--signal); color:var(--night); clip-path:polygon(.62em 0,100% 0,calc(100% - .62em) 100%,0 100%) }
+    & .lk-gain + .lk-gain { background:var(--leaf); }
     & .lk-gain b { font:900 var(--t4)/1 Arial,sans-serif } & .lk-gain span { font-size:var(--t2); font-weight:900 } & .lk-gain .rg-glyph { width:2.6em; height:2.6em }
     & .lk-marks { display:flex; flex-wrap:wrap; align-items:center; gap:.5em 1.4em; color:#b9a9b0 }
     & .lk-mark { display:flex; align-items:center; gap:.4em; color:var(--leaf) } & .lk-mark .rg-glyph { width:2em; height:2em }
@@ -236,7 +263,7 @@ body {
     & .lk-scene::before { clip-path:none }
     & #buttons .export-notes { display:inline-flex }
     & .lk-record { display:grid; grid-template-rows:max-content max-content minmax(0,1fr); gap:calc(1.6*var(--u)); height:100%; padding-block:calc(1.6*var(--u)) }
-    & .lk-record .lk-facts b { font-size:var(--t4) }
+    & .lk-record .lk-facts b { font-size:var(--t4) } & .lk-sums { display:flex; flex-wrap:wrap; justify-content:space-between; gap:calc(1.2*var(--u)) calc(6*var(--u)) } & .lk-parts b { color:var(--signal) }
     & .rg-chart-box { width:min(100%,calc(80*var(--u))) }
   }
 
@@ -250,7 +277,7 @@ body {
   & #overlay #buttons button, & #overlay .lk-tab, & #overlay .codex-tab, & #overlay .rg-notes button, & #overlay #subtitle:has(> .btn-back) button, & #overlay .settings-toggle, & #overlay .audio-toggle, & #overlay .presets button, & #overlay .personal-best button, & #overlay .rank-close {
     --slab:var(--way,var(--dusk)); position:relative; isolation:isolate; display:inline-flex; align-items:center; justify-content:flex-start; gap:calc(2*var(--s)); margin:0; min-width:44px; min-height:var(--row); padding:.3em calc(4*var(--s)); border:0; background:none; box-shadow:none; clip-path:none; outline:0; filter:none; font-size:var(--t2); font-weight:900; letter-spacing:.02em; text-align:left; color:var(--leaf); text-shadow:none; transition:translate 100ms;
     &::before { content:""; position:absolute; z-index:-1; inset:0 calc(.85*var(--s)); background:var(--slab); transform:skewX(var(--lean)); transition:background-color 120ms }
-    &:hover { --slab:var(--leaf); --i-hot:var(--signal); color:var(--night) }
+    &:hover { --slab:var(--leaf); color:var(--night) }
     &:is(:focus-visible,[data-device=pad] :focus)::before { outline:var(--ring); outline-offset:3px }
     &:active { translate:0 2px; --slab:color-mix(in srgb,var(--leaf) 82%,var(--night)) }
     &:disabled { --slab:color-mix(in srgb,var(--dusk) 60%,transparent); color:color-mix(in srgb,var(--soft) 70%,transparent); translate:none }
@@ -258,14 +285,14 @@ body {
     & :is(.ui-icon,.rg-glyph) { width:calc(1.5*var(--t2)); height:calc(1.5*var(--t2)); margin:0; filter:none }
   }
   & #overlay :is(#buttons,#subtitle) :is(.btn-back,[data-role=exit]):not(:hover), & #overlay #subtitle:has(> .btn-back) button:not(:hover) { --slab:transparent; color:var(--leaf) }
-  & #overlay #buttons .primary { --slab:var(--signal); --i-hot:var(--wine); color:var(--night); font-size:var(--t3) }
-  & #overlay #buttons .primary:hover { --slab:var(--leaf); --i-hot:var(--signal) }
+  & #overlay #buttons .primary { --slab:var(--signal); color:var(--night); font-size:var(--t3) }
+  & #overlay #buttons .primary:hover { --slab:var(--leaf); }
   & #overlay #buttons button:is(.btn-danger,.restart-run):not(:hover) { color:var(--alarm) } & #overlay #buttons button:is(.btn-danger,.restart-run):nth-child(n):hover { --slab:var(--sun); color:#fff }
   & #overlay .shortcut::after { content:none }
 
   /* ---------- every page that can be closed is a sheet laid over the scene ---------- */
   & #overlay { background:linear-gradient(105deg,#0d0812e6 12%,#0d0812a8 72%,#0d0812d6) } & .tides { display:none }
-  & #world[hidden] ~ #overlay { background:linear-gradient(105deg,#0d0812e0 12%,#0d081296 72%,#0d0812c4),url(assets/ink/spillway.png) 59% 41% / cover }
+  & #world[hidden] ~ #overlay { background:linear-gradient(105deg,#0d0812e0 12%,#0d081296 72%,#0d0812c4),url(assets/ink/spillway.webp) 59% 41% / cover }
   & #overlay > article { filter:none; color:var(--leaf) }
   & #overlay > article::before { background:var(--signal); clip-path:polygon(0 0,100% 0,calc(100% - 1.5em) 100%,0 100%) }
   & #overlay > article::after { inset:0 .5em 0 0; background:var(--shade); clip-path:polygon(0 0,100% 0,calc(100% - 1.5em) 100%,0 100%) }
@@ -299,7 +326,7 @@ body {
   & :is(.rg-purse .chip,.currency-chip) .rg-glyph { align-self:center; width:1.6em; height:1.6em; translate:0 -.1em } & .currency-chip em { order:2 }
   & .rg-purse b, & .currency-chip b { font:900 var(--t3)/1 Arial,sans-serif } & .rg-purse span, & .currency-chip em { font-size:var(--t1); line-height:1; color:var(--soft) } & .currency-note { margin:0; font-size:var(--t1); color:var(--soft) }
   & .lk-tabs { display:flex; gap:calc(2*var(--s)) }
-  & #overlay #content :is(.lk-tab,.codex-tab)[aria-selected=true]:nth-child(n) { --slab:var(--signal); --i-hot:var(--wine); color:var(--night) }
+  & #overlay #content :is(.lk-tab,.codex-tab)[aria-selected=true]:nth-child(n) { --slab:var(--signal); color:var(--night) }
   & .lk-turn { align-self:center; margin-left:calc(2*var(--s)); font:900 var(--t1)/1 Arial,sans-serif; color:var(--soft) }
   & .lk-tab img { width:4.4em; height:2em; object-fit:contain } & #overlay #content .lk-tab:has(img):nth-child(n) { gap:calc(4*var(--s)); padding-left:calc(3*var(--s)); &::before { background:linear-gradient(90deg,var(--stage) calc(4.4em + 4.5*var(--s)),var(--slab) calc(4.4em + 4.5*var(--s) + .8px)) } }
   & .lk-facts { display:flex; flex-wrap:wrap; gap:.6em calc(3*var(--u)) }
@@ -310,7 +337,7 @@ body {
   /* ---------- the card ---------- */
   & :is(.meta-card,.rg-seal,.rg-deed,.lk-ware,.rg-option,.rg-aspect,.rg-mark,.gd-hand,.gd-plate) { --face:var(--dusk); --word:var(--leaf); --hint:var(--soft); --mark:var(--sky); position:relative; border:0; box-shadow:none; clip-path:none; filter:none; color:var(--word); text-align:left; overflow:hidden; transition:background-color 120ms }
   & :is(.meta-card:is([data-state=affordable],[data-state=equip]),.rg-deed:not([aria-disabled=true]),.lk-ware:not([aria-disabled=true]),.rg-option:not([aria-disabled=true]),.rg-aspect:not(.locked),.rg-seal:not(.locked),.rg-mark.done,.gd-hand,.gd-plate) { --face:var(--leaf); --word:var(--night); --hint:#6b5a55; --mark:#c4240f }
-  & :is(.rg-seal.on,.rg-pick.is-selected,.rg-aspect.worn) { --face:var(--signal); --word:var(--night); --hint:#3c1505; --mark:var(--night) }
+  & :is(.rg-seal.on,.rg-pick.is-selected:not(.lk-card),.rg-aspect.worn) { --face:var(--signal); --word:var(--night); --hint:#3c1505; --mark:var(--night) }
   & :is(.meta-card,.rg-seal,.rg-wear,.rg-forge,.rg-pick:not(.lk-card),.binds button) {
     outline:0; filter:none; transform:none; transition:translate 100ms;
     &::after { content:""; position:absolute; z-index:3; inset:0; border:0; background:#fff; opacity:0; pointer-events:none; transition:opacity 120ms }
@@ -319,8 +346,8 @@ body {
     &:is(:focus-visible,[data-device=pad] :focus) { outline:var(--ring); outline-offset:3px }
     &:active:not(:disabled,[aria-disabled=true]) { translate:0 2px; &::after { background:var(--night) } }
   }
-  /* out of reach for now: the picture steps back too */
-  & :is(.meta-card[data-state=short] .meta-icon,.rg-aspect.locked .lk-stage,.rg-deed[aria-disabled=true] .lk-stage,.rg-seal.locked > .rg-glyph) { opacity:.55 }
+  /* out of reach for now: the same print pulled with one ink instead of three (the filter lives in index.html) */
+  & :is(.rg-aspect.locked .lk-stage,.rg-deed[aria-disabled=true] .rg-art,.lk-ware.sold .rg-art,.rg-seal.locked > .rg-glyph) { filter:url(#one-ink) }
   & :is(.meta-card,.rg-seal,.rg-deed,.lk-ware,.rg-aspect,.rg-option,.gd-hand,.gd-plate,.rg-mark) :is(h3,b:not(p b,.meta-details b),strong,.meta-head) { color:inherit; text-shadow:none }
   & .rg-pick::before { content:none }
   & :is(.meta-card b,.rg-seal b,.lk-goods h3,.rg-option h3,.rg-mark b,.gd-plate b,.gd-hand b) { font-size:var(--t3); font-weight:900; font-style:normal; letter-spacing:.02em; line-height:1.2 }
@@ -333,24 +360,27 @@ body {
   & .rg-key { top:0; left:0; min-width:0; padding:.25em calc(2*var(--s)); border:0; background:var(--night); color:var(--leaf); font:900 var(--t2)/1.3 Arial,sans-serif }
   & .rg-pick:not(.lk-card) .rg-confirm { inset:0 0 auto; padding:.5em; background:var(--night); color:var(--leaf); font-size:var(--t2) }
   & .lk-stage { display:grid; place-items:center; min-height:0 }
+  /* a picture that is still on its way: its plate stays plain ink, then the print comes up */
+  & .blessing-art-img { transition:opacity 160ms var(--ease),scale 260ms var(--ease) } & .blessing-art-img.is-coming { opacity:0 }
 
   /* shop */
   & .rg-shop { display:grid; grid-template:minmax(0,1.6fr) minmax(0,1fr) / repeat(3,minmax(0,1fr)); gap:var(--gutter); padding:0 }
   & .lk-ware { display:grid; grid-template:"art art" minmax(0,1fr) "goods price" max-content / minmax(0,1fr) max-content; gap:0; padding:0 }
   & .lk-ware > .lk-goods, & .lk-ware > .rg-price, & .lk-ware > .rg-art, & .lk-ware > .lk-stage { margin:0 }
-  & .lk-ware .rg-art { grid-area:art; aspect-ratio:auto; min-height:0; border:0; background:none; clip-path:polygon(0 0,100% 0,100% calc(100% - 1.4*var(--u)),0 100%) } & .lk-ware .rg-art::after, & .lk-ware .rg-art::before { content:none } & .lk-ware .rg-art > img { position:absolute; inset:0 }
+  & .lk-ware .rg-art { grid-area:art } & :is(.lk-ware,.rg-deed) .rg-art { aspect-ratio:auto; min-height:0; border:0; background:none; clip-path:polygon(0 0,100% 0,100% calc(100% - 1.4*var(--u)),0 100%); &::after, &::before { content:none } & > img { position:absolute; inset:0 } }
   & .lk-ware:not(.plain) { background:var(--face) }
   & .lk-goods { grid-area:goods; display:grid; align-content:start; gap:var(--s); padding:calc(3*var(--s)) 0 calc(4*var(--s)) calc(4*var(--s)) }
-  & .lk-goods .lk-kick { font-size:var(--t1) } & .lk-ware .lk-kick b { color:var(--hint) } & .lk-ware p { min-height:2.9em }
+  & .lk-goods .lk-kick { font-size:var(--t1) } & .lk-ware .lk-kick { align-items:center } & .lk-ware .lk-grade { gap:.45em; padding:.12em .7em; & b { color:inherit; font-size:var(--t1) } & .lk-marks { font-size:.82em } } & .lk-ware[data-tier] .lk-goods::before { content:""; position:absolute; inset:0 auto 0 0; width:calc(1.5*var(--s)); background:var(--grade) } & .lk-ware .lk-goods { position:relative } & .lk-ware .lk-kick b { color:var(--hint) } & .lk-ware p { min-height:2.9em }
   & .rg-price { grid-area:price; align-self:end; display:flex; align-items:center; gap:var(--s); padding:0 calc(4*var(--s)) calc(3*var(--s)) calc(2*var(--s)); border:0; color:var(--word); font-size:var(--t3) } & .rg-price b { font:900 var(--t4)/1 Arial,"Microsoft YaHei UI",sans-serif } & .rg-price .rg-glyph { width:1.4em; height:1.4em }
-  & .lk-ware.short .rg-price b { color:var(--alarm) } & .lk-ware.sold > :not(.rg-key) { opacity:.42 } & .lk-ware.sold .rg-price b { font-size:var(--t3) }
+  & .lk-ware.short .rg-price b { color:var(--alarm) } & .lk-ware.sold > :not(.rg-key,.rg-art) { opacity:.42 } & .lk-ware.sold .rg-price b { font-size:var(--t3) }
+  & .lk-ware.plain > .rg-art { margin-right:calc(-.8*var(--u)); clip-path:polygon(0 0,100% 0,calc(100% - 2.4*var(--u)) 100%,0 100%) }
   & .lk-ware.plain { --at:32%; grid-template:"art goods" minmax(0,1fr) "art price" max-content / 32% minmax(0,1fr) } & .lk-ware.plain .lk-stage { grid-area:art } & .lk-ware.plain .big { width:calc(5*var(--u)); height:calc(5*var(--u)) } & .lk-ware.plain .lk-goods { padding:calc(4*var(--s)) calc(3*var(--s)) 0 calc(5*var(--s)) } & .lk-ware.plain .rg-price { justify-self:end }
 
   & .lk-ware:not(.plain) .lk-goods { grid-column:1/-1; grid-row:2; padding-right:calc(4*var(--s)) } & .lk-ware:not(.plain) .rg-price { grid-column:2; grid-row:2; align-self:start; padding:calc(2.5*var(--s)) calc(4*var(--s)) 0 0 }
 
   /* campfire and strange tales */
   & .rg-cards.rg-three { display:grid; grid-auto-flow:row; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gutter); padding:0 }
-  & .rg-deed { --at:68%; display:grid; grid-template:68% minmax(0,1fr) / minmax(0,1fr); justify-content:stretch; justify-items:stretch; gap:0; min-height:0; padding:0 } & .rg-deed .big { width:calc(15*var(--u)); height:calc(15*var(--u)) } & .rg-deed .lk-goods { grid-area:auto; justify-self:stretch; justify-items:start; text-align:left; padding:calc(6*var(--s)) calc(4*var(--s)) calc(4*var(--s)); gap:calc(2*var(--s)) } & .rg-deed h3 { font-size:var(--t4) }
+  & .rg-deed { --at:65.9%; display:grid; grid-template:68% minmax(0,1fr) / minmax(0,1fr); justify-content:stretch; place-items:stretch; gap:0; min-height:0; padding:0 } & .rg-deed .big { width:calc(15*var(--u)); height:calc(15*var(--u)) } & .rg-deed .lk-goods { grid-area:auto; justify-self:stretch; justify-items:start; text-align:left; padding:calc(6*var(--s)) calc(4*var(--s)) calc(4*var(--s)); gap:calc(2*var(--s)) } & .rg-deed h3 { font-size:var(--t4) }
   & .rg-event { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:calc(5*var(--s)); padding:0 }
   & .rg-event > .rg-art { min-height:0; aspect-ratio:auto; border:0; background:var(--stage); clip-path:polygon(0 0,100% 0,calc(100% - 3.2*var(--u)) 100%,0 100%) } & .rg-event > .rg-art::after { content:none }
   & .rg-options { display:grid; align-content:center; gap:var(--gutter) } & .rg-option { --at:14%; align-content:center; min-height:calc(10*var(--u)); padding:calc(4*var(--s)) calc(4*var(--s)) calc(4*var(--s)) 19%; gap:calc(1.5*var(--s)) } & .rg-option h3 { font-size:var(--t4) } & .rg-option .rg-key { left:0; top:50%; translate:0 -50%; width:14%; padding:0; background:none; text-align:center; font-size:var(--t4) } & .rg-option.is-selected { --stage:var(--night) } & .rg-option.rg-pick:not(.lk-card) .rg-confirm { inset:0 0 auto auto; width:auto; padding:.4em .9em }
@@ -363,7 +393,7 @@ body {
   & #overlay:has(.progression-tab):has(#content) #subtitle { display:flex; gap:calc(2*var(--s)); padding:calc(2*var(--s)) 0 calc(1.6*var(--u)) calc(2.2*var(--u)) }
   & #overlay:has(.progression-tab) #subtitle .btn-back { order:-1 } & #overlay #subtitle:has(> .btn-back) button { white-space:nowrap }
   & .progression-tabs { display:flex; flex-direction:column; gap:calc(2*var(--s)); margin:0 }
-  & #overlay #buttons .progression-tab[aria-selected=true]:nth-child(n) { --slab:var(--signal); --i-hot:var(--wine); color:var(--night); opacity:1 } & .progression-tab[data-available=true]::after { content:""; width:.55em; height:.55em; margin-left:auto; background:var(--sky); border:0; box-shadow:none; transform:skewX(var(--lean)); position:static }
+  & #overlay #buttons .progression-tab[aria-selected=true]:nth-child(n) { --slab:var(--signal); color:var(--night); opacity:1 } & .progression-tab[data-available=true]::after { content:""; width:.55em; height:.55em; margin-left:auto; background:var(--sky); border:0; box-shadow:none; transform:skewX(var(--lean)); position:static }
   & #overlay:has(.progression-tab) .shortcuts { display:grid; grid-template-columns:1fr 1.25fr; gap:calc(2*var(--s)); margin:0; padding:0; border:0 }  & #overlay:has(.progression-tab) .shortcuts .ui-icon { display:none }
   & .meta-grid { gap:var(--gutter); overflow:auto }
   & .meta-card { display:grid; background-clip:padding-box; opacity:1 } & .meta-icon { background:none; box-shadow:none; filter:none }
@@ -389,21 +419,26 @@ body {
 
   /* the logbook */
   & .rg-annals { display:block; overflow:auto } & .rg-annals.rg-marks { display:grid; grid-template:repeat(4,minmax(0,1fr)) / repeat(3,minmax(0,1fr)); gap:var(--gutter) }
-  & .rg-mark { --at:26%; grid-template-columns:25% minmax(0,1fr) max-content; gap:calc(4*var(--s)); padding:0 calc(3*var(--s)) 0 0; opacity:1 } & .rg-mark > .rg-glyph { justify-self:center; width:calc(4*var(--u)); height:calc(4*var(--u)) } & .rg-mark:not(.done) > .rg-glyph { opacity:.55 } & .rg-mark p { font-size:var(--t1) } & .rg-core b { font:900 var(--t3)/1 Arial,sans-serif }
+  & .rg-mark { --at:26%; grid-template-columns:25% minmax(0,1fr) max-content; gap:calc(4*var(--s)); padding:0 calc(3*var(--s)) 0 0; opacity:1 } & .rg-mark > .rg-glyph { justify-self:center; width:calc(4*var(--u)); height:calc(4*var(--u)) } & .rg-mark:not(.done) > .rg-glyph { filter:url(#one-ink) } & .rg-mark p { font-size:var(--t1) } & .rg-core b { font:900 var(--t3)/1 Arial,sans-serif }
   & .lk-shelf { display:grid; grid-template-columns:2.2em 3em 3.6em minmax(0,1fr); align-items:center; gap:.8em; min-height:max(50px,4.6*var(--u)); border-bottom:1px solid var(--line) } & .lk-shelf .lead { width:2em; height:2em } & .lk-shelf > b { font-size:var(--t2); color:var(--school,var(--leaf)) } & .lk-shelf > span { font-size:var(--t2); color:var(--soft) }
   & .rg-chips { gap:calc(2*var(--s)) } & .rg-chip { width:max(42px,3.5*var(--u)); min-width:0; min-height:0; aspect-ratio:1; padding:.2em; border:0; border-bottom:3px solid var(--rank,var(--school,var(--edge))); background:var(--dusk); box-shadow:none; outline:0; transition:translate 100ms,background-color 120ms } & .rg-chip:hover { background:var(--leaf) } & .rg-chip:is(:focus-visible,[data-device=pad] :focus) { outline:var(--ring); outline-offset:2px } & .rg-chip:active { translate:0 2px }
   & .rg-history { display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin-top:calc(1.6*var(--u)) } & .rg-past { grid-template-columns:2.4em 6em 1fr auto; gap:1em; min-height:max(38px,3.3*var(--u)); padding:0; border:0; border-bottom:1px solid var(--line); background:none } & .rg-past b { font-size:var(--t2) } & .rg-past.win b { color:var(--sky) } & .rg-past span { font-size:var(--t2) } & .rg-past em { font:900 var(--t3)/1 Arial,sans-serif }
   & .rg-notes { margin-top:calc(1.6*var(--u)); padding:0; border:0; background:none; gap:2em }
 
   /* pause: the route, then the build */
-  & .lk-route { display:grid; grid-template-rows:minmax(0,1fr) max-content; gap:calc(1.6*var(--u)); align-items:center } & .lk-route .rg-chart { max-height:calc(33*var(--u)) }
-  & .rg-chart-box { width:100%; padding:0; border:0; clip-path:none; overflow:visible; background:none } & .rg-chart .depth text { display:none } & .rg-chart .act { font-size:15px; fill:var(--soft) } & .rg-chart .plate { fill:#241a2c; stroke:#80697f } & .rg-chart .seal { fill:var(--night); stroke:#80697f } & .rg-chart .done .plate { fill:#5a2410; stroke:var(--signal) } & .rg-chart .here .plate { fill:var(--signal); stroke:var(--leaf) } & .rg-chart .open .plate { fill:#4a3a2c; stroke:var(--leaf) } & .rg-chart .ways path { stroke:#a08a9c } & .rg-chart .ways .walked, & .rg-chart .act-line { stroke:var(--signal) } & .rg-chart .ways .open { stroke:var(--leaf) } & .rg-chart .depth path { stroke:#4a3a55 }
+  & .lk-route { display:grid; grid-template-rows:minmax(0,1fr) max-content; gap:calc(1.6*var(--u)); align-items:center } & .lk-route .rg-chart { max-height:100% } & .lk-route .rg-chart-box { height:100%; min-height:0; display:grid; place-items:center }
+  & .rg-chart-box { width:100%; padding:0; border:0; clip-path:none; overflow:visible; background:none } & .rg-chart .depth text { display:none } & .rg-chart .act { font-size:15.6px; fill:var(--soft) } & .rg-chart .plate { fill:#241a2c; stroke:#80697f } & .rg-chart .seal { fill:var(--night); stroke:#80697f } & .rg-chart .done .plate { fill:#5a2410; stroke:var(--signal) } & .rg-chart .here .plate { fill:var(--signal); stroke:var(--leaf) } & .rg-chart .open .plate { fill:#4a3a2c; stroke:var(--leaf) } & .rg-chart .ways path { stroke:#a08a9c } & .rg-chart .ways .walked, & .rg-chart .act-line { stroke:var(--signal) } & .rg-chart .ways .open { stroke:var(--leaf) } & .rg-chart .depth path { stroke:#4a3a55 }
   & .lk-build { display:grid; grid-template:minmax(0,1fr) max-content / calc(20*var(--u)) minmax(0,1fr); gap:calc(1.2*var(--u)) calc(2.6*var(--u)); min-height:0 } & .lk-build > .rg-note { grid-column:2 } & .lk-build > :first-child { grid-row:1/3 }
   & .lk-self { display:grid; align-content:start; gap:calc(1.4*var(--u)) } & .rg-arm { gap:0 .8em } & .rg-arm .rg-glyph { width:3.4em; height:3.4em } & .rg-arm b { font-size:var(--t3); line-height:1.3 } & .rg-arm span { font-size:var(--t2) }
   & .rg-stats { display:grid; grid-template-columns:1fr auto; gap:.42em 1em; align-content:start; margin:0; font-size:var(--t2) } & .rg-stats dt { color:var(--soft) } & .rg-stats dd { margin:0; font:900 var(--t2)/1.3 Arial,sans-serif; font-variant-numeric:normal; text-align:right; white-space:nowrap }
-  & .rg-build { display:grid; align-content:start; gap:0; max-height:none; overflow:auto; padding:0 calc(1.5*var(--s)); margin:0 calc(-1.5*var(--s)) } & .lk-record .rg-build { padding:0; margin:0 } & .rg-school, & .rg-gear { grid-template-columns:calc(17*var(--u)) minmax(0,1fr); gap:1em; min-height:max(56px,5.2*var(--u)); padding:.4em 0; border:0; border-bottom:1px solid var(--line); background:none } & .rg-school-head > b, & .rg-gear > b { font-size:var(--t2) } & .rg-school-head > span { font-size:var(--t2) } & .rg-school-head small { font-size:var(--t1) } & .rg-school-head .rg-glyph { width:2.2em; height:2.2em }
+  & .rg-build { display:grid; grid-auto-rows:max-content; align-content:start; gap:0; max-height:none; overflow:auto; padding:0 calc(1.5*var(--s)); margin:0 calc(-1.5*var(--s)) } & .lk-record .rg-build { padding:0; margin:0 } & .rg-school, & .rg-gear { grid-template-columns:calc(17*var(--u)) minmax(0,1fr); gap:1em; min-height:max(56px,5.2*var(--u)); padding:.4em 0; border:0; border-bottom:1px solid var(--line); background:none } & .rg-school-head > b, & .rg-gear > b { font-size:var(--t2) } & .rg-school-head > span { font-size:var(--t2) } & .rg-school-head small { font-size:var(--t1) } & .rg-school-head .rg-glyph { width:2.2em; height:2.2em }
 
   & .rg-build > :last-child { border-bottom:0 }
+  & .rg-aim { grid-template-columns:calc(10*var(--u)) minmax(0,1fr); align-items:center; min-height:max(48px,4.6*var(--u)) } & .rg-aim .rg-school-head { display:flex; align-items:center; gap:.8em } & .rg-step span { white-space:nowrap } & .rg-aim .rg-school-head { opacity:.62 }
+  & .rg-aim .rg-chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:max(8px,2*var(--s)) }
+  & #overlay .rg-step { display:flex; align-items:center; gap:.5em; min-height:max(40px,3.6*var(--u)); padding:0 .5em 0 0; border:0; background:var(--dusk); color:var(--soft); font-size:var(--t2); text-align:left; clip-path:polygon(min(.35em,6px) 0,100% 0,calc(100% - min(.35em,6px)) 100%,0 100%) }
+  & .rg-step b { align-self:stretch; display:grid; place-items:center; min-width:1.8em; padding-left:.2em; background:#ffffff12; color:var(--school); font:900 var(--t2)/1 Arial,sans-serif }
+  & #overlay .rg-step:is(:hover,:focus-visible) { background:var(--leaf); color:var(--night); outline:0 } & .rg-step:is(:hover,:focus-visible) b { background:var(--night) }
 
   /* the report's second page is short on height: stats run in two columns beside the build */
   & [data-outcome] .lk-build { grid-template-columns:calc(30*var(--u)) minmax(0,1fr) } & [data-outcome] .lk-build .rg-stats { grid-template-columns:1fr auto 1fr auto; column-gap:1.4em }
@@ -437,7 +472,7 @@ body {
   & .rank-list { background:none; border:0 } & .rank-row, & .rank-columns { color:var(--soft); border-bottom-color:var(--line) } & .rank-columns { background:var(--shade) } & .rank-row:nth-child(even) { background-color:transparent } & .rank-row .rank-points { color:var(--leaf) } & .rank-row:is([data-rank="1"],[data-rank="2"],[data-rank="3"]) .rank-points { color:var(--medal) } & .rank-row .rank-number { color:var(--soft) } & .rank-row:is([data-rank="1"],[data-rank="2"],[data-rank="3"]) .rank-number { color:var(--night) }
   & .rank-list.has-podium > .rank-row:nth-child(-n+3) { border:0; border-top:var(--s) solid var(--medal); background:var(--dusk); box-shadow:none } & .rank-list.has-podium > :nth-child(-n+3)::after { content:none } & .rank-row.is-self:nth-child(n) { background-color:#ff5f2229 } & .rank-list .chase-target { background:var(--sky); color:var(--night) }
   /* this panel stops growing on large screens, so its text does too */
-  & #overlay[data-menu=leaderboard] { --t1:clamp(12px,.92*var(--u),16px); --t2:clamp(14px,1.12*var(--u),19px); --t3:clamp(15.5px,1.36*var(--u),23px); --t4:clamp(23px,2.5*var(--u),36px) }
+  & #overlay[data-menu=leaderboard] { --t1:clamp(12px,.92*var(--u),16px); --t2:clamp(14px,1.12*var(--u),19px); --t3:clamp(15.5px,1.36*var(--u),23px); --t4:clamp(23px,2.65*var(--u),38px) }
   & [data-menu=leaderboard] :is(#content,#buttons) :not(svg,svg *) { font-size:inherit } & [data-menu=leaderboard] :is(#content,#buttons) { font-size:var(--t2) } & [data-menu=leaderboard] #headline { font-size:var(--t4) } & #overlay[data-menu=leaderboard] :is(.rank-info .chase b,.rank-record b,.rank-points,.is-self .rank-points) { font-size:var(--t3) } & #overlay[data-menu=leaderboard] .has-podium > :nth-child(-n+3) .rank-points { font-size:var(--t4) } & #overlay[data-menu=leaderboard] :is(.rank-columns span,.is-self .rank-name small,kbd,#buttons small) { font-size:var(--t1) } & #overlay[data-menu=leaderboard] .chase-target { font-size:min(var(--t1),16px) }
   & #overlay .rank-close { width:var(--key); height:var(--key); min-height:0; padding:0; justify-content:center; font:500 var(--t4)/1 Arial,sans-serif } & #overlay .personal-best button { --slab:var(--signal); min-height:var(--key); color:var(--night) } & #overlay .personal-best button:hover { --slab:var(--leaf) }
   /* medals lie flat */
@@ -477,20 +512,22 @@ body {
   & #cover #arms button { --h:var(--tile); --face:var(--leaf); --word:var(--night); --hint:#6b5a55; --slab:linear-gradient(176deg,var(--stage) 56%,var(--face) 56.4%); display:grid; grid-template-rows:56% minmax(0,1fr); padding:0; background:none }
   & #cover #arms button[aria-pressed=true] { --face:var(--signal); --hint:#3c1505 } & #cover #arms button:enabled:hover:not([aria-pressed=true]) { --face:var(--lit); color:var(--night) }
   & #cover #arms button:disabled:not([aria-pressed=true]) { --face:var(--dusk); --word:var(--soft); --hint:var(--soft); & .arm { opacity:.45 } }
-  & #cover #arms .arm { width:100%; height:100%; padding:calc(1.5*var(--s)) 0 0; filter:none; translate:calc((var(--s) - var(--k))/2 + var(--k)*.22); transform:none; transition:scale 160ms var(--ease) } & #cover #arms button:enabled:hover .arm { scale:1.08 }
+  & #cover #arms .arm { justify-self:center; width:auto; height:calc(100% - 1.5*var(--s)); margin:calc(1.5*var(--s)) 0 0; padding:0; aspect-ratio:320/226; object-fit:contain; filter:none; translate:calc((var(--s) - var(--k))/2 + var(--k)*.22); transform:none; transition:scale 160ms var(--ease) } & #cover #arms button:enabled:hover .arm { scale:1.08 }
   & #cover .arm-role { align-self:center; gap:0; translate:calc((var(--s) - var(--k))/2 - var(--k)*.26); font-size:var(--t2); line-height:1.25; letter-spacing:.02em; & small { font-size:var(--t1); font-weight:700; line-height:1.3; color:var(--hint) } }
   /* her weapon form and the seals: picture at the side */
   & #cover .rg-rig-item { --h:var(--chip); --face:var(--leaf); --word:var(--night); --hint:#6b5a55; --slab:linear-gradient(90deg,var(--stage) var(--h),var(--face) calc(var(--h) + .8px)); position:relative; grid-template-columns:max-content minmax(0,1fr); align-content:center; column-gap:calc(.19*var(--h) + 3*var(--s)); min-width:0; padding:0 calc(3*var(--s)) 0 calc(.2*var(--h)); white-space:nowrap; & .rg-glyph { width:calc(.62*var(--h)); height:calc(.62*var(--h)) } & span { font-size:var(--t1); font-weight:700; line-height:1.25; color:var(--hint) } & b { font-size:var(--t2); line-height:1.25 } }
   & #cover button.rg-rig-item:hover { --face:var(--lit) } & #cover .rg-rig-item:is(.shut,.rg-saved) { --face:var(--dusk); --word:var(--leaf); --hint:var(--soft) } & #cover button.rg-rig-item.shut { --word:var(--soft); & .rg-glyph { opacity:.55 } &:hover { --face:color-mix(in srgb,var(--dusk) 82%,var(--leaf)) } }
   & #cover .rg-drop { --slab:var(--dusk); --word:var(--alarm); display:grid; grid-template-columns:none; place-items:center; padding:0 calc(5*var(--s)); &:hover { --slab:var(--sun); --word:#fff } }
   & #cover .depart .launch { --h:var(--go); --slab:var(--signal); --word:var(--night); display:flex; align-items:center; justify-content:center; padding:0; font-family:var(--poster); font-size:var(--t4); letter-spacing:.06em; -webkit-text-stroke:.02em; &::after { width:.8em; height:.62em; margin-left:.4em } &:hover:enabled { --slab:var(--leaf); color:var(--night) } &:disabled { --slab:var(--dusk); --word:var(--soft); font-size:var(--t3) } }
-  & #cover .deck nav button { --h:var(--row); --slab:var(--dusk); --word:var(--leaf); display:flex; align-items:center; justify-content:center; gap:calc(2*var(--s)); padding:0; & svg { width:calc(1.5*var(--t2)); height:calc(1.5*var(--t2)); filter:none } }
+  & #cover .deck nav button { --h:var(--row); --slab:var(--dusk); --word:var(--leaf); display:flex; align-items:center; justify-content:center; gap:calc(2*var(--s)); padding:0; & .glyph { width:calc(1.5*var(--t2)); height:calc(1.5*var(--t2)); filter:none } }
   & #cover #rankCard { --h:var(--row); --slab:var(--night); --word:var(--leaf); top:max(16px,1.6*var(--u)); right:max(18px,2*var(--u)); display:flex; align-items:center; gap:calc(2*var(--s)); padding:0 calc(5*var(--s)); &::before { inset:0 calc(var(--k)/2) } & .rank-badge { padding:0 .5em; font:900 var(--t3)/1.35 Arial,sans-serif; color:var(--night) } & .rank-link { gap:calc(2*var(--s)); letter-spacing:0 } & .rank-link .ui-icon { width:calc(1.5*var(--t2)); height:calc(1.5*var(--t2)); filter:none } &:disabled { --word:var(--soft) } }
   & #cover :is(.deck nav button,#rankCard):hover:enabled { --slab:var(--leaf); --word:var(--night); color:var(--night); background:none }
 
   /* small windows: text stops shrinking at 12px, so spacing gives way instead */
   @media (max-width:1100px),(max-height:620px) {
     --t2:max(12.5px,1.12*var(--u)); --t3:max(14px,1.36*var(--u)); --t4:max(20px,2.5*var(--u)); --gutter:calc(2*var(--s));
+    & .lk-card .lk-grade { gap:.4em; & .lk-marks { gap:.2em; font-size:calc(.84*var(--t2)) } & > span { font-size:var(--t1) } }
+    & #cover #arms button { --slab:linear-gradient(176deg,var(--stage) 50%,var(--face) 50.6%); grid-template-rows:50% minmax(0,1fr) }
     & #overlay #buttons button { padding-inline:calc(3*var(--s)); white-space:nowrap }
     & #overlay:has(.progression-tab):has(#content) #headline { width:5em; font-size:calc(3.5*var(--u)) }
     & #overlay:has(.progression-tab) #buttons .shortcuts button { padding-inline:calc(1.5*var(--s)); justify-content:center }

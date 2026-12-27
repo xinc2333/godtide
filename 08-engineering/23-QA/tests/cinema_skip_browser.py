@@ -26,7 +26,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 
 
 def finishing_save():
-    command = """const {capture}=require('./08-engineering/23-QA/tests/l4_victory.cjs');
+    command = """const {capture}=require('./08-engineering/23-QA/tests/voyage_saves.cjs');
         const save=JSON.parse(capture().finish1);
         save.settings.cinematics=true;
         process.stdout.write(JSON.stringify(save));"""
@@ -112,7 +112,7 @@ def skip(page, index, action):
     assert page.evaluate('ends') == [[index, 'skipped']], action
     assert page.is_hidden('#skip') and page.locator('#cinema-stage').count() == 0
     if index:
-        page.wait_for_selector('#overlay[data-menu="result"][data-outcome="win"]')
+        page.wait_for_selector('#overlay[data-menu="voyage"][data-outcome="win"]')
     else:
         page.wait_for_function('GodtideCore.getState().run.time>=.1')
     if action in PADS:
@@ -123,12 +123,12 @@ def skip(page, index, action):
     layout(page)
     assert page.evaluate('ends') == [[index, 'skipped']]
     if index:
-        assert page.is_visible('#overlay[data-menu=result]')
+        assert page.is_visible('#overlay[data-menu=voyage]')
         assert page.evaluate("""() => {
             const s=JSON.parse(localStorage.getItem('godtide.sluice.5'));
-            return !s.run && s.meta.wins===1 && s.meta.history.length===1;
+            return !s.run && s.meta.rogue.wins===1 && s.meta.rogue.history.length===1;
         }""")
-        assert '62 / 62' in page.inner_text('#subtitle')
+        assert page.inner_text('#headline') == '潮退了'
         # A fresh Cancel/Escape must take effect once.
         if action in PADS:
             buttons(page, [1], True)
@@ -248,9 +248,9 @@ def boundaries(browser, url, save, through):
             fixture(page, save)
             page.click('#start')
             playing(page, 1)
-            page.wait_for_selector('#overlay[data-menu="result"][data-outcome="win"]', timeout=55000)
+            page.wait_for_selector('#overlay[data-menu="voyage"][data-outcome="win"]', timeout=55000)
             assert page.evaluate('ends') == [[1, 'ended']]
-            assert page.evaluate('GodtideCore.getState().meta.wins') == 1
+            assert page.evaluate('GodtideCore.getState().meta.rogue.wins') == 1
             assert not errors, errors
             print('PASS 911x512 natural playback opening and ending, no inherited mouse hold', flush=True)
     finally:

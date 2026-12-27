@@ -279,7 +279,7 @@ function effects(dt,p){
    context.disasters.tile(o.sheet,u,x,y-34,170)
   }else if(type==='awaken'){
    const chest=context.binds.chest,fade=sin(pi*u),radius=r*(.48+.56*fade);
-   const badge=glyphImage('school-'+a,168,c);if(badge.complete){g.globalAlpha=.8*fade;g.drawImage(badge,chest[0]-42,chest[1]-42,84,84)}
+   const badge=glyphImage('school-'+a);if(badge.complete){g.globalAlpha=.8*fade;g.drawImage(badge,chest[0]-42,chest[1]-42,84,84)}
    g.globalAlpha=.86*fade;ring(p.x,p.y*K,radius,c,2.1,radius*K);
    for(let index=0;index<o.rank;index++){
     const angle=TAU*index/o.rank+u*1.47;

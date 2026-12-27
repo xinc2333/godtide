@@ -29,6 +29,7 @@ EMPTY = '()=>{const r=GodtideCore.getState().run;r.enemies=[];r.rogue.waves=[];r
 
 
 def main():
+    ThreadingHTTPServer.request_queue_size = 64  # the game fetches many small pictures at once
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Preview, directory=str(OUTPUT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     problems, faults, seen, visited, started = [], [], [], set(), time.time()

@@ -7,6 +7,7 @@ const {chart,LAST,nodeOf}=require('../src/rogue-map.js');
 const args=process.argv.slice(2),growth=args.includes('--growth')?+args[args.indexOf('--growth')+1]:0;
 const [count=2,model='first_encounter',first=1]=args.filter((v,i)=>!v.startsWith('--')&&args[i-1]!=='--growth');
 const Rogue=Engine.rogue;
+let ahead=0;
 for(let seed=1;seed<400;seed++){
  const map=chart(seed*7919);
  assert.equal(map.length,LAST+1);
@@ -62,7 +63,15 @@ function play(weapon,seed){
    const dx=goal?goal.x-p.x:0,dy=goal?goal.y-p.y:0;
    input={x:Math.abs(dx)>14?Math.sign(dx):0,y:Math.abs(dy)>14?Math.sign(dy):0,ax:p.x,ay:p.y-100};
   }
+  // Looking ahead for the pictures of the next choice must name every card that then comes, and must not touch the run.
+  const waiting=run.rogue.loot&&!run.rogue.loot.taken&&run.status==='play'?JSON.stringify(run):'',seen=waiting?Rogue.peek(run):[];
+  if(waiting)assert.equal(JSON.stringify(run),waiting,'looking ahead changed the run');
   const events=Engine.tick(run,input,1/60);sound(run);
+  if(waiting&&run.status==='choice'&&['boon','relic','rune'].includes(run.rogue.offer.type)){
+   const type=run.rogue.offer.type,shown=run.rogue.offer.items.map(item=>type==='boon'?'boon-'+item.id:type==='relic'?'relic-'+item:'rune-'+(run.weapon*3+item.slot));
+   for(const id of shown)assert(seen.includes(id),'picture not loaded ahead: '+id+' for '+type);
+   ahead++;
+  }
   for(const item of events){
    if(item.type==='roomEnter'){room={layer:item.layer,kind:item.kind,room:item.room,start:step,hp:Math.round(run.p.hp),max:run.p.max,loss:0};rooms.push(room)}
    if(item.type==='damageBreakdown')room.loss+=item.value;
@@ -89,4 +98,5 @@ if(args.includes('--layers')){
  for(const row of rows)for(const q of row.rooms){const key=String(q.layer).padStart(2,'0')+q.kind;(table[key]??=[]).push(q)}
  for(const key of Object.keys(table).sort()){const list=table[key],done=list.filter(q=>q.clear);console.log(key.padEnd(10),'n',list.length,'sec',(done.reduce((s,q)=>s+ +q.clear,0)/(done.length||1)).toFixed(1),'loss%',(100*list.reduce((s,q)=>s+q.loss/q.max,0)/list.length).toFixed(0),'hp%',(100*list.reduce((s,q)=>s+q.hp/q.max,0)/list.length).toFixed(0))}
 }
-console.log('PASS rogue route, saves '+rows.reduce((sum,row)=>sum+row.saves,0));
+assert(ahead>rows.length*3,'too few choices were looked at ahead: '+ahead);
+console.log('PASS rogue route, saves '+rows.reduce((sum,row)=>sum+row.saves,0)+', choices seen ahead '+ahead);

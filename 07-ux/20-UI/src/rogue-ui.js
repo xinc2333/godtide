@@ -1,7 +1,8 @@
 import * as Glyphs from './glyphs.js';
 import { routeChart } from './rogue-chart.js';
 import { RouteKit } from './rogue-kit.js';
-import { describeBond, runeBenefit } from './review-rewards.js';
+import { describeBond, runeGist, boonGist, relicGist } from './bonds.js';
+import { Tune } from '../../../02-gameplay/06-Balance/src/balance.js';
 import { RouteHud, titled } from './rogue-hud.js';
 import { Rogue, Book, Rule, nodeOf, LAST, actOf } from '../../../02-gameplay/05-Progression/src/rogue.js';
 import { layers, relicOf, aspectsOf, boon as boonOf, BOONS } from '../../../02-gameplay/05-Progression/src/rogue-data.js';
@@ -16,7 +17,10 @@ const growth={
  gear:['伤害 +'+G.gearPower+'%','攻速 +'+G.haste+'%','暴击伤害 +'+pct(G.critMult),'生命 +'+G.gearLife,'减伤 '+pct(G.armor),'移速 +'+pct(G.gearSpeed),'终极充能 +'+pct(G.charge),'史诗以上概率 +'+pct(G.luck),'进场护盾 +'+G.guard]
 };
 
-export const RogueUI=({C,D,S,$,node,button,action,show,sync,home,again,notify,refresh,open,back,feel,usingPad,key,celebrate,tabs,currency,pages})=>{
+export const aspectName=id=>Book.aspects[id]?.name||'';
+export const clock=value=>Math.floor(value/60)+':'+String(Math.floor(value%60)).padStart(2,'0');
+
+export const RogueUI=({C,D,S,$,node,button,action,show,sync,home,again:restart,giveUp,standing,points,notify,refresh,open,back,feel,usingPad,key,celebrate,tabs,currency,pages})=>{
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const make=(cls,...items)=>{const el=node('div','',cls);el.append(...items.filter(Boolean));return el};
 const icon=(id,cls='')=>Glyphs.glyphNode(id,'rg-glyph '+cls);
@@ -90,29 +94,46 @@ function bond(r,item,change=layers(item)){
  const hit=school.bonds.find(step=>have<step.need&&after>=step.need),next=school.bonds.find(step=>after<step.need);
  const track=make('rg-track',...Array.from({length:9},(_,i)=>node('i','',i<have?'on':i<after?'new':'')));
  for(const step of school.bonds)track.children[step.need-1].classList.add('knot');
- row.append(icon('school-'+item.build),node('span',school.name),track);
- const note=hit?'激活「'+hit.name+'」'+describeBond(item.build,hit):next?'再 '+(next.need-after)+' 层激活「'+next.name+'」':'流派已满';
+ row.append(node('b','+'+change+' 层'),track,node('span',Math.min(9,after)+'/9'));
+ const note=hit?'激活「'+hit.name+'」'+describeBond(item.build,hit):next?'再 '+(next.need-after)+' 层「'+next.name+'」'+describeBond(item.build,next):'流派已满';
  return [row,node('small',note,'rg-next'+(hit?' hit':''))];
 }
-// A card says its school, its name and what it does. The rest opens once it is chosen.
-function openCard(parent,index,{art:id,kind,rank,name,desc,more,data,label}){
- const card=pick(parent,index,'rg-card lk-card',art(id),make('lk-body',make('lk-kick',node('b',kind),node('span',rank)),node('h3',name),strong('p',desc),make('lk-more',...more)));
+// Its grade, in a word and in marks to count, so colour is never the only sign.
+const grade=([on,of],name,note)=>{
+ const marks=make('lk-marks',...Array.from({length:of},(_,i)=>node('i','',i<on?'on':'')));marks.setAttribute('aria-hidden','true');
+ return make('lk-grade',marks,node('b',name),note?node('span',note):null);
+};
+// A card is read from the top: grade, when it works, its name, the one number that decides, and what it adds to the build.
+// Everything stands on every card, so three offers can be weighed before one is touched.
+function openCard(parent,index,{art:id,mark,kind,when,rank,marks,note,name,gist,desc,more,data,label}){
+ const card=pick(parent,index,'rg-card lk-card',art(id),make('lk-body',grade(marks,rank,note),
+  make('lk-kick',mark?icon(mark):null,node('b',kind),when?node('span',when):null),node('h3',name),
+  gist?make('lk-gist',gist.from?node('s',gist.from):null,node('b',gist.figure),node('span',gist.label)):null,
+  strong('p',desc),make('lk-more',...more)));
  Object.assign(card.dataset,data);card.setAttribute('aria-label',label);return card;
 }
 const facing=item=>item.slot==='duo'?{kind:item.pair.map(id=>D.builds[id].name).join(' × '),rank:'双生'}:{kind:D.builds[item.build].name,rank:item.slot==='legend'?'传说':TIERS[item.tier]};
-function boonCard(parent,index,r,item,extra){
- const {kind,rank}=facing(item);
- return openCard(parent,index,{art:'boon-'+item.id,kind,rank,name:item.name,desc:item.desc,data:{tier:item.tier,school:item.build},label:(index+1)+' '+kind+' '+rank+' '+item.name+' '+item.desc,
+const rare=item=>['duo','legend'].includes(item.slot)?{rare:item.slot}:{};
+// A higher grade is worth a bigger number and more layers of its school. Both are said out loud.
+const worth=item=>{const power=item.slot==='duo'||item.slot==='legend'?1:Tune.tiers[item.tier];return power>1?'威力 ×'+power.toFixed(2).replace(/0$/,''):''};
+function boonCard(parent,index,r,item,extra,was){
+ const {kind,rank}=facing(item),plain=!rare(item).rare,gist=boonGist(item.id,item.value);
+ if(was)gist.from=boonGist(was.id,was.value).figure;
+ const card=openCard(parent,index,{art:'boon-'+item.id,mark:'school-'+item.build,kind,when:plain?Book.slots[item.slot]:'',rank,marks:[item.tier+1,4],note:worth(item),name:item.name,gist,desc:item.desc,
+  data:{tier:item.tier,school:item.build,...rare(item)},label:(index+1)+' '+kind+' '+rank+' '+item.name+' '+item.desc,
   more:[item.extra?node('em',item.extra,'rg-affix'):null,...(extra||bond(r,item))]});
+ if(item.pair)card.style.setProperty('--pair',D.builds[item.pair[1]].color);
+ return card;
 }
-const relicData=item=>({rank:item.rank,tier:[0,1,3,2][item.rank]});
+const relicMarks=item=>item.rank===3?[0,0]:[item.rank+1,3];
+const relicData=item=>({rank:item.rank,tier:[0,1,3,2][item.rank],...(item.rank===3?{rare:'curse'}:{})});
 function relicCard(parent,index,id){
  const item=relicOf(id);
- return openCard(parent,index,{art:'relic-'+id,kind:'遗物',rank:Book.relicRanks[item.rank],name:item.name,desc:item.desc,data:relicData(item),label:(index+1)+' 遗物 '+item.name+' '+item.desc,more:[node('small','这一局结束前一直有效','rg-next')]});
+ return openCard(parent,index,{art:'relic-'+id,kind:'遗物',rank:Book.relicRanks[item.rank],marks:relicMarks(item),note:item.rank===3?'有得有失':'',name:item.name,gist:relicGist(id),desc:item.desc,data:relicData(item),label:(index+1)+' 遗物 '+item.name+' '+item.desc,more:[node('small','这一局结束前一直有效','rg-next')]});
 }
 // Goods on the counter: always readable, and only the price says whether it can be paid.
-function ware(parent,index,{picture,kind,rank,name,desc,data={},price,sold}){
- const card=pick(parent,index,'rg-card lk-ware',picture,make('lk-goods',kind?make('lk-kick',node('b',kind),node('span',rank)):null,node('h3',name),strong('p',desc)),make('rg-price',sold?null:icon('cur-crystal'),node('b',sold?'已售':String(price))));
+function ware(parent,index,{picture,kind,rank,marks,name,desc,data={},price,sold}){
+ const card=pick(parent,index,'rg-card lk-ware',picture,make('lk-goods',kind?make('lk-kick',node('b',kind),grade(marks||[0,0],rank)):null,node('h3',name),strong('p',desc)),make('rg-price',sold?null:icon('cur-crystal'),node('b',sold?'已售':String(price))));
  Object.assign(card.dataset,data);card.setAttribute('aria-label',(index+1)+' '+name+' '+desc+' '+(sold?'已售':price+' 潮晶'));return card;
 }
 const wealth=r=>make('rg-purse',make('chip',icon('cur-crystal'),node('b',String(r.rogue.crystals)),node('span','潮晶')),make('chip',icon('reward-life'),node('b',Math.ceil(r.p.hp)+'/'+r.p.max),node('span','生命')),make('chip',icon('hud-heal'),node('b','×'+r.heals),node('span','药剂')));
@@ -137,7 +158,7 @@ const screens={
   const grid=cards();
   for(const [index,item] of o.items.entries()){
    const id=r.weapon*3+item.slot,rune=D.runes[id];
-   openCard(grid,index,{art:'rune-'+id,kind:rune.skill,rank:ROMAN[item.rank]+' 阶',name:rune.name,desc:C.formatRune(id,item.rank).desc,data:{tier:item.rank},label:(index+1)+' '+rune.name,more:[node('small',item.rank>1?'由 '+ROMAN[item.rank-1]+' 阶提升 · '+runeBenefit(id,rune,item.rank-1,item.rank):runeBenefit(id,rune,0,1),'rg-next')]});
+   openCard(grid,index,{art:'rune-'+id,kind:rune.skill,rank:ROMAN[item.rank]+' 阶',marks:[item.rank,3],name:rune.name,gist:runeGist(id,rune,item.rank-1,item.rank),desc:C.formatRune(id,item.rank).desc,data:{tier:item.rank-1},label:(index+1)+' '+rune.name,more:[node('small',item.rank>1?'由 '+ROMAN[item.rank-1]+' 阶提升':'第一道铸纹','rg-next')]});
   }
   pass(r.rogue.back?'返回':'放弃，换 18 潮晶');
  },
@@ -145,8 +166,8 @@ const screens={
   title('淬炼','选一项祝福，提升一阶。');
   const grid=cards();
   for(const [index,slot] of o.items.entries()){
-   const old=r.cards[slot],next=boonOf(old.id,old.tier+1,old.affix);
-   const card=boonCard(grid,index,r,next,[node('small',TIERS[old.tier]+' → '+TIERS[next.tier]+' · 流派 '+r.sets[old.build]+' → '+(r.sets[old.build]+layers(next)-layers(old))+' 层','rg-next hit')]);
+   const old=r.cards[slot],next=boonOf(old.id,old.tier+1,old.affix),had=r.sets[old.build],more=layers(next)-layers(old);
+   const card=boonCard(grid,index,r,next,[node('small',TIERS[old.tier]+' → '+TIERS[next.tier]+(more?' · 流派 '+had+' → '+(had+more)+' 层':' · 流派层数不变'),'rg-next hit')],old);
    card.dataset.verb='淬炼';
   }
   pass('返回');
@@ -154,9 +175,9 @@ const screens={
  camp(r){
   title('营火','火堆只够做一件事。');
   const p=r.p,grid=cards('rg-three'),heal=Math.round(p.max*Rule.camp.rest);
-  const rows=[['room-camp','休整','恢复 '+heal+' 生命（现在 '+Math.ceil(p.hp)+'/'+p.max+'）',p.hp<p.max,'生命已满'],['forge-beam','淬炼','从三项祝福中选一项，提升一阶',Rogue.temperable(r).length>0,'没有可淬炼的祝福'],['reward-rune','铸纹','为'+D.weapons[r.weapon].name+'刻一道铸纹',r.runes.some(rank=>rank<3),'铸纹已全部刻满']];
+  const rows=[['deed-rest','休整','恢复 '+heal+' 生命（现在 '+Math.ceil(p.hp)+'/'+p.max+'）',p.hp<p.max,'生命已满'],['deed-temper','淬炼','从三项祝福中选一项，提升一阶',Rogue.temperable(r).length>0,'没有可淬炼的祝福'],['deed-rune','铸纹','为'+D.weapons[r.weapon].name+'刻一道铸纹',r.runes.some(rank=>rank<3),'铸纹已全部刻满']];
   rows.forEach(([id,name,text,ok,reason],index)=>{
-   const card=pick(grid,index,'rg-deed',make('lk-stage',icon(id,'big')),make('lk-goods',node('h3',name),strong('p',ok?text:reason)));card.dataset.verb=name;
+   const card=pick(grid,index,'rg-deed',art(id),make('lk-goods',node('h3',name),strong('p',ok?text:reason)));card.dataset.verb=name;
    if(!ok){card.setAttribute('aria-disabled','true');card.dataset.reason=reason}
   });
   pass('离开');
@@ -166,11 +187,11 @@ const screens={
   const g=r.rogue,grid=cards('rg-shop');
   g.stall.forEach((item,index)=>{
    let card;
-   if(item.kind==='relic'){const goods=relicOf(item.id);card=ware(grid,index,{...item,picture:art('relic-'+item.id),kind:'遗物',rank:Book.relicRanks[goods.rank],name:goods.name,desc:goods.desc,data:relicData(goods)})}
-   else if(item.kind==='boon'){const goods=item.card;card=ware(grid,index,{...item,picture:art('boon-'+goods.id),...facing(goods),name:goods.name,desc:goods.desc+(goods.extra?' '+goods.extra+'。':''),data:{tier:goods.tier,school:goods.build}})}
+   if(item.kind==='relic'){const goods=relicOf(item.id);card=ware(grid,index,{...item,picture:art('relic-'+item.id),kind:'遗物',rank:Book.relicRanks[goods.rank],marks:relicMarks(goods),name:goods.name,desc:goods.desc,data:relicData(goods)})}
+   else if(item.kind==='boon'){const goods=item.card;card=ware(grid,index,{...item,picture:art('boon-'+goods.id),...facing(goods),marks:[goods.tier+1,4],name:goods.name,desc:goods.desc+(goods.extra?' '+goods.extra+'。':''),data:{tier:goods.tier,school:goods.build,...rare(goods)}})}
    else{
-    const [id,name,text]={rune:['reward-rune','铸纹','为'+D.weapons[r.weapon].name+'选一道铸纹'],tonic:['reward-tonic','药剂','随身药剂 +1'],mend:['reward-life','热汤','恢复 30% 生命']}[item.kind];
-    card=ware(grid,index,{...item,kind:'',picture:make('lk-stage',icon(id,'big')),name,desc:text});card.classList.add('plain');
+    const [id,name,text]={rune:['deed-rune','铸纹','为'+D.weapons[r.weapon].name+'选一道铸纹'],tonic:['goods-tonic','药剂','随身药剂 +1'],mend:['goods-mend','热汤','恢复 30% 生命']}[item.kind];
+    card=ware(grid,index,{...item,kind:'',picture:art(id),name,desc:text});card.classList.add('plain');
    }
    card.dataset.verb='购买';card.classList.toggle('sold',item.sold);
    const short=!item.sold&&g.crystals<item.price,full=item.kind==='mend'&&r.p.hp>=r.p.max;
@@ -192,7 +213,7 @@ const screens={
   pass('离开');
  }
 };
-function hint(id){const cap=node('kbd',usingPad()?({reroll:'X',back:'B'})[id]:({reroll:'R',back:'Esc'})[id]);cap.dataset.hintAction=id;return cap}
+function hint(id){const cap=node('kbd',usingPad()?({reroll:'Y',back:'B'})[id]:({reroll:'R',back:'Esc'})[id]);cap.dataset.hintAction=id;return cap}
 function title(text,sub){titled($('headline'),text);$('subtitle').textContent=sub}
 function cards(cls=''){const grid=node('div','','rg-cards '+cls);$('content').append(grid);return grid}
 function pass(label){const item=action(label,()=>{if(ready())C.skipOffer()},'btn-back rg-pass');item.append(hint('back'))}
@@ -223,7 +244,7 @@ function statRows(r){
  const p=r.p,g=r.rogue;
  return [['生命',Math.ceil(p.hp)+' / '+p.max],['伤害',Math.round(p.power)+'%'],['暴击',Math.round(p.crit*100)+'%'],['暴伤',Math.round(p.critMult*100)+'%'],['攻速',Math.round(p.haste)+'%'],['移速',Math.round(p.speed)+''],['特技冷却',p.cdMax.toFixed(1)+'s'],['闪避冷却',p.dashMax.toFixed(2)+'s'],['终极充能',Math.round(p.charge*100)+'%']];
 }
-function build(r,note){
+function build(r,note,aims){
  const box=node('div','','rg-build scroll'),tell=(name,text)=>note.replaceChildren(node('b',name),strong('span',text));let first=null;
  const chip=(id,name,text,cls='',data={})=>{const el=node('button','','rg-chip '+cls);el.type='button';el.append(icon(id));Object.assign(el.dataset,data);el.title=name+'：'+text;el.setAttribute('aria-label',el.title);for(const type of ['focus','pointerenter','click'])el.addEventListener(type,()=>tell(name,text));first||=[name,text];return el};
  const schools=D.builds.map((school,index)=>({school,index,count:r.sets[index],list:r.cards.filter(item=>item.build===index||item.pair?.includes(index))})).filter(row=>row.count).sort((a,b)=>b.count-a.count);
@@ -235,7 +256,13 @@ function build(r,note){
   line.append(make('rg-chips',...row.list.map(item=>chip('boon-'+item.id,item.name+' · '+(item.slot==='duo'?'双生':item.slot==='legend'?'传说':TIERS[item.tier]),item.desc+(item.extra?' '+item.extra:''),'boon',{tier:item.tier,school:item.build}))));
   box.append(line);
  }
- if(!schools.length)box.append(node('p','还没有祝福。先去打一场。','rg-empty'));
+ if(!schools.length&&!aims)box.append(node('p','还没有祝福。','rg-empty'));
+ // While the voyage lasts, the schools it has not touched show what three, six and nine layers would bring.
+ if(aims)for(const [index,school] of D.builds.entries())if(!r.sets[index]){
+  const line=make('rg-school rg-aim',make('rg-school-head',icon('school-'+index),node('b',school.name)));line.dataset.school=String(index);
+  line.append(make('rg-chips',...school.bonds.map(step=>{const el=node('button','','rg-step'),text=describeBond(index,step);el.type='button';el.append(node('b',String(step.need)),node('span',step.name));el.title=school.name+' '+step.need+' 层 · '+step.name+'：'+text;for(const type of ['focus','pointerenter','click'])el.addEventListener(type,()=>tell(school.name+' '+step.need+' 层 · '+step.name,text));first||=[school.name+' '+step.need+' 层 · '+step.name,text];return el})));
+  box.append(line);
+ }
  const gear=make('rg-chips');
  for(const id of r.rogue.relics)gear.append(chip('relic-'+id,relicOf(id).name,relicOf(id).desc,'relic',{rank:relicOf(id).rank}));
  r.runes.forEach((rank,slot)=>{if(rank){const id=r.weapon*3+slot;gear.append(chip('rune-'+id,D.runes[id].name+' '+ROMAN[rank],C.formatRune(id,rank).desc,'rune'))}});
@@ -248,16 +275,15 @@ function voice(r,win){
  const list=Book.voices[set];return list[(r.seed+m.runs)%list.length];
 }
 const statList=r=>{const list=node('dl','','rg-stats');for(const [name,value] of statRows(r))list.append(node('dt',name),node('dd',value));return list};
-const clock=value=>Math.floor(value/60)+':'+String(Math.floor(value%60)).padStart(2,'0');
 const fact=(name,value,format)=>make('',node('span',name),typeof value==='number'?count(node('b'),value,format):node('b',value));
 function chart(r,options){const box=node('div','','rg-chart-box');box.innerHTML=routeChart(r.rogue,options);return box}
 // The pause has two pages: where the voyage goes, and what it has become.
 let page=0;
 function sheet(r,reopen){
  const g=r.rogue,turn=pages(['航路','构筑'],page,index=>{page=index;reopen()});
- if(!page)return [turn,make('lk-route',chart(r,{row:148}),make('lk-facts',fact('现在','第 '+g.layer+' 间'),fact('生命',Math.ceil(r.p.hp)+' / '+r.p.max),fact('潮晶',String(g.crystals)),fact('药剂','×'+r.heals),fact('用时',clock(r.time))))];
+ if(!page)return [turn,make('lk-route',chart(r,{row:208}),make('lk-facts',fact('现在','第 '+g.layer+' 间'),fact('生命',Math.ceil(r.p.hp)+' / '+r.p.max),fact('潮晶',String(g.crystals)),fact('药剂','×'+r.heals),fact('用时',clock(r.time))))];
  const note=node('p','','rg-note'),aspect=Book.aspects[g.aspect];
- return [turn,make('lk-build',make('lk-self',make('rg-arm',icon('weapon-'+r.weapon,'wide'),node('b',D.weapons[r.weapon].name),node('span',aspect.name+' '+ROMAN[g.aspectRank])),statList(r)),build(r,note),note)];
+ return [turn,make('lk-build',make('lk-self',make('rg-arm',icon('weapon-'+r.weapon,'wide'),node('b',D.weapons[r.weapon].name),node('span',aspect.name+' '+ROMAN[g.aspectRank])),statList(r)),build(r,note,true),note)];
 }
 // What the next departure could be about: the nearest upgrades and the nearest milestone.
 function goalList(){
@@ -290,12 +316,14 @@ function voyage(r,win){
  const gain=(glyph,value,name)=>make('lk-gain',icon(glyph),count(node('b'),value,v=>'+'+v),node('span',name));
  const marks=make('lk-marks');
  if(report.marks.length){marks.append(node('span','新里程碑'));for(const id of report.marks){const mark=Book.marks.find(item=>item.id===id);marks.append(make('lk-mark',icon('mark-'+id),node('b',mark.name)))}}
+ const score=make('lk-score',count(node('b'),report.score,points),node('span','得分'),report.score>report.before?node('em',report.before?'新纪录':'首个纪录'):null);
+ const parts=make('lk-facts lk-parts',...[['progress','航程'],['clear','通关'],['tech','身手'],['survival','生存'],['speed','速度'],['seals','潮印']].filter(([key])=>report.breakdown[key]).map(([key,name])=>fact(name,report.breakdown[key],points)));
  const scene=make('lk-scene',make('lk-sun'),make('lk-sea'),make('lk-lensi'));scene.setAttribute('aria-hidden','true');
- const front=make('lk-front',node('p','「'+voice(r,win)+'」','lk-voice'),make('lk-facts',...facts.slice(0,3)),make('lk-loot',gain('cur-ash',report.ash,'余烬'),gain('cur-core',report.core,'神核')),report.marks.length?marks:null);
+ const front=make('lk-front',node('p','「'+voice(r,win)+'」','lk-voice'),make('lk-tally',score,standing(r)),make('lk-facts',...facts.slice(0,3)),make('lk-loot',gain('cur-ash',report.ash,'余烬'),gain('cur-core',report.core,'神核')),report.marks.length?marks:null);
  const note=node('p','','rg-note');
- const record=make('lk-record',make('lk-facts',...facts.slice(3)),chart(r,{live:false}),make('lk-build',statList(r),build(r,note),note));
+ const record=make('lk-record',make('lk-sums',make('lk-facts',...facts.slice(3)),parts),chart(r,{live:false}),make('lk-build',statList(r),build(r,note),note));
  $('content').append(scene,front,record);
- action('再次启程',again,true);
+ action('再次启程',restart,true);
  const next=goalList()[0],grow=action('养成',()=>next&&next[4]?next[3]():(home(),$('talents').click()),'result-upgrade');
  if(next?.[4])grow.append(node('small',next[1]));
  const more=action('航程详情',()=>{const open=layer.dataset.page==='record';if(open)delete layer.dataset.page;else layer.dataset.page='record';more.textContent=open?'航程详情':'收起详情';more.setAttribute('aria-expanded',String(!open))},'lk-open');more.setAttribute('aria-expanded','false');
@@ -325,7 +353,7 @@ function aspects(){
 function sealsPage(){
  const meta=S().meta,m=archive(meta),points=sealPoints(m.seals);
  show('seals','潮印');
- $('content').append(currency(meta),node('p',m.wins?'自愿承受的苦难，每一点让余烬结算提高 12%。现在 '+points+' 点，最高通关 '+m.sealBest+' 点。':'首次通关后开放。潮印让敌人更强，也让余烬更多。','rg-lead'));
+ $('content').append(currency(meta),node('p',m.wins?'自愿承受的苦难，每一点让余烬多 12%，得分多 5%。现在 '+points+' 点，最高通关 '+m.sealBest+' 点。':'首次通关后开放。潮印让敌人更强，也让余烬和得分更多。','rg-lead'));
  const grid=make('rg-seals scroll');
  Book.seals.forEach((item,index)=>{
   const level=m.seals[index],card=button(grid,'',()=>{if(!m.wins)return notify('首次通关后开放');C.setSeal(index,level>=item.max?0:level+1);refresh(sealsPage)},'rg-seal'+(level?' on':''));
@@ -371,9 +399,9 @@ function voyagesPage(list,m){
 function rig(weapon){
  const saved=S().savedRun;
  if(saved){
-  const row=make('rg-rig'),g=saved.rogue,text=g?(g.layer?'第 '+g.layer+' 间 · ':'渡口 · ')+saved.cards.length+' 祝福 · '+g.relics.length+' 遗物':'十四闸挑战';
+  const row=make('rg-rig'),g=saved.rogue,text=(g.layer?'第 '+g.layer+' 间 · ':'渡口 · ')+saved.cards.length+' 祝福 · '+g.relics.length+' 遗物';
   row.append(make('rg-rig-item rg-saved',icon('ui-map'),node('span','停泊的航程'),node('b',text)));
-  const drop=button(row,'放弃',open(()=>{show('abandon','放弃这次航程？','祝福和遗物会散去，已经走过的房间照常结算余烬。');action('保留',back,true);action('确认放弃',()=>{C.saveAndReturnHome(true);back()},'danger')}),'rg-rig-item rg-drop');drop.id='rig-drop';
+  const drop=button(row,'放弃',open(()=>{show('abandon','放弃这次航程？','祝福和遗物会散去，已经走过的房间照常结算余烬。');action('保留',back,true);action('确认放弃',giveUp,'danger')}),'rg-rig-item rg-drop');drop.id='rig-drop';
   return row;
  }
  const m=archive(S().meta),item=Book.aspects[m.aspect[weapon]],row=make('rg-rig'),points=sealPoints(m.seals);
@@ -456,7 +484,7 @@ C.on('gameplayEvents',({events,run:r})=>{
  }
 });
 C.on('offerChanged',r=>{if(r===run())offer(r)});
-const plate=boss=>boss.warden?{name:'铁潮闸卫'+(boss.ward2?.phase===2?' Ⅱ':''),phase:boss.ward2?.phase}:boss.champion?{name:boss.champion.affixes.map(id=>Book.affixes.find(item=>item.id===id).name).join(' · ')+' '+(boss.shellMax&&boss.kind===0?'重甲':KINDS[boss.kind]),phase:1}:null;
+const plate=boss=>boss.warden?{name:'铁潮闸卫'+(boss.ward2?.phase===2?' Ⅱ':''),phase:boss.ward2?.phase}:boss.champion?{traits:boss.champion.affixes,name:boss.champion.affixes.map(id=>Book.affixes.find(item=>item.id===id).name).join(' · ')+' '+(boss.shellMax&&boss.kind===0?'重甲':KINDS[boss.kind]),phase:1}:null;
 const forgeable=meta=>Book.aspects.some(item=>{const cost=C.getAspectCost(item.id);return cost&&meta.core>=cost.core&&meta.ash>=cost.ash});
 return {growth,forgeable,offer,release,rewards,sheet,openAt(index){page=index},voyage,aspects,seals:sealsPage,annals,rig,hud,plate,active:()=>!!run()?.rogue,relearn:kit.forget,begin(){lines.reset();stamp='';lastCrystals=null;kit.begin();const r=run();if(r?.rogue)announce(r,{kind:r.rogue.kind})}};
 };

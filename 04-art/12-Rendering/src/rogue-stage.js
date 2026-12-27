@@ -16,9 +16,9 @@ const clamp=(v,a=0,b=1)=>min(b,max(a,v)),out=v=>1-(1-clamp(v))**3,back=v=>{v=cla
 export function createRogueStage({g,K,glow,flame,ring,line,polygon,shadow,lift}){
  const fx=[],soft=()=>low?.5:1;let low=false,flowLevel=0,flowValue=0,seen=null;
  const hex=(x,y,r,fill,edge,w=2,flat=1)=>{const p=[];for(let i=0;i<6;i++){const a=i*PI/3+PI/6;p.push(x+cos(a)*r*flat,y+sin(a)*r)}polygon(p,fill,edge,w)};
- function emblem(id,x,y,size,color,alpha=1){
-  const im=id&&glyphImage(id,144,color);if(!im||!im.complete||!im.naturalWidth)return false;
-  const a=g.globalAlpha;g.globalAlpha=a*alpha;g.drawImage(im,x-size/2,y-size/2,size,size);g.globalAlpha=a;return true;
+ function emblem(id,x,y,size){
+  const im=id&&glyphImage(id);if(!im||!im.complete||!im.naturalWidth)return false;
+  g.drawImage(im,x-size/2,y-size/2,size,size);return true;
  }
  const picture=(art,x,y)=>{const v=art.view;g.drawImage(art.picture,x+v.x,y+v.y,v.w,v.h)};
 
@@ -53,13 +53,13 @@ export function createRogueStage({g,K,glow,flame,ring,line,polygon,shadow,lift})
   for(const s of sides){
    g.save();g.translate(s*slide,0);g.scale(s,1);g.beginPath();g.rect(0,-150,74,152);g.clip();g.drawImage(leafArt,v.x,v.y,v.w,v.h);g.restore();
    g.save();g.beginPath();g.rect(s>0?slide:-72-slide,-150,72,152);g.clip();g.globalAlpha=(1-wide*.75)*dim;
-   hex(s*slide,h,36,'#0a1016e8',color,2.6);emblem(badge,s*slide,h,54,color);g.restore();
+   hex(s*slide,h,36,'#0a1016e8',color,2.6);emblem(badge,s*slide,h,58);g.restore();
   }
-  if(wide>.05){g.globalCompositeOperation='lighter';glow(0,-26,96,color,.6*wide,70);g.globalAlpha=wide;emblem(badge,0,h-3*sin(t*2.4),58+6*wide,color);g.globalAlpha=1;glow(0,h,70,color,.5*wide,86)}
+  if(wide>.05){g.globalCompositeOperation='lighter';glow(0,-26,96,color,.6*wide,70);g.globalAlpha=wide;emblem(badge,0,h-3*sin(t*2.4),60+6*wide);g.globalAlpha=1;glow(0,h,70,color,.5*wide,86)}
   g.restore();
   picture(art.frame,0,0);
   // Room emblem on the lintel, lamps, and what a dangerous gate adds to them
-  const top=-RISE*206+2;hex(0,top,20,'#0b1117f2',roomTint[item.kind]||color,2);emblem('room-'+item.kind,0,top,29,roomTint[item.kind]||'#ffffff');
+  const top=-RISE*206+2;hex(0,top,20,'#0b1117f2',roomTint[item.kind]||color,2);emblem('room-'+item.kind,0,top,32);
   for(const s of sides){glow(s*87,-78,17,art.lamp,(.3+.2*beat+.3*wide)*dim,62);if(item.near)glow(s*87,-78,34,color,.3,96)}
   if(grim){
    glow(0,top-10,tier==='elite'?84:122,roomTint[item.kind],.2+.16*beat,54);
@@ -92,7 +92,7 @@ export function createRogueStage({g,K,glow,flame,ring,line,polygon,shadow,lift})
   // A plate that turns: the rim shows its thickness when it is edge on
   const turn=cos(t*1.35),flat=max(.2,abs(turn)),edge=(1-flat)*7*(turn>0?1:-1);
   hex(x+edge,h,35,'#10171e',color,3,flat);hex(x,h,34,'#0b1218f5',color,3,flat);hex(x,h,28.5,null,'#ffffff42',1.2,flat);
-  g.save();g.translate(x,h);g.scale(flat,1);emblem(face(loot),0,0,46,color)||hex(0,0,13,color,null);g.restore();
+  g.save();g.translate(x,h);g.scale(flat,1);emblem(face(loot),0,0,52)||hex(0,0,13,color,null);g.restore();
   g.globalCompositeOperation='lighter';
   for(let i=0;i<9;i++){const u=(t*.42+seed(i))%1,a=i*2.4+t*.8;g.globalAlpha=sin(u*PI)*.9;g.fillStyle=i%3?color:'#fff';g.fillRect(x+cos(a)*(34-14*u),y-8-104*u,2.4,2.4+3*(1-u))}
   g.restore();
@@ -273,7 +273,7 @@ export function createRogueStage({g,K,glow,flame,ring,line,polygon,shadow,lift})
     if(u>.6)glow(px,py,60,c,.6*sin((u-.6)/.4*PI));
    }else if(o.type==='gateChosen'){const c=roomTint[o.kind]||'#8fe6f2',b=column(c);g.globalAlpha=k;g.drawImage(b,x-120*k,y-420,240*k,430);flame(x,y-70,230*out(u*2),'#ffffff',.55*k,190)}
    else if(o.type==='gateOpen')for(const gate of run.rogue.gates||[])flame(gate.x,gate.y*K-10,150,'#8fe6f2',.35*k,60);
-   else if(o.type==='relicGain'||o.type==='revive'){const c=o.type==='revive'?'#7effc2':'#ffd27a';g.globalAlpha=k;g.drawImage(column(c),px-50*k,py-300,100*k,370);if(o.relic){g.globalCompositeOperation='source-over';const h=py-104-30*out(u*2);g.globalAlpha=min(1,k*2.4);hex(px,h,30,'#0b1218f0',c,3);emblem('relic-'+o.relic,px,h,42,c)}}
+   else if(o.type==='relicGain'||o.type==='revive'){const c=o.type==='revive'?'#7effc2':'#ffd27a';g.globalAlpha=k;g.drawImage(column(c),px-50*k,py-300,100*k,370);if(o.relic){g.globalCompositeOperation='source-over';const h=py-104-30*out(u*2);g.globalAlpha=min(1,k*2.4);hex(px,h,30,'#0b1218f0',c,3);emblem('relic-'+o.relic,px,h,48)}}
    else if(o.type==='flowUp'){g.globalAlpha=k;for(let i=0;i<10;i++){const a=i*TAU/10+o.n,d=50+30*u;line(px+cos(a)*d,p.y*K+sin(a)*d*K-70*u,px+cos(a)*d,p.y*K+sin(a)*d*K-70*u-22*k,'#8ffbe8',2.4*k)}}
    else if(o.type==='flowLost'){g.globalAlpha=k*.8;for(let i=0;i<8;i++){const a=i*TAU/8,d=54+22*u;g.fillStyle='#ff8a9e';g.fillRect(px+cos(a)*d,p.y*K+sin(a)*d*K-30+64*u*u,3,3)}}
    else if(o.type==='wardenEnter'||o.type==='wardenPhase'){const b=column('#ff5a2a');for(let i=0;i<5;i++){const d=(i-2)*74;g.globalAlpha=k*k*.75;g.drawImage(b,x+d-17,y-430+abs(i-2)*50,34,440-abs(i-2)*50)}flame(x,y-70,220,'#ff6a2a',.6*k*k,170)}

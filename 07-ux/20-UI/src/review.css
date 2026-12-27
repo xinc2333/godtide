@@ -7,7 +7,8 @@
   button { appearance:none; padding:0; border:0 }
   em, i { font-style:normal }
   img, video, svg { display:block }
-  .glyph { color:var(--glyph,#F3F7F5) }
+  .print-room { position:absolute }
+  .glyph { object-fit:contain; user-select:none; -webkit-user-drag:none }
 }
 
 @layer tokens {
@@ -172,7 +173,7 @@
     background:linear-gradient(105deg,#081118EE 12%,#081118A6 72%,#081118CB);
   }
   #world[hidden] ~ #overlay {
-    background:linear-gradient(105deg,#081118F0 12%,#081118B8 72%,#081118DE),url(assets/ink/spillway.png) 59% 41% / cover;
+    background:linear-gradient(105deg,#081118F0 12%,#081118B8 72%,#081118DE),url(assets/ink/spillway.webp) 59% 41% / cover;
   }
   #overlay > article {
     --width:62em;
@@ -302,13 +303,13 @@
     inset:0;
     overflow:hidden;
     pointer-events:none;
-    background:linear-gradient(90deg,#0e091471,transparent 48%),url(assets/ink/spillway.png) 62% 50% / cover #0E0914;
+    background:linear-gradient(90deg,#0e091471,transparent 48%),url(assets/ink/spillway.webp) 62% 50% / cover #0E0914;
   }
   /* The signed portrait stays unmirrored. The weapon light is behind it. */
   .mural::after {
     content:""; position:absolute; top:2.8%; left:69%; height:max(103vh,min(67vw,124vh));
     aspect-ratio:1278/1230; transform:translateX(-50%);
-    background:url(assets/ink/lensi.png) center / contain no-repeat;
+    background:url(assets/ink/lensi.webp) center / contain no-repeat;
     filter:drop-shadow(-3px 1px 0 #170f1d) drop-shadow(4px 1px 0 #170f1d) drop-shadow(7px -2px 0 #ffcc79);
   }
   @media (prefers-reduced-motion:no-preference) {
@@ -435,7 +436,7 @@
   }
   .deck nav { grid-template-columns:1fr 1fr }
   .deck nav button { display:flex; align-items:center; justify-content:center; gap:.55em; padding:0; border:1px solid #9d714e99; background:#171322ED; color:#FFF1D5; letter-spacing:.08em; font-size:clamp(14px,1.95vh,26px); text-shadow:0 1px 4px #000 }
-  .deck nav svg { width:1.5em; height:1.5em }
+  .deck nav .glyph { width:1.5em; height:1.5em }
   @media (max-width:1100px), (max-height:620px) {
     .deck nav button { font-size:13px; gap:.4em; letter-spacing:.025em }
   }
@@ -1122,10 +1123,8 @@
   #beat i { width:.54em; height:.38em }
   #beat i:nth-child(8) { margin-left:.27em }
   #beat i.now { background:var(--action) }
-  #cue.red { border-color:#ff5135; background:#2a0909f5 }
   #cue.gold { border-color:#ffbf42 }
   #cue kbd { margin-right:.45em; color:#9af7ff; font:900 .95em/1 Arial,sans-serif }
-  #cue.red kbd { color:#ffcb85 }
   #hud:has(> #boss:not([hidden])) :is(#cue,#beat) { top:calc(var(--hud-y) + 3.2em) }
   #pause, #skip { position:fixed; pointer-events:auto; background:var(--ink) }
   #skip {

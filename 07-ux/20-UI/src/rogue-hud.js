@@ -1,7 +1,6 @@
 // The parts of the fight display that decide what may speak, and when.
 // One message at a time, always in the same place. The first that wants to speak wins.
 const LINES=[
- ['danger',hud=>hud.querySelector('#cue.red:not([hidden])')],
  ['title',hud=>hud.querySelector('.rg-title:not([hidden])')],
  ['tip',hud=>hud.querySelector('.rk-tip:not([hidden])')],
  ['gain',hud=>hud.querySelector('.rk-gains:not([hidden]) > .rk-gain')],

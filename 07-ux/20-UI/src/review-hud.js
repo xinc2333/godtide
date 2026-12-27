@@ -1,62 +1,10 @@
 'use strict';
-import { progress, current } from '../../../03-world/08-Level/src/progress.js';
+import { current } from '../../../03-world/08-Level/src/progress.js';
 import { Extended, Strike, chargeReleaseRatio } from '../../../02-gameplay/06-Balance/src/balance.js';
-import { wetSection, blocked, bounds } from '../../../03-world/07-Environment/src/pool-geometry.js';
 import { isPerfectReload } from '../../../02-gameplay/03-Combat/src/sequence.js';
-import { contains } from '../../../02-gameplay/03-Combat/src/projectiles.js';
 import { clashTarget } from '../../../02-gameplay/03-Combat/src/weapons.js';
 import { glyphNode } from './glyphs.js';
-// Compare the time to impact only for attacks which can reach this position.
-// An enemy winding up is not evidence that its attack covers the player.
-export function threatCue(run,key){
- const p=run.p,state=run.levelState,bridge=state?.id==='B4',boss=state?.id==='B7';
- const hot='red '+(boss?'boss-warn':'hazard');
- const move=label=>[hot,label,key('move')];
- const dodge=(label,walk)=>p.dash>0||p.dashing>0?move(walk):[hot,label,key('dash')];
- let first=null,time=Infinity,wave=null;
- const outer=run.hazards.some(h=>h.hostile&&h.bellPhase===1&&h.delay>0&&!h.done);
- for(const h of run.hazards){
-  if(!h.hostile||h.grounded||h.touched||h.lead&&h.delay>h.lead)continue;
-  if(h.crest){
-   // For advancing waves the solver sets done at launch. Track the leading
-   // edge until it has passed, without calling the whole band invulnerable.
-   const offset=(p.x-h.x)*Math.cos(h.a)-(h.front||0);
-   if(!h.travel||offset<-h.span-p.r*.5||Math.abs(p.y-h.y)>h.r+p.r*.5||
-      h.gap&&Math.hypot(h.gap.x-p.x,h.gap.y-p.y)<=88)continue;
-   const eta=Math.max(0,h.delay)+Math.max(0,offset-h.span-p.r*.5)*h.travel/h.len;
-   if(eta<time){time=eta;first=null;wave=h}
-   continue;
-  }
-  if(h.done||h.delay<=0||h.bellPhase===2&&outer||h.cable&&!h.fixed&&!h.conductive)continue;
-  if(!contains(h,p))continue;
-  const owner=h.source&&run.enemies.find(o=>o.id===h.source);
-  if(h.source&&(!owner||owner.dead||owner.stun||owner.freeze||state?.id&&blocked(state,owner,p)))continue;
-  const eta=h.delay+(h.rocket?Math.max(0,Math.hypot(p.x-h.x,p.y-h.y)-53-p.r-11)/(owner?.rage?642:542):0);
-  if(eta<time){time=eta;first=h;wave=null}
- }
- if(wave){
-  if(state?.id==='A4')return move('退上北侧高台');
-  const gap=state?.mechanism?.gap;
-  if(!Number.isFinite(gap))return dodge('迎浪闪避','横移找缺口');
-  const landing={x:p.x,y:gap,r:p.r};
-  const closed=run.hazards.some(h=>h.hostile&&!h.crest&&!h.done&&!h.grounded&&h.delay>0&&
-   h.delay<=time+.3&&(!h.lead||h.delay<=h.lead)&&contains(h,landing));
-  if(closed)return move('绕红区进带');
-  return move('进避浪带');
- }
- if(!first)return null;
- if(first.conductive)return move('上绿桥避雷');
- if(first.bellPhase===1)return move('进入绿圆心');
- if(first.bellPhase===2)return move('离开圆心');
- if(first.shape==='ring')return move('躲开红环');
- if(first.steam)return move('走出喷流');
- if(first.rocket)return move('侧移躲翼炮');
- if(first.sweep)return dodge('侧闪躲扫射','侧移躲扫射');
- if(first.molten)return dodge('侧闪躲熔刃','侧移躲熔刃');
- if(bridge)return dodge(!wetSection(p)?'沿绿桥闪避':'闪出红区','走出红区');
- if(first.shape==='circle')return dodge('闪出红圈','走出红圈');
- return dodge('闪出红区','走出红区');
-}
+let traitKey='',traitIcons=[];
 export const GodtideHud=({C,S,D,$,node,artwork,key,specialName,usingPad,hidden,inGame,route})=>{
 let previous='';
 let lastCue='';
@@ -164,20 +112,10 @@ function ensureAmmoNote(){
 }
 function guide(r,clashHot){
  const chargeCost=r.fight?0:D.combat.chargeCost;
- const p=r.p,armed=p.ult>=chargeCost,step=$('beat'),el=$('cue');
+ const p=r.p,armed=p.ult>=chargeCost,el=$('cue');
  ensureAmmoNote();
  const gate=r.sluice&&r.room===1;
- step.hidden=!gate||$('curtain').dataset.tone!=='stage';
- const {stage,total}=progress(r),row=current(r);
- const stampWave=stage+'/'+total;
- if(gate&&step.dataset.wave!==stampWave){
-  step.dataset.wave=stampWave;
-  const active=Math.max(0,stage-1);
-  step.querySelector('b').textContent='第 '+String(active+1).padStart(2,'0')+'/'+String(total).padStart(2,'0')+' 阶';
-  const rail=step.querySelector('span');
-  rail.replaceChildren(...Array.from({length:total},(_,index)=>node('i','',index<active?'done':index===active?'now':'pending')));
-  if($('curtain').dataset.tone==='stage')rail.children[active].classList.add('stage-pulse');
- }
+ const row=current(r);
  const state=r.fight,ready=!!p.drawReady,full=ready&&(!state||state.hold>=Extended.chargeFullFrames);
  const charging=armed&&p.holdTime>0;
  const percent=full?100:charging?(state?state.hold/Extended.chargeFullFrames:p.holdTime/D.combat.chargeTime)*100:0;
@@ -185,8 +123,7 @@ function guide(r,clashHot){
  const chargeMode=!armed&&p.holdTime>0&&!ready?'short':chargeStage;
  const attackKey=key('attack');
  const attackInput=usingPad()?'A':document.body.dataset.device==='keyboard'&&attackKey&&attackKey!=='J'?attackKey:'';
- const danger=gate&&!clashHot&&!p.execute?threatCue(r,key):null;
- const urgent=clashHot||!!p.execute||!!danger;
+ const urgent=clashHot||!!p.execute;
  const stamp=[urgent,attackInput,chargeMode,armed,chargeCost,r.weapon,percent,state?.ammo,state?.reload].join();
  if(stamp!==lastChargeStamp){
   lastChargeStamp=stamp;
@@ -207,9 +144,6 @@ function guide(r,clashHot){
  const cable=gate&&r.hazards.find(v=>v.cable&&!v.done),works=gate&&(!row||['A1','B7'].includes(row.id))&&r.works;
  const crossing=works?.side&&!works.claimed&&works.age<3.88;
  const discharge=works?.age>=6.2&&Math.abs(p.y)<194&&Math.abs(Math.abs(p.x)-324)<177&&r.enemies.some(o=>o.spawn<=.23&&!o.dead);
- const shrinking=r.levelState?.phase===2&&r.levelState.phaseTicks>Math.ceil(Extended.boss.inner*60);
- const edge=shrinking&&bounds(r.levelState);
- const atEdge=edge&&(edge.x-Math.abs(p.x)<p.r+36||edge.y-Math.abs(p.y)<p.r+36);
  const notice=state?.notice;
  const activeNotice=notice?.until>state?.frame;
  const technique=activeNotice&&breakCue(notice);
@@ -222,7 +156,6 @@ function guide(r,clashHot){
    !(enemy.ward>0)&&enemy.pattern==='lamp'&&enemy.wind>0);
  const cue=clashHot||p.execute||r.rogue&&r.rogue.phase!=='fight'?null:
    r.levelState?.transition&&row?.id==='A7'?['gold','下潜裁决池']:
-   danger?danger:
    bridge||breakTarget?null:
    cable&&!cable.fixed?['gold','带黄圈炸敌']:
    crossing?['',works.side===1?'← 向左接流':'向右接流 →']:
@@ -231,17 +164,16 @@ function guide(r,clashHot){
    row?.id==='B2'?['',stageCues.B2]:
    row?.id==='A6'?(r.levelState.mechanism?.axis||r.levelState.mechanism?.contact?null:['',stageCues.A6,key('move')]):
    row?.id==='A4'||row?.id==='A7'&&r.levelState.mechanism?.lock===3?null:
-   focused?null:
-   row?.id==='B7'?(atEdge?['red boss-warn','离开红边',key('move')]:null):
+   focused||row?.id==='B7'?null:
    technique?['gold',technique]:
    trap&&r.wave>1?['','击碎冰瓮破甲']:
    row?['',stageCues[row.id]]:
    gate&&r.wave<=1?['',stageCues.A1]:
    gate&&r.wave===2&&p.drawReady?['','松手破甲']:
    gate&&hero&&hero.spawn>0?['','击碎护甲']:null;
- // Keep instructions brief. A live threat always wins over a room reminder.
+ // Keep instructions brief. Attacks are never called out in words: the marks on the floor say where they land.
  const roomHint=cue&&!cue[0]&&row&&cue[1]===stageCues[row.id];
- const show=!!cue&&step.hidden&&(!roomHint||r.levelState?.ticks<=180);
+ const show=!!cue&&(!roomHint||r.levelState?.ticks<=180);
  el.hidden=!show;
  const id=cue?.join()||'';
  if(id!==lastCue){
@@ -305,7 +237,6 @@ function hud(){
  $('hud').hidden=hidden()||s.cinematic!=null||s.mode==='finale'||!!r.execution;
  if($('hud').hidden&&r.status!=='dead')return;
  if(lastActor!==r.p){
-  delete $('beat').dataset.wave;
   clearTimeout(panelTimer);clearTimeout(shieldTimer);
   panel.classList.remove('is-hurt','is-shield-break');lastHp=lastMax=lastShield=healChip=null;
   $('actions').replaceChildren();hideBanner();
@@ -335,7 +266,7 @@ function hud(){
  const specPct=cooldownProgress(p.cd,p.cdMax),dashPct=cooldownProgress(p.dash,p.dashMax);
  const charging=$('flux').dataset.charge!=='idle';
  const toast=!!$('toast').textContent&&!$('toast').hidden;
- const stamp=[marked,usingPad(),$('cue').hidden,$('beat').hidden,ward.hidden,charging,toast,r.weapon,r.room,p.hp,p.max,p.shield,Math.floor(p.ult),cooldownTicks(p.cd),cooldownTicks(p.dash),boss?.hp,boss?.shell,boss?.phase,Math.ceil(boss?.ward*10),r.heals,r.objective,r.status,counter,s.settings.shake,s.settings.flashes].join('|');
+ const stamp=[marked,usingPad(),$('cue').hidden,ward.hidden,charging,toast,r.weapon,r.room,p.hp,p.max,p.shield,Math.floor(p.ult),cooldownTicks(p.cd),cooldownTicks(p.dash),boss?.hp,boss?.shell,boss?.phase,Math.ceil(boss?.ward*10),r.heals,r.objective,r.status,counter,s.settings.shake,s.settings.flashes].join('|');
  if(stamp===previous){
   if(dashFill)dashFill.style.width=dashPct+'%';
   if(specPct!=null&&!counter)specialChip.style.setProperty('--cd-progress',specPct+'%');
@@ -359,7 +290,9 @@ function hud(){
   const bossTag=boss.ward>0?'无敌 '+(Math.ceil(boss.ward*10)/10).toFixed(1)+'s':boss.shell?'护甲 '+boss.shell+'/'+boss.shellMax:'已破甲';
   const extraNote=boss.bound&&bossTag!==r.objective?r.objective:'';
   const plaque=$('boss').querySelector('span');
-  plaque.replaceChildren(node('b',bossTitle,'boss-name'));
+  const traits=plate?.traits?.join()||'';
+  if(traits!==traitKey){traitKey=traits;traitIcons=traits?traits.split(',').map(id=>glyphNode('affix-'+id,'boss-trait')):[]}
+  plaque.replaceChildren(...traitIcons,node('b',bossTitle,'boss-name'));
   if(bossTag)plaque.append(node('em',bossTag,'boss-badge'));
   if(extraNote)plaque.setAttribute('aria-label',bossTitle+' '+bossTag+' '+extraNote);
   else plaque.removeAttribute('aria-label');
@@ -404,7 +337,7 @@ function hud(){
  // Permanently reserve life, tide and pause. Pick the most actionable
  // remaining signals when shield, advice and cooldowns coincide.
  const healing=healChip&&!healChip.hidden;
- const slots=3-Number(!ward.hidden)-Number(!$('cue').hidden||!$('beat').hidden||toast)-Number(charging);
+ const slots=3-Number(!ward.hidden)-Number(!$('cue').hidden||toast)-Number(charging);
  specialChip.hidden=marked||slots<1||!(counter||p.cd)||(!counter&&healing&&slots<2);
  if(healing&&(slots<1||!marked&&counter&&slots<2))healChip.hidden=true;
  chips[0].hidden=!p.dash||slots<=Number(!specialChip.hidden)+Number(!!healChip&&!healChip.hidden);

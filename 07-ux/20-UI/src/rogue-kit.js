@@ -1,6 +1,6 @@
 // What the heroine carries into a fight: her face, her five actions, and a coach for the first voyage.
 import * as Glyphs from './glyphs.js';
-import { describeBond } from './review-rewards.js';
+import { describeBond } from './bonds.js';
 import { Extended } from '../../../02-gameplay/06-Balance/src/balance.js';
 
 const FACE={calm:0,keen:1,shout:2,wary:3,wince:4,sad:5,wow:6,smile:7};

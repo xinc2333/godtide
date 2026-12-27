@@ -42,7 +42,7 @@ def execute(command, browser):
     elif command == 'matrix':
         run('node', TOOLS / 'compile.cjs', '--matrix')
     elif command == 'test':
-        for name in ['sluice', 'lockworks', 'spacing', 'seraph', 'b7_opening', 'extended_curve', 'decisions', 'scale_test', 'pose_export', 'l4_motion_audit', 'l4_mechanics', 'blade_anchor', 'trajectory', 'l4_vfx_binding', 'victory', 'l4_victory', 'l4_levels', 'l4_boss_calibration', 'l4_report', 'strategy_spread', 'rogue_rules', 'rogue_run']:
+        for name in ['sluice', 'lockworks', 'spacing', 'seraph', 'b7_opening', 'extended_curve', 'decisions', 'scale_test', 'pose_export', 'l4_motion_audit', 'l4_mechanics', 'blade_anchor', 'trajectory', 'l4_vfx_binding', 'victory', 'l4_victory', 'l4_levels', 'l4_boss_calibration', 'l4_report', 'strategy_spread', 'rogue_rules', 'rogue_run', 'old_saves', 'voyage_saves']:
             test = next(module / 'tests' / (name + '.cjs') for module in MODULES if (module / 'tests' / (name + '.cjs')).exists())
             run('node', test)
         if browser:

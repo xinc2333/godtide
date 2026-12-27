@@ -15,29 +15,18 @@ from review_test import ReviewServer, Preview, OUTPUT
 
 
 SAVES = """
-const {Engine,pilot,pick,dt}=require('./02-gameplay/06-Balance/tests/sim.cjs');
-const {pack}=require('./08-engineering/23-QA/tests/l4_victory.cjs');
-const saves={};
-for(const weapon of [0,1,2]){
- const run=Engine.start(Engine.meta(),weapon,0,679,{mode:'extended'});
- for(let tick=0;tick<11000&&['choice','play'].includes(run.status);tick++){
-  if(run.status==='choice'){Engine.choose(run,pick(run));continue}
-  const input=pilot(run);input.held=!!input.fire&&!run.p.drawReady;
-  input.special=input.special&&(!run.p.cd||run.p.clash>0||run.p.reprise>0);
-  const events=Engine.tick(run,input,dt),level=run.levelState;
-  if(run.status!=='play')continue;
-  const save=key=>{if(!saves[key])saves[key]=pack(run)};
-  if(weapon===0&&level.id==='A1'&&level.ticks===1)save('sword');
-  if(weapon===1&&level.id==='B4'&&level.ticks===1)save('bridge');
-  if(weapon===2&&level.id==='B4'&&run.orders.some(v=>v.type==='gravity'))save('ring');
-  if(level.id!=='B7')continue;
-  if(weapon===2&&level.ticks>38&&run.orders.some(v=>v.type==='gravity'))save('crown');
-  if(weapon!==1)continue;
-  if(level.ticks===1)save('wing');
-  if(events.some(e=>e.type==='bossPhase'))save('bells');
-  if(level.phaseTicks>352&&run.hazards.some(h=>h.crest)&&run.enemies.some(e=>e.crown&&e.wind>0))save('split');
- }
-}
+const {Engine,dt}=require('./02-gameplay/06-Balance/tests/sim.cjs');
+const {pack,room,kind,act}=require('./08-engineering/23-QA/tests/voyage_saves.cjs');
+const saves={},step=(run,until,limit=9000)=>{for(let i=0;i<limit&&run.status==='play';i++){if(until(run,Engine.tick(run,act(run),dt)))return run}throw Error('moment not reached')};
+const first=run=>{while(run.levelState.ticks<1)Engine.tick(run,{},dt);return run};
+const pull=run=>run.orders.some(v=>v.type==='gravity');
+const strong=run=>{run.p.max=run.p.hp=9000;run.p.power=420;return run},plain=run=>{run.p.max=260;run.p.hp=210;return pack(run)};
+saves.sword=pack(first(room('A2',0)));saves.bridge=pack(first(room('B4',1)));
+saves.ring=plain(step(strong(room('B4',2)),pull));
+saves.crown=plain(step(strong(kind('boss',2)),run=>run.levelState.ticks>38&&pull(run)));
+saves.wing=pack(first(kind('boss',1)));
+saves.bells=plain(step(strong(kind('boss',1)),(run,events)=>events.some(e=>e.type==='bossPhase')));
+saves.split=plain(step(strong(kind('boss',1)),run=>run.levelState.phaseTicks>352&&run.hazards.some(h=>h.crest)&&run.enemies.some(e=>e.crown&&e.wind>0)));
 process.stdout.write(JSON.stringify(saves));
 """
 START = """low => {

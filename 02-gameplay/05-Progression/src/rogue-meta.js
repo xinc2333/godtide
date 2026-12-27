@@ -1,7 +1,8 @@
 import { Book, Rule, BOONS } from './rogue-data.js';
+import { SCORE_RULES, computeScore, extractRunMetrics } from './score.js';
 
 // What the heroine keeps between runs: weapon aspects, seals, milestones and a codex.
-export const fresh=()=>({runs:0,wins:0,deepest:0,best:0,armWins:[0,0,0],aspect:[0,3,6],ranks:[1,0,0,1,0,0,1,0,0],seals:Array(8).fill(0),sealBest:0,marks:[],boons:Array(BOONS).fill(0),relics:[],history:[]});
+export const fresh=()=>({runs:0,wins:0,deepest:0,best:0,armWins:[0,0,0],aspect:[0,3,6],ranks:[1,0,0,1,0,0,1,0,0],seals:Array(8).fill(0),sealBest:0,marks:[],boons:Array(BOONS).fill(0),relics:[],history:[],record:null});
 export function archive(meta){return meta.rogue??=fresh()}
 export function check(raw,ok,int){
  const base=fresh();
@@ -21,6 +22,9 @@ export function check(raw,ok,int){
  m.marks=m.marks.filter(id=>Book.marks.some(item=>item.id===id));
  m.relics=m.relics.filter(id=>Book.relics.some(item=>item.id===id));
  for(const row of m.history)ok(row&&['win','dead','quit'].includes(row.outcome)&&['time','weapon','aspect','layer','kills','seals','cards','relics','school'].every(key=>int(row[key]+1)));
+ // The best voyage by score, for the board on this computer. Saves from before there was one simply have none.
+ const best=m.record;
+ ok(best===null||best&&typeof best==='object'&&int(best.score)&&best.score<=SCORE_RULES.maxTotal&&int(best.weapon,2)&&int(best.aspect,8)&&int(best.seals,SCORE_RULES.sealPoints)&&int(best.layer,SCORE_RULES.rooms)&&int(best.time)&&typeof best.won==='boolean');
  return m;
 }
 export const sealPoints=seals=>seals.reduce((sum,v)=>sum+v,0);
@@ -58,8 +62,10 @@ export function settle(run,outcome){
  const marks=Book.marks.filter(item=>earned[item.id]&&!m.marks.includes(item.id));
  for(const item of marks){m.marks.push(item.id);meta.core+=item.core;run.core+=item.core}
  const top=Math.max(...run.sets);
- const report={outcome,time:Math.floor(run.time),weapon:run.weapon,aspect:g.aspect,layer:g.layer,kills:run.kills,seals:points,cards:run.cards.length,relics:g.relics.length,school:top?run.sets.indexOf(top):-1};
+ const {total:score,breakdown,metrics}=computeScore(extractRunMetrics(run,outcome)),last=m.record;
+ const report={outcome,score,time:Math.floor(run.time),weapon:run.weapon,aspect:g.aspect,layer:g.layer,kills:run.kills,seals:points,cards:run.cards.length,relics:g.relics.length,school:top?run.sets.indexOf(top):-1};
+ if(score>(last?.score??0))m.record={score,weapon:run.weapon,aspect:g.aspect,seals:points,layer:g.layer,time:Math.floor(run.time),won};
  m.history.unshift(report);m.history.length=Math.min(8,m.history.length);
- g.report={...report,ash:run.ash,core:run.core,bonus,marks:marks.map(item=>item.id),crystals:g.earned};
+ g.report={...report,ash:run.ash,core:run.core,bonus,marks:marks.map(item=>item.id),crystals:g.earned,breakdown,metrics,before:last?.score??0};
  return report;
 }

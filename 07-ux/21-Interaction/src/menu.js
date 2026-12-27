@@ -38,7 +38,7 @@ export function toggleFullscreen(){
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  else document.documentElement.requestFullscreen?.().catch(()=>{});
 }
-export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceChanged,notify,C,pause,resume,back,start,home,selectWeapon,codex,rewards,feel,turnPage=()=>false}){
+export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceChanged,notify,C,pause,resume,back,start,home,selectWeapon,rewards,feel,turnPage=()=>false}){
  const root=()=>$(read().menu==='cover'?'cover':'overlay');
  const device=setInputMode;
  window.addEventListener('godtide:inputmode',deviceChanged);
@@ -64,25 +64,23 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
  function navigate(direction){
   const before=document.activeElement;
   travel(direction);
-  if(document.activeElement!==before&&read().menu!=='codex')feel?.move();
+  if(document.activeElement!==before)feel?.move();
  }
  function travel(direction){
-  const {menu,codexTab}=read(),active=document.activeElement;
+  const {menu}=read(),active=document.activeElement;
   const horizontal=direction==='left'||direction==='right';
   const step=direction==='left'||direction==='up'?-1:1;
   if(menu==='cover'&&!root().contains(active))focus($('start'));
   if(horizontal&&active?.matches('input[type=range]')){
    active.stepUp(step);active.dispatchEvent(new Event('input',{bubbles:true}));return;
   }
-  if(menu==='codex'&&horizontal)return codex(codexTab+step);
-  if(menu==='choices'&&horizontal&&active.matches('.pick,.rg-pick:not(.rg-option)')){
-   const cards=focusable(root()).filter(item=>item.matches('.pick,.rg-pick'));
+  if(menu==='choices'&&horizontal&&active.matches('.rg-pick:not(.rg-option)')){
+   const cards=focusable(root()).filter(item=>item.matches('.rg-pick'));
    return focus(cards[(cards.indexOf(active)+step+cards.length)%cards.length]);
   }
   if(!horizontal){
    const scroll=root().querySelector('.scroll');
    if(scroll&&!scroll.querySelector('button:enabled')&&scrollList(root(),step))return;
-   if(menu==='choices'&&active.matches('.pick')&&scrollList(root(),step))return;
   }
   move(focusable(root()),direction);
  }
@@ -175,7 +173,7 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
   if(valid?.round!==rewards.round()||valid.target!==event.target.closest('button'))stop(event);
  },true);
  window.addEventListener('godtide:gamepad',event=>{
-  const detail=event.detail,{menu,listening,weapon,codexTab}=read();
+  const detail=event.detail,{menu,listening,weapon}=read();
   const control=detail.control;
   if(!detail.pressed||menu==='loading')return;
   if(changingShot){detail.consume=true;return}
@@ -201,13 +199,12 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
   if(control==='shoulderLeft'||control==='shoulderRight'){
    const step=control==='shoulderLeft'?-1:1;
    if(menu==='cover')return selectWeapon((weapon+step+3)%3);
-   if(menu==='codex')return codex(codexTab+step);
    if(turnPage(step))return;
    return scrollList(root(),step);
   }
  });
  window.addEventListener('keydown',event=>{
-  const {menu,listening,codexTab}=read();
+  const {menu,listening}=read();
   if(event.ctrlKey||event.altKey||event.metaKey||menu==='loading')return;
   const code=event.code;
   if(!event.repeat&&!event.isComposing){lastClick=null;device('keyboard')}
@@ -238,7 +235,6 @@ export function connectMenu({handlers,$,S,read,clearListening,toggleHud,deviceCh
   if(code==='PageUp'||code==='PageDown')return scrollList(root(),code==='PageUp'?-1:1);
   if(code.startsWith('Arrow'))return navigate(code.slice(5).toLowerCase());
   if(code==='Enter'||code==='Space'||code==='NumpadEnter')return confirm();
-  if(menu==='codex'&&(code==='KeyQ'||code==='KeyE'))return codex(codexTab+(code==='KeyQ'?-1:1));
   if((code==='KeyQ'||code==='KeyE')&&turnPage(code==='KeyQ'?-1:1))return;
   if(menu==='choices'&&code==='KeyR')return rewards.reroll();
   if(/^Digit[1-6]$/.test(code)){

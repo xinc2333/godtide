@@ -234,8 +234,9 @@ function deal(r,school,count,floorTier,bonus){
  }
  return list;
 }
+const dealBoons=(r,school,source,floorTier)=>deal(r,school,width(r),floorTier,source==='elite'?.12:source==='dock'?.05:0);
 function offerBoon(r,school,source='',floorTier=0){
- const bonus=source==='elite'?.12:source==='dock'?.05:0,items=deal(r,school,width(r),floorTier,bonus);
+ const items=dealBoons(r,school,source,floorTier);
  if(!items.length){income(r,45);return}
  for(const item of items)archive(r.meta).boons[item.id]=max(1,archive(r.meta).boons[item.id]);
  open(r,{type:'boon',items,school:school??null,floor:floorTier,source});
@@ -246,12 +247,16 @@ function drawRelic(r,except=[]){
  const u=R(r)-(threatOf(r.rogue.layer)*.012),rank=u<.12?2:u<.45?1:0,exact=pool.filter(item=>item.rank===rank);
  return any(r,exact.length?exact:pool).id;
 }
-function offerRelic(r,source){
+function drawRelics(r,source){
  const count=source==='vault'||source==='warden'?3:2,items=[];
  for(let i=0;i<count;i++){
   const cursed=source==='vault'&&i===2&&R(r)<.45?relicPool(r,true):[];
   const id=cursed.length?any(r,cursed).id:drawRelic(r,items);if(id)items.push(id);
  }
+ return items;
+}
+function offerRelic(r,source){
+ const items=drawRelics(r,source);
  if(!items.length){income(r,60);return}
  open(r,{type:'relic',items,source});
 }
@@ -306,6 +311,24 @@ function stock(r){
  if(r.runes.some(rank=>rank<3))goods.push({kind:'rune',price:price(r,Rule.price.rune),sold:false});
  goods.push({kind:'tonic',price:price(r,Rule.price.tonic),sold:false},{kind:'mend',price:price(r,Rule.price.mend),sold:false});
  g.stall=goods;
+}
+// The pictures the next choice will show, so that they can be loaded in time. The seed is put back: looking changes nothing.
+export function peek(r){
+ const g=r.rogue,seed=r.seed,offer=g.offer,loot=g.loot&&!g.loot.taken?g.loot:null,list=[];
+ const boons=items=>items.map(item=>'boon-'+item.id),runes=()=>[0,1,2].map(slot=>'rune-'+(r.weapon*3+slot));
+ const relics=source=>drawRelics(r,source).map(id=>'relic-'+id);
+ if(offer?.type==='boon')list.push(...boons(offer.items));
+ else if(offer?.type==='relic')list.push(...offer.items.map(id=>'relic-'+id));
+ else if(offer?.type==='temper')list.push(...offer.items.map(slot=>'boon-'+r.cards[slot].id));
+ else if(loot?.type==='boon')list.push(...boons(dealBoons(r,loot.school,g.kind,0)));
+ else if(loot?.type==='relic')list.push(...relics(g.kind));
+ if(offer?.type==='rune'||loot?.type==='rune'||['camp','shop'].includes(g.kind))list.push(...runes());
+ if(g.kind==='vault')list.push(...relics('vault'));
+ // The fire opens on what is already owned, and both the fire and the shop can open on the weapon's own runes.
+ if(g.kind==='camp')list.push('deed-rest','deed-temper','deed-rune',...r.cards.map(item=>'boon-'+item.id));
+ if(g.kind==='event'&&g.station?.event)list.push('event-'+g.station.event);
+ for(const item of g.stall||[])list.push(item.kind==='relic'?'relic-'+item.id:item.kind==='boon'?'boon-'+item.card.id:item.kind==='rune'?'deed-rune':'goods-'+item.kind);
+ r.seed=seed;return list;
 }
 function visit(r){
  const g=r.rogue,spot=g.station;
@@ -410,5 +433,5 @@ export function finishRun(r,outcome){
  if(!r||r.recorded||r.practice||r.inTick)return;
  r.recorded=true;settle(r,outcome);
 }
-export const Rogue={begin,cycle,pick,reroll,skip,eventOptions,grant,gain,finish:finishRun,archive,sealPoints,temperable:canTemper,price};
+export const Rogue={begin,cycle,pick,reroll,skip,eventOptions,peek,grant,gain,finish:finishRun,archive,sealPoints,temperable:canTemper,price};
 export { Boons, Book, Rule, nodeOf, LAST, GATE, actOf, boon };

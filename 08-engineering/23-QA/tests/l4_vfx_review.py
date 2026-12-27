@@ -2,9 +2,8 @@ import json
 import threading
 from functools import partial
 from pathlib import Path
-from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
-from review_test import Preview, ROOT, OUTPUT
+from review_test import Preview, ReviewServer, ROOT, OUTPUT
 
 OUT = ROOT / '.cache/review-evidence/stage3'
 SETUP = '''() => {
@@ -25,10 +24,12 @@ SETUP = '''() => {
   }
   throw Error(type+' '+JSON.stringify(events.slice(-10)));
  };
- window.begin=weapon=>{
+ window.begin=(weapon,place='A1')=>{
   if(core.getState().run||core.getState().court)core.saveAndReturnHome(true);
   core.updateSettings({cinematics:false,quality:'high',music:0,sfx:0,shake:false,assist:false});
   core.startRun(weapon,0);window.clock=performance.now();window.run=core.getState().run;
+  // Through the first gate into a fight. The room with the two locks sends a shield and two hounds, the cast of most scenes below.
+  {const g=run.rogue,room=g.map[1].find(node=>node.kind==='battle');room.room=place;Object.assign(g,{offer:null,loot:null,next:room.id,phase:'leave'});run.levelState.transition=1}
   run.seed=679;run.elapsed=4;run.p.inv=70;run.p.ult=100;advance(3);
   for(const enemy of run.enemies){enemy.spawn=0;enemy.speed=0;enemy.cd=80;enemy.hp=enemy.max=6000}
   Object.assign(run.p,{x:-130,y:111});
@@ -82,7 +83,7 @@ def review(browser, url):
         snap('12-cleave', "begin(0);until('ult',ultimate);advance(11)")
         snap('13-storm', "begin(1);until('ult',ultimate);advance(11)")
         snap('14-eclipse', "begin(2);until('ult',ultimate);advance(13)")
-        snap('15-cable', "begin(1);run.wave=3;run.nextWave=4;run.disaster=7;until('arcTrack');advance(68);until('arcDrop',{left:true});advance(4)")
+        snap('15-cable', "begin(1,'A3');until('arcTrack',{},400);advance(68);until('arcDrop',{left:true});advance(4)")
     finally:
         print(errors, flush=True)
         (OUT / 'captures.json').write_text(json.dumps({'seed': 679, 'frames': ledger, 'errors': errors}, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -90,7 +91,7 @@ def review(browser, url):
 
 
 if __name__ == '__main__':
-    with ThreadingHTTPServer(('127.0.0.1', 0), partial(Preview, directory=str(OUTPUT))) as server:
+    with ReviewServer(('127.0.0.1', 0), partial(Preview, directory=str(OUTPUT))) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as playwright:

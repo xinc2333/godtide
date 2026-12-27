@@ -83,12 +83,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   return fillText.call(this,text,...args);
  };
  window.addEventListener('animationstart',event=>{
-  if(['stage-fade','tide-fade'].includes(event.animationName))curtainTones.push(event.target.dataset.tone);
-  if(event.animationName==='stage-fade'){
-   const style=getComputedStyle(event.target);
-   window.stageEffect=[style.animationDuration,style.pointerEvents,getComputedStyle(event.target,'::before').animationName];
-  }
-  if(event.animationName==='beat-flare')window.stageBeat=[event.target.matches('#beat i.now'),getComputedStyle(event.target,'::after').animationDuration];
+  if(event.animationName==='tide-fade')curtainTones.push(event.target.dataset.tone);
  });
  const overlay=document.getElementById('overlay');
  const observer=new MutationObserver(()=>{
@@ -107,7 +102,7 @@ COMPETITIVE = '''
 if(sessionStorage.competition){
  const names=window.competitionNames||['归潮','月色与锚','暗礁','白帆','北境','逆流而上抵达深潮裁决池','流火','远帆','深蓝','回澜'];
  const rival={rank:6,nickname:names[5],gap:420,best_score:18240};
- const player={id:17,nickname:null,needs_nickname:true,best_score:17820,best_weapon:1,rank:7,next_rival:rival};
+ const player={id:17,nickname:null,needs_nickname:true,best_score:17820,best_weapon:1,best_aspect:3,best_seals:0,rank:7,next_rival:rival};
  const calls=window.competitionCalls=[];
  window.mockPlayer=player;
  window.__GODTIDE_MOCK_API__=async(path,options)=>{
@@ -126,14 +121,14 @@ if(sessionStorage.competition){
     const rank=index+1,own=rank===player.rank;
     return {rank,is_self:own,nickname:own?player.nickname:names[index]||'静水阶 '+rank,
      best_score:own?player.best_score:scores[index]||17820-300*(rank-7),weapon:own?player.best_weapon:index%3,
-     cleared:rank<15,stage:rank<15?14:9,time_sec:82+index*2};
+     cleared:rank<15,layer:rank<15?12:9,time_sec:282+index*2,seals:Math.max(0,9-index),aspect:index%3*3};
    });
    return {entries,total_ranked:50,self:{...player,...entries[player.rank-1]}};
   }
   if(path==='/api/runs/submit'){
    const next_rival={rank:2,nickname:names[1],gap:360,best_score:20200};
    Object.assign(player,{best_score:19840,best_weapon:body.weapon,rank:3,next_rival});
-   return {score:19840,breakdown:{progress:6650,clear:3000,tech:5250,survival:2800,speed:2140},
+   return {score:19840,breakdown:{progress:7100,clear:6000,tech:3240,survival:1800,speed:1700,seals:0},
     best_score:19840,prev_rank:7,new_rank:3,rank_delta:4,is_new_best:true,next_rival};
   }
   if(path==='/api/runs/start'){
@@ -157,12 +152,11 @@ HUD_METRICS = '''function measureGameUI(){
  const find=s=>[...document.querySelectorAll(s)].filter(shown);
  const menu=document.querySelector('#overlay').dataset.menu;
  const page=innerWidth*innerHeight;
- const popup=menu==='choices';
  const cover=menu==='cover'&&find('#cover').length>0;
- const pause=menu==='pause'&&find('.restart-run').length>0;
- if(!popup&&!pause&&!cover&&!find('#hud').length)return null;
- const fixed='#vitals,#barrier,#pause,#cue,#beat,#boss,.ammo-note,#actions>span,#toast:not(:empty)';
- const parts=find(cover?'.wordmark,#cover button':popup||pause?'#overlay>article':fixed);
+ if(!cover&&!find('#hud').length)return null;
+ // The strip with the room number belongs to the fight display too, so it counts.
+ const fixed='#vitals,#barrier,#pause,#cue,#boss,.rg-top,.ammo-note,#actions>span,#toast:not(:empty)';
+ const parts=find(cover?'.wordmark,#cover button':fixed);
  const boxes=parts.map(x=>x.getBoundingClientRect());
  const label=x=>x.id||x.dataset.action||(x.dataset.weapon!=null?'weapon-'+x.dataset.weapon:
   x.matches('.meters .meter')?'life':x.matches('#boss .meter')?'boss-hp':x.className);
@@ -174,24 +168,24 @@ HUD_METRICS = '''function measureGameUI(){
   area+=a.width*a.height;
   if(a.x<-.5||a.y<-.5||a.right>innerWidth+.5||a.bottom>innerHeight+.5)overlap.push(['outside',label(parts[i])]);
   for(const [j,b] of boxes.slice(0,i).entries()){
+   // The shield is a bar along the top edge of the voyage's own block.
+   if(parts[i].contains(parts[j])||parts[j].contains(parts[i]))continue;
    if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5)overlap.push([label(parts[i]),label(parts[j])]);
   }
  }
  const boss=!!find('#boss').length,ammo=!!find('.ammo-note').length;
  const charge=!!find('#flux[data-charge]:not([data-charge=idle])').length;
- const fields='.meters>.meter,#pause,#cue,#beat,.ammo-note,#actions>span,#boss .boss-name,#boss .meter,#boss .boss-badge,#toast:not(:empty)';
- const items=find(cover?'#cover button':popup||pause?'#overlay button':fields).map(label);
+ const fields='.meters>.meter,#pause,#cue,.ammo-note,#actions>span,#boss .boss-name,#boss .meter,#boss .boss-badge,#toast:not(:empty)';
+ const items=find(cover?'#cover button':fields).map(label);
  if(charge)items.push('charge');
- const controls=find('#overlay button');
- const limit=cover?9:pause?5:popup?3+Number(!!find('.btn-reroll,.btn-exit-muted').length):boss?10:6+Number(ammo);
- // In a voyage #vitals is one block that also holds the portrait and the five action keys, which this check never counted while they stood apart.
- // Measured 2026-12-26: the block and the pause button take 4.7% at 1366x768 and 1920x1080, 7.1% at 911x512. Before, the bars alone took 2.0% and 2.5%.
- const route=!!find('#hud.is-route').length,small=innerWidth<=1100||innerHeight<=620;
- const maxArea=cover?16:pause?17:popup?37:(boss?5:2.6)+(route?small?4.7:2.3:0);
+ const limit=cover?9:boss?10:6+Number(ammo);
+ // In a voyage #vitals is one block that also holds the portrait and the five action keys. Measured 2026-12-27 with the room strip:
+ // 4.5% in a fight and 5.6% with a boss or an elite at 1366x768 and above (6.5% and 8.5% before), 6.8% and 7.9% at 911x512. The warning line comes and goes.
+ const route=!!find('#hud.is-route').length,small=innerWidth<=1100||innerHeight<=620,line=find('#cue').length?small?2.2:1.1:0;
+ const maxArea=cover?16:route?(boss?small?8.2:5.8:small?7:5.2)+line:boss?5:2.6;
  const ratio=area/page*100;
- const cards=find('.pick').reduce((n,x)=>n+x.getBoundingClientRect().width*x.getBoundingClientRect().height,0)/page*100;
- return {scene:cover?'cover':pause?'pause':popup?'choice':boss?'boss':'fight',items,count:items.length,limit,ratio,maxArea,cards,overlap,
-   pass:items.length<=limit&&ratio<=maxArea&&cards<=25&&!overlap.length&&(!popup||find('.pick').length===3&&controls.length<=4)};
+ return {scene:cover?'cover':boss?'boss':'fight',items,count:items.length,limit,ratio,maxArea,overlap,
+   pass:items.length<=limit&&ratio<=maxArea&&!overlap.length};
 }'''
 
 LAYOUT = '''async () => {
@@ -212,8 +206,12 @@ LAYOUT = '''async () => {
  }
  const menu=document.querySelector('#overlay').dataset.menu;
  if(document.querySelector('#cinema,[data-menu="cinema"]')||document.body.innerText.includes('影厅'))problems.push(['theatre entry',menu]);
- if(find('svg').some(item=>!item.closest('.hold-key,.rg-chart')&&!item.matches('svg.glyph[data-glyph][aria-hidden="true"]')))problems.push(['unexpected SVG',menu]);
- for(const item of find('.glyph'))if(!item.closest('.rg-chart')&&(!item.querySelectorAll('path[d]').length||!box(item).width))problems.push(['empty glyph',item.dataset.glyph]);
+ // Icons are printed pictures now, no longer vector drawings: one <img class="glyph"> each, and it has to have arrived.
+ const broken=document.body.innerText.match(/.{0,8}(undefined|NaN|\\[object).{0,8}/);
+ if(broken)problems.push(['broken text',broken[0]]);
+ if(find('svg').some(item=>!item.closest('.hold-key,.rg-chart')&&!item.matches('.print-room')))problems.push(['unexpected SVG',menu]);
+ for(const item of find('.glyph'))if(!item.matches('img[data-glyph][aria-hidden="true"][alt=""]')||!item.complete||!item.naturalWidth||!box(item).width)problems.push(['empty glyph',item.dataset.glyph]);
+ for(const item of find('.rg-chart image'))if(!item.dataset.glyph||!box(item).width)problems.push(['empty chart sign',item.dataset.glyph]);
  if(document.querySelector('[data-glyph-slot]'))problems.push(['glyph slot left',menu]);
  for(const item of find('#cover .deck button'))if(box(item).right>=innerWidth*.44)problems.push(['cover art',label(item)]);
  for(const entry of find('#rankCard')){
@@ -221,7 +219,7 @@ LAYOUT = '''async () => {
   if(!entry.matches('#cover > #rankCard')||rect.left<innerWidth*.8||rect.right>innerWidth-16||rect.top<15||rect.bottom>innerHeight*.12)problems.push(['rank corner',rect.toJSON()]);
  }
  if(document.querySelector('#difficulty')||/退潮|涨潮|难度/.test(document.body.innerText))problems.push(['difficulty',menu]);
- for(const row of find('.rank-row,.rank-record,.score-banner,.score-badges,.stats,.result-cards,#rankCard,.resonance-progress,.blessing-title,.forge-head,.special-hot')){
+ for(const row of find('.rank-row,.rank-record,#rankCard,.special-hot')){
   const children=[...row.children].filter(child=>child.getClientRects().length&&!child.matches('.act-cd-fill'));
   for(const [index,child] of children.entries()){
    if(!fits(box(row),box(child))||child.scrollWidth>child.clientWidth+1)problems.push(['rank layout',label(child),box(child).toJSON(),child.scrollWidth]);
@@ -231,31 +229,21 @@ LAYOUT = '''async () => {
    }
   }
  }
- for(const grid of find('.reward-grid')){
-  if(grid.scrollHeight>grid.clientHeight+1)problems.push(['reward scroll',grid.scrollHeight,grid.clientHeight]);
-  for(const card of grid.children){
-   const rect=box(card),area=box(grid);
-   if(rect.top<area.top+6||rect.left<area.left+6||rect.right>area.right-6||rect.bottom>area.bottom-6)problems.push(['pick outline',label(card)]);
-   const name=card.querySelector('.blessing-title,.forge-title'),badge=card.querySelector('.tier,.forge-head');
-   if(box(name).right>box(badge).left+.5)problems.push(['title overlap',name.innerText,badge.innerText]);
-   const resonance=card.querySelector('.resonance-progress');
-   if(resonance&&!fits(rect,box(resonance)))problems.push(['resonance',resonance.innerText]);
-  }
+ for(const button of find(':is([data-menu="pause"],[data-menu="voyage"]) #buttons>:is(#codex,#manual,#annals,.restart-run)')){
+  const icon=button.querySelector('.glyph'),gear=document.querySelector('#pause-settings .glyph');
+  if(!icon?.matches('.glyph.ui-icon.pause-icon')||button.querySelectorAll('svg,img').length!==1||!gear||box(icon).width!==box(gear).width||box(icon).height!==box(gear).height)problems.push(['pause icon',label(button)]);
  }
- for(const button of find('[data-menu="pause"] #buttons>:is(#codex,#manual,.restart-run)')){
-  const icon=button.querySelector('svg'),gear=document.querySelector('#pause-settings svg');
-  if(!icon?.matches('.glyph.ui-icon.pause-icon')||button.querySelectorAll('svg,img').length!==1||!gear||box(icon).width!==box(gear).width||box(icon).height!==box(gear).height||getComputedStyle(icon).color!=='rgb(255, 255, 255)')problems.push(['pause icon',label(button)]);
- }
- for(const button of find('#settings,#pause-settings'))if(button.querySelectorAll(':scope > svg.settings-cog[data-glyph="ui-settings"]').length!==1)problems.push(['settings gear',menu]);
+ for(const button of find('#settings,#pause-settings'))if(button.querySelectorAll(':scope > img.settings-cog[data-glyph="ui-settings"]').length!==1)problems.push(['settings gear',menu]);
  for(const image of find('img')){
   const style=getComputedStyle(image);
   const fit=image.matches('.blessing-art-img')?'cover':'contain';
-  if(image.getAttribute('alt')!==''||image.decoding!=='async'||!image.naturalWidth||style.objectFit!==fit)problems.push(['image',image.src]);
+  // An icon decodes in step with the page, so that a redraw never flashes; every other picture may come a frame later.
+  if(image.getAttribute('alt')!==''||image.decoding!==(image.matches('.glyph')?'sync':'async')||!image.naturalWidth||style.objectFit!==fit)problems.push(['image',image.src]);
  }
  if(getComputedStyle(document.querySelector('#curtain')).pointerEvents!=='none')problems.push(['curtain input']);
  if(document.querySelector('#skip').hidden!==(GodtideCore.getState().cinematic==null))problems.push(['skip visibility']);
  const compact=innerWidth<=1100||innerHeight<=720;
- for(const element of find('#cover,.deck,#rankCard,.score-panel,.score-banner,.personal-best,.nickname-line,.rank-head,.stats,.result-cards,#hud,#hud .panel,.death-banner,.fatal-cause,#overlay,#overlay>article,#headline,#subtitle,#content,#buttons,.scroll,.currency-bar,.build-context-bar')){
+ for(const element of find('#cover,.deck,#rankCard,.personal-best,.nickname-line,.rank-head,#hud,#hud .panel,.death-banner,#overlay,#overlay>article,#headline,#subtitle,#content,#buttons,.scroll,.currency-bar,.build-context-bar')){
   const rect=box(element);
   if(!fits(viewport,rect)||element.scrollWidth>element.clientWidth+1)problems.push(['overflow',label(element),rect.toJSON(),element.scrollWidth]);
   if(!element.matches('.scroll')&&element.scrollHeight>element.clientHeight+1)problems.push(['height',label(element),element.clientHeight,element.scrollHeight]);
@@ -325,9 +313,15 @@ def layout(page):
 
 
 def pad(page, button):
+    # A press counts once the game has read it. A fixed 50 ms could fall between two reads on a busy computer.
     for state in [True, False]:
-        page.evaluate('([index,pressed])=>simPad.buttons[index].pressed=pressed', [button, state])
-        page.wait_for_timeout(50)
+        page.evaluate('''([index,pressed])=>new Promise(done=>{
+            const seen=({detail})=>{if(detail.pressed===pressed&&!detail.repeat)finish()};
+            const finish=()=>{clearTimeout(late);window.removeEventListener('godtide:gamepad',seen);setTimeout(done,34)};
+            const late=setTimeout(finish,900);
+            window.addEventListener('godtide:gamepad',seen);
+            simPad.buttons[index].pressed=pressed;
+        })''', [button, state])
 
 
 def active(page, selector):
@@ -362,181 +356,107 @@ def fixture(page, data, ready='#start:enabled'):
 
 def guard_state(page, kind, state):
     layer = page.locator('#overlay')
-    seen = layer.evaluate('item=>[item.dataset.guardState,item.dataset.guardKind,item.dataset.guardMs]')
+    seen = layer.evaluate('item=>[item.dataset.guardState,item.dataset.offer,item.dataset.guardMs]')
     assert seen == [state, kind, '600'], seen
     assert page.locator('#overlay > article > *').evaluate_all('items=>items.map(item=>item.id)') == ['headline', 'subtitle', 'content', 'buttons']
-    assert page.locator('.reward-grid .pick').count() == 3
-    assert page.locator('.forge-icon-img' if kind == 'anvil' else '.blessing-art-img').count() == 3
-    assert page.locator('.pick[data-selected=true]').count() == 0 and not page.locator('#reward-confirm').count()
-    refreshed = page.locator('.pick-refresh-tag').count() == 3
-    assert page.inner_text('#subtitle') == ('已获祝福不变' if refreshed else '先选 1 张卡片')
-    assert page.is_hidden('.pick-select-state kbd')
-    if kind == 'anvil':
-        assert page.evaluate('''() => [...document.querySelectorAll('.forge-card')].every((card,index)=>{
-            const rank=GodtideCore.getState().run.runes[index];
-            if(!rank)return card.querySelector('.forge-unlock')?.textContent==='新解锁';
-            return rank===3?card.disabled:card.querySelector('.forge-upgrade')?.textContent==='▲ 升至 '+(rank+1)+' 阶';
-        })''')
+    # Three blessings or runes, but only two relics.
+    offered = page.evaluate('GodtideCore.getState().run.rogue.offer.items.length')
+    assert offered == (2 if kind == 'relic' else 3), (kind, offered)
+    assert page.locator('.rg-cards .rg-pick').count() == offered and page.locator('.rg-card .blessing-art-img').count() == offered
+    assert page.locator('.rg-pick.is-selected,.rg-confirm').count() == 0
 
 
 def selection(page):
     return page.evaluate('''() => {
       const {run}=GodtideCore.getState();
-      return [run.cards,run.runes,run.rerolls,localStorage.getItem('godtide.sluice.5')];
+      return [run.cards.length,run.runes,run.rogue.relics,run.rerolls,run.rogue.crystals,localStorage.getItem('godtide.sluice.5')];
     }''')
 
 
 def confirmation(page, kind):
-    cards = page.locator('.pick')
+    cards = page.locator('.rg-pick')
     before = selection(page)
     # Must run first. All early inputs go in within one step, so a slow browser cannot let the 600 ms lock run out between them.
     early = page.evaluate('''() => {
         const layer=document.querySelector('#overlay'),from=layer.dataset.guardState;
         if(from!=='locked')return [from];
-        const point=[20,4].find(value=>document.elementFromPoint(value,value)===layer);
-        for(const type of ['pointerdown','pointerup','click'])layer.dispatchEvent(new PointerEvent(type,{clientX:point,clientY:point,button:0,isPrimary:true,pointerId:1,pointerType:'mouse',bubbles:true,cancelable:true}));
-        for(const [key,code] of [['1','Digit1'],['r','KeyR']])for(const type of ['keydown','keyup'])
+        for(const type of ['pointerdown','pointerup','click'])layer.dispatchEvent(new PointerEvent(type,{clientX:4,clientY:4,button:0,isPrimary:true,pointerId:1,pointerType:'mouse',bubbles:true,cancelable:true}));
+        for(const [key,code] of [['1','Digit1'],['1','Digit1'],['r','KeyR']])for(const type of ['keydown','keyup'])
             (document.activeElement||document.body).dispatchEvent(new KeyboardEvent(type,{key,code,bubbles:true,cancelable:true}));
-        document.querySelector('.pick').click();
-        return [from,layer.dataset.guardState,!!document.querySelector('#reward-confirm'),layer.dataset.menu,point>0];
+        const card=document.querySelector('.rg-pick');card.click();card.click();
+        return [from,layer.dataset.guardState,!!document.querySelector('.rg-confirm'),layer.dataset.menu];
     }''')
-    if early[0] == 'locked': assert early == ['locked', 'locked', False, 'choices', True] and selection(page) == before, early
+    if early[0] == 'locked': assert early == ['locked', 'locked', False, 'offer'] and selection(page) == before, early
     else: raise AssertionError(f'the lock had run out before the early inputs: {early}')
     page.wait_for_selector('#overlay[data-guard-state="ready"]')
     guard_state(page, kind, 'ready')
+    # The first press only selects. It says so on the card, and nothing is taken yet.
     cards.nth(1).click()
-    assert page.is_enabled('#reward-confirm') and cards.nth(1).is_visible()
-    assert page.inner_text('#reward-confirm kbd') == 'Enter / A'
-    assert page.inner_text('#reward-confirm h3') == '确认 · ' + cards.nth(1).get_attribute('data-choice-name')
-    assert page.locator('.pick[data-selected=true]').count() == 1 and selection(page) == before
-    assert cards.nth(1).get_attribute('data-selected') == 'true'
+    assert page.locator('.rg-pick.is-selected').count() == 1 and cards.nth(1).get_attribute('aria-pressed') == 'true'
+    assert page.inner_text('.is-selected .rg-confirm').startswith('再按一次') and selection(page) == before
     result = layout(page)
     capture(page, kind)
-    outside(page, 'choices', 'cover')
-    assert page.inner_text('#start') == '继续战斗'
+    # Esc takes the choice back. It neither takes a card nor leaves.
+    page.keyboard.press('Escape')
+    guard_state(page, kind, 'ready')
+    assert selection(page) == before
+    page.click('.btn-exit-muted')
+    page.wait_for_selector('#start:text("继续战斗")')
     assert page.evaluate('''() => {
         const saved=GodtideCore.getState().savedRun;
         return saved.status==='choice' && JSON.parse(localStorage.getItem('godtide.sluice.5')).run.status==='choice';
     }''')
     page.click('#start')
-    assert page.locator('#overlay').evaluate('layer=>[layer.dataset.guardState,layer.dataset.guardKind]') == ['locked', kind]
+    assert page.locator('#overlay').evaluate('layer=>[layer.dataset.guardState,layer.dataset.offer]') == ['locked', kind]
     page.wait_for_selector('#overlay[data-guard-state="ready"]')
     guard_state(page, kind, 'ready')
-    assert selection(page)[:3] == before[:3]
+    assert selection(page)[:5] == before[:5]
     cards.nth(1).click()
-    page.click('#reward-confirm')
-    return [result['ui']['count'], round(result['ui']['ratio'], 3)]
+    cards.nth(1).click()
+    page.wait_for_function('GodtideCore.getState().run.status==="play"')
+    after = selection(page)
+    assert after[:3] != before[:3] and after[3] == before[3], after[:5]
+    return page.evaluate('guardTimes.at(-1)')
 
 
-def transitions():
-    script = '''
-        const {Engine,pilot,pick,dt}=require('./02-gameplay/06-Balance/tests/sim.cjs');
-        const {pack}=require('./08-engineering/23-QA/tests/l4_victory.cjs');
-        const run=Engine.start(Engine.meta(),0,0,679,{mode:'extended'}),saves=[];
-        for(let frame=0;frame<9600&&saves.length<13;frame++){
-            if(run.status==='choice'){Engine.choose(run,pick(run));continue}
-            const input=pilot(run);
-            input.held=!!input.fire&&!run.p.drawReady;
-            input.special=input.special&&(!run.p.cd||run.p.clash>0||run.p.reprise>0);
-            Engine.tick(run,input,dt);
-            if(run.levelState.transition===35)saves.push(pack(run));
-        }
-        process.stdout.write(JSON.stringify(saves));
-    '''
-    saves = json.loads(subprocess.check_output(['node', '-e', script], cwd=ROOT))
-    assert len(saves) == 13
-    return saves
-
-
-def transition(page, saves, stage, reduced=False):
-    fixture(page, saves[stage-2])
+def transition(page, data, reduced=False):
+    # Through a gate: the room is announced, its number and its tick on the way line are right, and the curtain opens the voyage only.
+    fixture(page, data)
     page.emulate_media(reduced_motion='reduce' if reduced else 'no-preference')
     page.click('#start')
-    page.wait_for_function('stage=>Godtide.snapshot().stage===stage', arg=stage)
-    page.wait_for_function('!document.querySelector("#curtain").dataset.tone')
-    assert page.locator('#beat i.now').evaluate('item=>Array.from(item.parentElement.children).indexOf(item)+1') == stage
-    expected = [] if reduced else ['tide', 'tide' if stage == 8 else 'stage']
-    assert page.evaluate('curtainTones') == expected, (stage, page.evaluate('curtainTones'))
-    if 'stage' in expected:
-        assert page.evaluate('stageEffect') == ['0.21s', 'none', 'stage-scan']
-        assert page.evaluate('stageBeat') == [True, '0.26s']
+    page.wait_for_function('GodtideCore.getState().run?.rogue.layer===1')
+    page.wait_for_selector('.rg-title:not([hidden])')
+    assert page.inner_text('.lk-room b') == '1' and page.locator('.rg-steps .now').evaluate('item=>[...item.parentElement.children].indexOf(item)') == 0
+    assert page.text_content('.rg-title b') == page.inner_text('.rg-where b')
+    if reduced: assert page.locator('#curtain').evaluate('element=>getComputedStyle(element).animationName') == 'none'
     else:
-        assert page.evaluate('!window.stageBeat && !window.stageEffect')
+        page.wait_for_function('!document.querySelector("#curtain").dataset.tone')
+        assert page.evaluate('curtainTones') == ['tide'], page.evaluate('curtainTones')
     page.emulate_media(reduced_motion='no-preference')
     layout(page)
 
 
 def tier_check(page, data, tiers):
     sample = json.loads(data)
-    sample['run']['choices'] = [dict(id=index, tier=tier, affix=5) for index, tier in zip([8, 17, 23], tiers)]
+    sample['run']['rogue']['offer']['items'] = [dict(id=index, tier=tier, affix=5) for index, tier in zip([8, 17, 23], tiers)]
     fixture(page, json.dumps(sample))
     page.click('#start')
     page.wait_for_selector('[data-guard-state=ready]')
-    assert page.inner_text('#subtitle') == '先选 1 张卡片'
-    resonance = page.locator('.resonance-progress').first.inner_text()
-    assert '3层暴击落雷' in resonance and '→' in resonance and '/3' in resonance and '满层' not in resonance
-    colors = ['rgb(77, 97, 112)', 'rgb(40, 212, 255)', 'rgb(197, 123, 255)', 'rgb(255, 184, 48)']
-    names = ['普通', '稀有', '史诗 ✦', '传说 ★']
-    expected = [[colors[tier], ['2px','4px','5px','6px'][tier], names[tier]] for tier in tiers]
+    cards = page.locator('.rg-card')
+    assert cards.evaluate_all('items=>items.map(item=>item.dataset.tier)') == [str(tier) for tier in tiers]
+    assert cards.locator('.lk-grade b').all_inner_texts() == [['普通', '稀有', '史诗', '神话'][tier] for tier in tiers]
+    # Grades differ in colour and in marks, the words get more room than the picture, and every card can be weighed before one is touched.
+    seen = cards.evaluate_all('''items=>items.map(card=>{const box=q=>card.querySelector(q).getBoundingClientRect(),all=card.getBoundingClientRect();
+        return {band:getComputedStyle(card.querySelector('.lk-grade')).backgroundColor,marks:card.querySelectorAll('.lk-marks .on').length,
+            art:(box('.lk-body').top-all.top)/all.height,figure:parseFloat(getComputedStyle(card.querySelector('.lk-gist b')).fontSize)/parseFloat(getComputedStyle(card.querySelector('p')).fontSize),
+            open:['.lk-gist','p','.rg-bond','.rg-next'].every(q=>card.querySelector(q)?.checkVisibility())}})''')
+    assert [card['marks'] for card in seen] == [tier + 1 for tier in tiers] and len({card['band'] for card in seen}) == len(set(tiers)), seen
+    assert all(card['open'] and card['art'] <= .32 and card['figure'] >= 2 for card in seen), seen
     for key in [None, '2']:
         if key:
             page.keyboard.press(key)
-            page.wait_for_function('new DOMMatrix(getComputedStyle(document.querySelector(".pick.is-selected")).transform).m42<=-4.99')
-            assert page.is_visible('.is-selected#reward-confirm kbd')
-            assert page.inner_text('#reward-confirm h3') == '确认 · ' + page.get_attribute('.is-selected', 'data-choice-name')
-            assert page.locator('.is-selected').evaluate('card=>getComputedStyle(card).outlineColor') == 'rgb(255, 106, 26)'
-        styles = page.locator('.pick').evaluate_all('''cards=>cards.map(card=>[getComputedStyle(card).borderColor,
-            getComputedStyle(card,'::before').height,card.querySelector('.tier strong').innerText])''')
-        assert styles == expected, styles
+            assert page.is_visible('.is-selected .rg-confirm') and page.is_visible('.is-selected .lk-more')
         layout(page)
-
-
-def choice_settle(page):
-    script = '''
-        const {Engine,pilot,dt}=require('./02-gameplay/06-Balance/tests/sim.cjs');
-        const {Vault}=require('./01-foundation/02-Save/src/vault.js');
-        const run=Engine.start(Engine.meta(),0,0,679,{mode:'extended'});
-        for(let frame=0;frame<1200;frame++){
-            const prior=Vault.pack({run,meta:run.meta,settings:{...Vault.defaults,cinematics:false}});
-            const input=pilot(run);
-            input.held=!!input.fire&&!run.p.drawReady;
-            input.special=input.special&&(!run.p.cd||run.p.clash>0||run.p.reprise>0);
-            const events=Engine.tick(run,input,dt);
-            if(run.status!=='choice')continue;
-            if(!events.some(event=>event.type==='kill'))throw Error('Expected a level-up kill');
-            process.stdout.write(prior);
-            break;
-        }
-    '''
-    fixture(page, subprocess.check_output(['node', '-e', script], cwd=ROOT, encoding='utf-8'))
-    page.evaluate('''() => {
-        const core=GodtideCore,overlay=document.getElementById('overlay');
-        const check=window.settle={frames:0,early:false};
-        core.on('tick',run=>{
-            if(run.status!=='choice')return;
-            if(!check.frames){
-                check.start=document.timeline.currentTime;
-                check.frozen=JSON.stringify(run);
-                check.saved=JSON.parse(localStorage.getItem('godtide.sluice.5')).run.status;
-                check.killed=run.events.some(event=>event.type==='kill');
-                check.paused=core.setPaused(true);
-            }
-            check.frames++;
-            check.early||=core.getState().mode!=='play'||!overlay.hidden||JSON.stringify(run)!==check.frozen;
-        });
-        core.on('modeChanged',({mode})=>{
-            if(mode==='choice')check.ms=document.timeline.currentTime-check.start;
-        });
-    }''')
-    page.click('#start')
-    page.wait_for_selector('#overlay[data-guard-kind="choice"]')
-    result = page.evaluate('''() => {
-        const {frames,early,ms,killed,paused,saved}=settle;
-        return {frames,early,ms,killed,paused,saved};
-    }''')
-    assert result['killed'] and not result['early'] and not result['paused'], result
-    assert result['saved'] == 'choice' and result['frames'] >= 9 and result['ms'] >= 779, result
-    print('PASS choice after kill', result, flush=True)
 
 
 def watch_loss(page):
@@ -573,17 +493,17 @@ def verify_loss(page):
     assert result['saved'] and result['ms'] >= 1049, result
     cause = result['cause']
     assert cause['amount'] == result['amount'] and 0 < len(cause['label']) <= 10, result
-    assert page.is_hidden('.death-banner') and cause['label'] in page.inner_text('.fatal-cause')
-    assert str(cause['amount']) in page.inner_text('.fatal-cause') and '立即冲榜再战' in page.inner_text('#buttons .primary')
+    assert page.is_hidden('.death-banner') and cause['label'] in page.inner_text('#subtitle')
+    assert page.inner_text('#headline') == '沉入潮底' and page.inner_text('#buttons .primary') == '再次启程'
     print('PASS fatal feedback', result, flush=True)
 
 
-def clock_guard(page):
+def clock_guard(page, kind):
     page.clock.install(time=1700000000000)
     page.clock.pause_at(1700000010000)
     page.keyboard.press('Enter')
-    def attack(kind):
-        for key in ['2', 'Enter', 'Space', 'Escape', 'r']:
+    def attack():
+        for key in ['2', '2', 'Enter', 'Space', 'Escape', 'r']:
             page.keyboard.press(key)
         page.evaluate('''() => {
             for(const control of ['confirm','cancel','back'])window.dispatchEvent(new CustomEvent('godtide:gamepad',{detail:{control,pressed:true}}));
@@ -591,43 +511,38 @@ def clock_guard(page):
         }''')
         guard_state(page, kind, 'locked')
 
-    def unlock(kind):
-        before = selection(page)
-        attack(kind)
-        page.clock.run_for(599)
-        attack(kind)
-        assert before == selection(page)
-        page.clock.run_for(1)
-        guard_state(page, kind, 'ready')
-
     page.mouse.move(230,230)
     page.mouse.down()
     page.keyboard.down('1')
-    unlock('choice')
+    before = selection(page)
+    attack()
+    page.clock.run_for(599)
+    attack()
+    assert before == selection(page)
+    page.clock.run_for(1)
+    guard_state(page, kind, 'ready')
+    # Whatever was held down when the lock ended must not count as a press.
     page.mouse.up()
     page.keyboard.down('1')
     page.keyboard.up('1')
-    guard_state(page, 'choice', 'ready')
+    guard_state(page, kind, 'ready')
     page.mouse.down()
     page.mouse.move(450,230)
     page.mouse.up()
-    guard_state(page, 'choice', 'ready')
-    page.keyboard.press('r')
-    assert selection(page)[2] == 1
-    unlock('choice')
-    assert page.locator('.pick-refresh-tag').count() == 3
-    before = selection(page)
+    guard_state(page, kind, 'ready')
+    if kind == 'boon':
+        page.keyboard.press('r')
+        fresh = selection(page)
+        assert fresh[3] == before[3] - 1 and fresh[:3] == before[:3]
+        guard_state(page, kind, 'ready')
+        before = fresh
     page.keyboard.press('2')
-    page.keyboard.press('2')
-    assert selection(page) == before and page.is_enabled('#reward-confirm')
+    assert page.locator('.rg-pick.is-selected').get_attribute('data-pick') == '1' and selection(page)[:5] == before[:5]
     page.keyboard.press('Escape')
-    guard_state(page, 'choice', 'ready')
+    guard_state(page, kind, 'ready')
     page.keyboard.press('2')
     page.keyboard.press('Enter')
-    unlock('anvil')
-    page.keyboard.press('2')
-    page.keyboard.press('Space')
-    assert selection(page)[1] == [0, 1, 0]
+    assert selection(page)[:3] != before[:3]
     page.clock.resume()
 
 
@@ -636,42 +551,36 @@ def controller_guard(page, data):
     page.click('#start')
     page.evaluate('simPad.buttons[0].pressed=true')
     page.wait_for_selector('[data-guard-state=ready]')
-    guard_state(page, 'choice', 'ready')
+    guard_state(page, 'boon', 'ready')
     page.evaluate('connected=false')
     page.wait_for_timeout(70)
     page.evaluate('connected=true')
     page.wait_for_timeout(70)
-    guard_state(page, 'choice', 'ready')
+    guard_state(page, 'boon', 'ready')
     page.evaluate('simPad.buttons[0].pressed=false')
     page.wait_for_timeout(70)
-    pad(page, 15)
-    active(page, '[data-choice-index="1"]')
-    pad(page, 0)
-    assert page.is_enabled('#reward-confirm')
-    pad(page, 1)
-    guard_state(page, 'choice', 'ready')
-    pad(page, 1)
-    active(page, '.btn-exit-muted')
-    pad(page, 0)
-    page.wait_for_selector('#start:enabled')
-    page.click('#start')
-    guard_state(page, 'choice', 'locked')
-    page.wait_for_selector('[data-guard-state=ready]')
     before = selection(page)
+    pad(page, 15)
+    active(page, '[data-pick="1"]')
     pad(page, 0)
-    assert page.is_enabled('#reward-confirm') and selection(page) == before
+    assert page.locator('.rg-pick.is-selected').get_attribute('data-pick') == '1' and selection(page) == before
+    pad(page, 1)
+    guard_state(page, 'boon', 'ready')
+    # Without a choice there is nothing to take back: the page stays and says what can be done.
+    pad(page, 1)
+    guard_state(page, 'boon', 'ready')
+    assert page.inner_text('#toast') and selection(page) == before
+    pad(page, 3)
+    assert selection(page)[3] == before[3] - 1
     pad(page, 0)
-    guard_state(page, 'anvil', 'locked')
-    page.wait_for_selector('[data-guard-state=ready]')
-    page.locator('.pick').nth(1).dblclick()
-    page.wait_for_selector('#hud')
-    assert selection(page)[1] == [0, 1, 0]
+    pad(page, 0)
+    page.wait_for_function('GodtideCore.getState().run.status==="play"')
+    assert selection(page)[0] == before[0] + 1
 
 
 def pressure(page, data):
+    # The fullest voyage there can be: every blessing, every relic, all runes.
     sample = json.loads(data)
-    sample['run']['cards'] = [dict(id=index * 4, tier=1, affix=-1) for index in range(6) for rank in range(8)]
-    sample['run']['choices'] = [dict(id=index, tier=3, affix=3) for index in [15, 5, 23]]
     sample['meta'].update(ash=750, core=6, talents=[1, 2, 3, 4, 1, 2, 0, 1])
     fixture(page, json.dumps(sample))
     page.click('#talents')
@@ -687,18 +596,17 @@ def pressure(page, data):
     page.click('#start')
     page.wait_for_selector('[data-guard-state=ready]')
     page.keyboard.press('1')
-    assert page.evaluate('GodtideCore.getState().run.sets.every(count=>count===8)')
-    assert page.locator('.resonance-progress.is-trigger').count() == 3
-    assert all('8→9/9' in value for value in page.locator('.resonance-progress').all_inner_texts())
-    assert not page.locator('.build-context-bar').count()
-    print('PASS six schools', layout(page)['bars'], flush=True)
-    sample['run'].update(anvil=True, runes=[3, 0, 0], choices=[])
-    fixture(page, json.dumps(sample))
-    page.click('#start')
-    page.wait_for_selector('[data-guard-state=ready]')
+    assert page.evaluate('GodtideCore.getState().run.sets.every(count=>count>=8)')
+    layout(page)
     page.keyboard.press('1')
-    assert page.locator('.pick').first.is_disabled()
-    guard_state(page, 'anvil', 'ready')
+    page.wait_for_function('GodtideCore.getState().run.status==="play"')
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#overlay[data-menu="voyage"]')
+    layout(page)
+    page.keyboard.press('e')
+    page.wait_for_selector('.lk-build')
+    assert page.locator('.rg-school').count() == 6 and page.locator('.rg-chip.boon').count() > 40
+    print('PASS a full build', layout(page)['menu'], flush=True)
 
 
 def playing(page, index):
@@ -728,43 +636,27 @@ def capture(page, name):
         page.screenshot(path=Path(directory) / (name + '.png'))
 
 
-def score_check(page, online=False):
-    source = 'online' if online else 'local'
-    page.wait_for_selector(f'.score-panel[data-source="{source}"]')
-    assert page.locator('.stats [data-score]').evaluate_all('items=>items.map(item=>item.dataset.score)') == ['progress','clear','tech','survival','speed']
-    values = [int(text.replace(',', '')) for text in page.locator('.stats b').all_inner_texts()]
-    assert len(values) == 5
-    limits = page.evaluate('Object.values(GodtideCore.SCORE_RULES.max)')
-    assert [text.strip() for text in page.locator('.stats small').all_inner_texts()] == [f'/ {limit:,}' for limit in limits]
-    assert page.locator('.stats div').evaluate_all('''cells=>cells.every(cell=>{
-        const height=parseFloat(getComputedStyle(cell,'::after').height);
-        return height>=5&&height<=6;
-    })''')
-    assert ('最高分' in page.inner_text('.score-recap')) == (page.locator('.new-best').count() == 0)
-    assert sum(values) == int(page.inner_text('.total-score b').replace(',', ''))
-    if online:
-        assert values == [6650, 3000, 5250, 2800, 2140]
-        assert page.inner_text('.total-score b') == '19,840'
-        assert 'NEW BEST' in page.inner_text('.new-best')
-        assert '▲ 排名 #7 → #3' == page.inner_text('.rank-change.rise')
-        assert all(text in page.inner_text('.chase') for text in ['#2', '月色与锚', '360'])
-    else:
-        assert values == page.evaluate('Object.values(GodtideCore.getState().run.finalScore.breakdown)')
-        assert '本地榜' in page.inner_text('.rank-change')
-    assert page.locator('#buttons button').count() == 4
-    assert page.inner_text('#buttons .primary') == '立即冲榜再战'
-    assert page.inner_text('.result-board') == ('全服排行榜' if online else '本地榜')
-    assert '前往养成' in page.inner_text('.result-upgrade') and page.inner_text('#buttons .btn-back') == '返回主页'
-    assert '余烬' in page.inner_text('.earnings') and '神核' in page.inner_text('.earnings')
-    layout(page)
+def retired(page, data):
+    # A save from before 2026-12-27 with a run of the fixed fourteen rooms: it opens, says once what happened, and keeps what was earned.
+    fixture(page, data)
+    page.wait_for_selector('#toast:not(:empty)')
+    assert '养成和设置全部保留' in page.inner_text('#toast') and page.inner_text('#start') == '开始战斗'
+    earned = page.evaluate('()=>{const {meta,savedRun}=GodtideCore.getState();return [meta.ash,meta.core,savedRun]}')
+    was = json.loads(data)['meta']
+    assert earned == [was['ash'], was['core'], None], earned
+    assert page.evaluate('JSON.parse(localStorage.getItem("godtide.sluice.5")).run===null')
+    page.evaluate('sessionStorage.removeItem("fixture")')
+    page.reload(wait_until='domcontentloaded')
+    page.wait_for_selector('#start:enabled')
+    page.wait_for_timeout(200)
+    assert not page.inner_text('#toast')
 
 
-def competition(page, finish, stress):
-    sample = json.loads(finish)
-    sample['run']['runToken'] = 'fixture-finish'
+def competition(page, stress):
     page.add_init_script(COMPETITIVE)
     page.evaluate('sessionStorage.competition="true"')
-    fixture(page, json.dumps(sample), '#overlay[data-menu="nickname"]')
+    page.reload(wait_until='domcontentloaded')
+    page.wait_for_selector('#overlay[data-menu="nickname"]')
     active(page, '#nickname')
     outside(page, 'nickname', 'nickname')
     page.keyboard.press('Escape')
@@ -796,7 +688,7 @@ def competition(page, finish, stress):
     assert page.locator('.rank-list .rank-arm .arm').count() == 50
     assert page.get_attribute('.rank-record .rank-arm .arm','src') == page.get_attribute('.rank-row.is-self .arm','src')
     assert '静水玩家与逆流而上的同伴' in page.inner_text('#subtitle')
-    assert all(text in page.inner_text('.personal-best') for text in ['#7','17,820','挑战十四闸','#6','逆流而上抵达深潮裁决池','420'])
+    assert all(text in page.inner_text('.personal-best') for text in ['#7','17,820','#6','逆流而上抵达深潮裁决池','420'])
     medals = page.locator('.rank-number').evaluate_all('items=>items.slice(0,3).map(item=>getComputedStyle(item).backgroundColor)')
     assert len(set(medals + [steel])) == 4
     assert page.inner_text('#subtitle .rank-close') == '×' and page.is_visible('#subtitle #logout')
@@ -827,43 +719,7 @@ def competition(page, finish, stress):
     page.wait_for_selector('.rank-row.is-self .rank-name:text("静水战士")')
     page.keyboard.press('Escape')
     active(page, '#rankCard')
-    page.click('#start')
-    score_check(page, online=True)
-    capture(page, 'result')
-    assert page.evaluate('''() => {
-        const submitted=competitionCalls.find(call=>call.path==='/api/runs/submit');
-        const {metrics}=GodtideCore.getState().run.finalScore;
-        return submitted.method==='POST' && submitted.body.run_token==='fixture-finish' &&
-            Object.entries(submitted.body).every(([key,value])=>key==='run_token'||metrics[key.replace(/_([a-z])/g,(_,letter)=>letter.toUpperCase())]===value) &&
-            Object.keys(submitted.body).length===12 && !competitionCalls.some(call=>call.path==='/api/runs/start');
-    }''')
-    page.click('.result-board')
-    page.wait_for_selector('.rank-row.is-self[data-rank="3"]')
-    assert page.inner_text('.rank-row[data-rank="2"] .chase-target') == '追赶目标 · 差 360 分'
-    layout(page)
-    outside(page, 'leaderboard', 'result')
-    score_check(page, online=True)
-    assert page.evaluate('competitionCalls.filter(call=>call.path==="/api/runs/submit").length') == 1
-    page.click('#buttons .primary')
-    page.wait_for_selector('#hud')
-    assert page.evaluate('''() => {
-        const {run}=GodtideCore.getState(),last=competitionCalls.at(-1);
-        return run.difficulty===0 && GodtideCore.getRunToken()==='test-run-'+run.weapon &&
-            last.path==='/api/runs/start' && last.method==='POST' && last.body.weapon===run.weapon;
-    }''')
-    page.keyboard.press('Escape')
-    page.get_by_text('保存并返回', exact=True).click()
-    assert page.evaluate('GodtideCore.getRunToken()===GodtideCore.getState().savedRun.runToken')
-    page.click('#settings')
-    page.click('.btn-danger')
-    page.click('.btn-danger')
-    page.wait_for_selector('#start:text("开始战斗")')
-    assert page.inner_text('.rank-badge') == '#3' and page.inner_text('.rank-link') == '全服榜'
-    assert page.locator('.rank-badge').evaluate('badge=>getComputedStyle(badge).backgroundColor') == medals[2]
-    layout(page)
-    capture(page, 'cover')
     page.click('#rankCard')
-    assert all(text in page.inner_text('.personal-best') for text in ['#3','19,840','#2','360'])
     page.click('#logout')
     page.wait_for_selector('#rankCard[data-mode="guest"]')
     assert '网易 OpenID 登录' in page.get_attribute('#rankCard','aria-label') and page.is_hidden('.rank-badge')
@@ -884,11 +740,6 @@ def competition(page, finish, stress):
         page.wait_for_selector('#rankCard[data-mode="online"]')
         assert page.evaluate('authorize') == 'https://oidc.example.invalid/authorize'
         assert page.evaluate('competitionCalls.filter(call=>call.path.startsWith("/api/auth/oidc/poll")).length') == 2
-        page.evaluate('window.slowStart=true')
-        page.click('#rankCard')
-        page.click('.personal-best .primary')
-        page.wait_for_selector('#hud', timeout=3000)
-        assert page.evaluate('GodtideCore.getRunToken()===null')
 
 
 def review(browser, url, width, height, scale, fixtures):
@@ -899,7 +750,8 @@ def review(browser, url, width, height, scale, fixtures):
     page.on('console', lambda entry: errors.append(entry.text) if entry.type == 'error' else None)
     page.on('pageerror', lambda error: errors.append(error.stack))
     page.on('response', lambda response: errors.append(response.url) if response.status >= 400 else None)
-    page.on('requestfailed', lambda request: errors.append((request.url, request.failure)) if not (request.failure == 'net::ERR_ABORTED' and request.url.endswith(('.mp4', '.mp3'))) else None)
+    # A reload breaks off the films, the music and the pictures being fetched ahead. A picture that is missing still answers 404 above.
+    page.on('requestfailed', lambda request: errors.append((request.url, request.failure)) if not (request.failure == 'net::ERR_ABORTED' and request.url.partition('?')[0].endswith(('.mp4', '.mp3', '.webp'))) else None)
     page.set_default_timeout(15000)
     key = page.keyboard.press
     click = page.click
@@ -913,8 +765,8 @@ def review(browser, url, width, height, scale, fixtures):
         assert page.evaluate('[innerWidth,innerHeight,devicePixelRatio]') == [*viewport.values(), scale]
         assert page.locator('button:visible').evaluate_all('items=>items.map(item=>item.id||item.dataset.weapon)') == ['rankCard','0','1','2','rig-aspect','rig-seals','start','talents','settings']
         assert page.locator('#cover nav button').count() == 2 and not page.locator('#cover-hints,#leaderboard').count()
-        assert page.locator('#cover nav button > svg.ui-icon').count() == 2
-        assert page.locator('#rankCard .rank-link svg.ui-icon').count() == 1
+        assert page.locator('#cover nav button > img.ui-icon').count() == 2
+        assert page.locator('#rankCard .rank-link img.ui-icon').count() == 1
         assert page.locator('.deck > *').evaluate_all('items=>items.map(item=>item.id||item.className||item.tagName).join()==="wordmark,arms,rig,depart,NAV" && items.every((item,index)=>!index||items[index-1].getBoundingClientRect().bottom<=item.getBoundingClientRect().top)')
         assert page.locator('#arms .arm-role small').all_inner_texts() == ['近战横扫','远程穿透','聚怪牵引']
         assert page.inner_text('#start') == '开始战斗' and page.get_attribute('#rankCard','data-mode') == 'local'
@@ -927,8 +779,8 @@ def review(browser, url, width, height, scale, fixtures):
         page.mouse.wheel(0, 720)
         layout(page)
         click('#rankCard')
-        assert page.inner_text('#headline') == '本地挑战榜' and page.locator('.rank-list .rank-row').count() == 8
-        assert all(text in page.inner_text('.personal-best') for text in ['未上榜','1,500','首登榜单'])
+        assert page.inner_text('#headline') == '本地榜' and page.locator('.rank-list .rank-row').count() == 8
+        assert all(text in page.inner_text('.personal-best') for text in ['未上榜','3,000','首登榜单'])
         assert page.is_visible('.rank-close') and not page.locator('#logout').count()
         layout(page)
         outside(page, 'leaderboard', 'leaderboard', '#headline')
@@ -973,11 +825,7 @@ def review(browser, url, width, height, scale, fixtures):
         click('#codex')
         layout(page)
         key('PageDown')
-        key('e')
-        assert page.locator('.history-empty').count() == 1
-        layout(page)
-        pad(page, 4)
-        assert page.locator('.codex-school-card').count() == 6
+        assert page.locator('.codex-school-card').count() == 6 and page.locator('.codex-weapon-card').count() == 3
         outside(page, 'codex', 'talents')
         active(page, '#codex')
         outside(page, 'talents', 'cover')
@@ -1013,8 +861,11 @@ def review(browser, url, width, height, scale, fixtures):
         outside(page, 'settings', 'settings', '[data-setting="musicVol"]')
         outside(page, 'settings', 'cover')
         active(page, '#settings')
+        # The board is a board. The only way into a game is the main button.
         click('#rankCard')
-        click('.personal-best .primary')
+        assert not page.locator('.personal-best button').count()
+        key('Escape')
+        click('#start')
         assert page.evaluate('GodtideCore.Media.CINEMATICS.map(cut=>cut.index)') == [0, 1]
         playing(page, 0)
         if scale == 1.5:
@@ -1023,31 +874,18 @@ def review(browser, url, width, height, scale, fixtures):
             pad(page, 1)
         else:
             key('Escape')
-        page.wait_for_function('Godtide.snapshot().wave===1')
+        page.wait_for_function('GodtideCore.getState().run?.rogue?.phase==="reward"')
         assert not page.locator('#cinema-stage').count() and page.evaluate('videoDraws') == 0
-        assert page.is_hidden('#skip') and page.locator('#actions .hud-icon-img').count() == 3
+        assert page.is_hidden('#skip') and page.locator('.rk-skill').count() == 5 and page.is_visible('.rk-face')
         assert 'tide' in page.evaluate('curtainTones')
-        assert page.evaluate('Godtide.snapshot().renderer') == 'three-cel'
-        assert page.evaluate('Godtide.snapshot().ruleset==="extended" && Godtide.snapshot().stage===1 && Godtide.snapshot().total===14')
-        assert page.locator('#beat i').count() == 14
-        assert not page.locator('#mission,#face,#actions .ult-chip').count()
-        assert page.is_visible('#life') and page.is_visible('#flux')
-        page.evaluate('''() => {
-            const run=GodtideCore.getState().run;
-            run.p.hp=Math.floor(run.p.max*.30);run.p.ult=51;
-        }''')
-        page.wait_for_selector('#actions .heal-urgent')
+        assert page.evaluate('(({renderer,stage,total})=>[renderer,stage,total])(Godtide.snapshot())') == ['three-cel', 0, 12]
+        assert page.is_visible('#life') and page.is_visible('.lk-room') and not page.locator('#beat').count()
+        page.evaluate('()=>{const {p}=GodtideCore.getState().run;p.hp=Math.floor(p.max*.30);p.ult=51}')
+        page.wait_for_selector('.rk-skill[data-skill="heal"].urgent')
         assert page.is_visible('.panel.is-critical') and page.locator('.bar-trail').count() == 2
-        page.evaluate('GodtideCore.getState().run.p.ult=33')
-        page.wait_for_function('''() => {
-            const panel=document.querySelector('#hud .panel'),loss=document.querySelector('.tide-drain-value');
-            if(!panel||!loss)return false;
-            const box=panel.getBoundingClientRect(),rect=loss.getBoundingClientRect();
-            return loss.textContent==='−18%'&&rect.right<=box.right&&rect.left>=box.left&&
-                rect.bottom<=box.bottom&&rect.top>=box.top&&panel.scrollWidth<=panel.clientWidth;
-        }''')
+        page.wait_for_function('document.querySelector(\'.rk-skill[data-skill="ult"] b\').textContent==="51%"')
         key('f')
-        page.wait_for_selector('.heal-urgent', state='hidden')
+        page.wait_for_selector('.rk-skill[data-skill="heal"].urgent', state='detached')
         assert not page.is_visible('.panel.is-critical')
         page.keyboard.down('d')
         page.wait_for_function('Godtide.snapshot().x>10')
@@ -1058,25 +896,24 @@ def review(browser, url, width, height, scale, fixtures):
         page.mouse.up()
         layout(page)
         key('Escape')
+        page.wait_for_selector('#overlay[data-menu="voyage"]')
         layout(page)
-        assert '上游泄洪闸池' in page.inner_text('#subtitle') and '击破' in page.inner_text('#subtitle')
-        assert page.locator('#buttons button').count() == 5
-        assert page.is_visible('#codex') and page.is_hidden('#manual')
+        assert page.locator('#buttons button').count() == 6 and page.locator('.rg-chart .stop').count() > 20
         assert not page.locator('#training,#cinema').count()
+        key('e')
+        assert page.is_visible('.lk-build')
+        layout(page)
+        key('q')
         if stress:
-            page.emulate_media(reduced_motion='reduce')
             click('.restart-run')
-            page.wait_for_selector('#hud')
-            assert page.evaluate('GodtideCore.getState().settings.cinematics')
-            assert page.locator('#curtain').evaluate('element=>getComputedStyle(element).animationName') == 'none'
-            page.emulate_media(reduced_motion='no-preference')
-            key('Escape')
-            assert not page.locator('#training,#cinema').count()
-        for selector, menu in [('#pause-settings','settings'), ('#codex','codex')]:
+            active(page, '#buttons .primary')
+            layout(page)
+            outside(page, 'abandon', 'voyage')
+        for selector, menu in [('#pause-settings','settings'), ('#manual','manual'), ('#annals','annals')]:
             click(selector)
-            outside(page, menu, 'pause')
+            outside(page, menu, 'voyage')
             active(page, selector)
-        outside(page, 'pause', 'game')
+        outside(page, 'voyage', 'game')
         assert not page.evaluate('GodtideCore.getState().paused') and page.is_visible('#hud')
         key('Escape')
         click('#pause-settings')
@@ -1109,19 +946,17 @@ def review(browser, url, width, height, scale, fixtures):
         active(page, '#training')
         key('Escape')
         assert page.evaluate('GodtideCore.getState().savedRun.time') == saved
-        fixture(page, fixtures['choice'])
-        click('#start')
-        choice = confirmation(page, 'choice')
-        anvil = confirmation(page, 'anvil')
-        page.wait_for_selector('#hud')
-        assert page.evaluate('GodtideCore.getState().run.runes[1]===1')
-        guard_times = page.evaluate('guardTimes')
-        assert len(guard_times) == 4 and min(guard_times) >= 600, guard_times
+        locks = []
+        for kind in ['boon', 'rune', 'relic']:
+            fixture(page, fixtures[kind])
+            click('#start')
+            locks.append(confirmation(page, kind))
+            page.wait_for_selector('#hud')
+        assert min(locks) >= 600, locks
         if stress:
-            choice_settle(page)
-            controller_guard(page, fixtures['choice'])
-            pressure(page, fixtures['choice'])
-        unlocked = json.loads(fixtures['choice'])
+            controller_guard(page, fixtures['boon'])
+            pressure(page, fixtures['heavy'])
+        unlocked = json.loads(fixtures['boon'])
         unlocked['run'] = None
         unlocked['meta'].update(unlocked=2, difficulty=2)
         unlocked['settings']['cinematics'] = False
@@ -1130,7 +965,7 @@ def review(browser, url, width, height, scale, fixtures):
         layout(page)
         click('#start')
         page.wait_for_selector('#hud')
-        assert page.evaluate('GodtideCore.getState().run.difficulty===0')
+        assert page.evaluate('GodtideCore.getState().run.difficulty===0 && !!GodtideCore.getState().run.rogue')
         page.evaluate('''() => {
             const {run}=GodtideCore.getState();
             Object.assign(run.fight,{stop:300,hold:15});
@@ -1158,52 +993,54 @@ def review(browser, url, width, height, scale, fixtures):
         assert not page.locator('#hold').count()
         layout(page)
         for tiers in [(0, 1, 2), (1, 2, 3)]:
-            tier_check(page, fixtures['choice'], tiers)
-        for stage in (range(2, 15) if (width, scale) == (1920, 1) else [2]):
-            transition(page, fixtures['transitions'], stage)
+            tier_check(page, fixtures['boon'], tiers)
+        transition(page, fixtures['gate'])
         if stress:
-            transition(page, fixtures['transitions'], 9, reduced=True)
-        for name in ['boss', 'finish0', 'finish1', 'finish2', 'finish', 'regular', 'loss']:
-            if width != 1366 and name in ['finish0','finish1','finish2','regular']:
+            transition(page, fixtures['gate'], reduced=True)
+        for name in ['B7', 'finish0', 'finish1', 'finish2', 'loss']:
+            if width != 1366 and name in ['finish1', 'finish2']:
                 continue
-            fixture(page, fixtures[name])
+            sample = json.loads(fixtures[name])
+            sample['settings']['cinematics'] = True
+            fixture(page, json.dumps(sample))
             if name == 'loss':
                 watch_loss(page)
             click('#start')
-            if name == 'boss':
-                page.wait_for_function('Godtide.snapshot().wave===7')
+            if name == 'B7':
                 page.wait_for_selector('#boss')
-                assert page.locator('#beat i').count() == 7
-                assert page.evaluate('Godtide.snapshot().ruleset==="classic" && Godtide.snapshot().targets===31')
+                assert page.evaluate('(({stage,total})=>[stage,total])(Godtide.snapshot())') == [12, 12]
+                assert page.inner_text('.boss-name') == '炽翼裁决者'
             elif name == 'loss':
-                page.wait_for_selector('#overlay[data-menu="result"][data-outcome="loss"]')
-                assert page.inner_text('#headline') == '再战静水阶'
+                page.wait_for_selector('#overlay[data-menu="voyage"][data-outcome="loss"]')
                 verify_loss(page)
-                score_check(page)
+                layout(page)
                 click('#buttons .primary')
                 page.wait_for_selector('#hud')
             else:
                 playing(page, 1)
                 key('Escape')
-                page.wait_for_selector('#overlay[data-menu="result"]')
+                page.wait_for_selector('#overlay[data-menu="voyage"][data-outcome="win"]')
                 assert not page.locator('#cinema-stage').count() and page.evaluate('videoDraws') == 0
                 assert page.evaluate('playedCuts') == [1]
-                assert page.inner_text('#headline') == '水闸已开'
-                assert page.is_hidden('#skip') and page.locator('.result-medal .ui-icon').count() == 1
+                assert page.inner_text('#headline') == '潮退了' and page.is_hidden('#skip')
                 saved = page.evaluate('JSON.parse(localStorage.getItem("godtide.sluice.5"))')
-                assert saved['run'] is None and saved['meta']['wins'] == 1
-                assert saved['meta']['history'][0]['core'] >= 1
-                score_check(page)
-                outside(page, 'result', 'cover')
+                assert saved['run'] is None and saved['meta']['rogue']['wins'] == saved['meta']['wins'] == 1
+                assert saved['meta']['rogue']['history'][0]['outcome'] == 'win' and not saved['meta']['history']
+                layout(page)
+                # The report fills the screen, so there is nothing beside it to press.
+                key('Escape')
+                page.wait_for_selector('#cover:not([hidden])')
                 assert page.inner_text('#start') == '开始战斗'
             layout(page)
-        competition(page, fixtures['competitive'], stress)
+        for name in ['fight', 'choice', 'finish'] if stress else ['fight']:
+            retired(page, fixtures['old'][name])
+        competition(page, stress)
         if stress:
             page.evaluate('sessionStorage.removeItem("competition")')
-            fixture(page, fixtures['choice'])
-            clock_guard(page)
+            fixture(page, fixtures['boon'])
+            clock_guard(page, 'boon')
         assert not errors, errors
-        print('PASS Chromium', width, height, scale, 'cover 7, backdrop, drag, auth, Top 50, profile, score, tiers 4, stage, page overflow 0, gap', first['gap'], 'currency [height, extra]', currency, 'choice and anvil [controls, area %]', choice, anvil, 'lock ms', guard_times, flush=True)
+        print('PASS Chromium', width, height, scale, 'cover 7, backdrop, drag, auth, Top 50, tiers 4, page overflow 0, gap', first['gap'], 'currency [height, extra]', currency, 'locks', [round(v) for v in locks], flush=True)
     finally:
         if errors:
             print(errors)
@@ -1211,9 +1048,8 @@ def review(browser, url, width, height, scale, fixtures):
 
 
 if __name__ == '__main__':
-    fixtures = json.loads(subprocess.check_output(['node', Path(__file__).with_name('victory.cjs'), '--fixtures'], cwd=ROOT))
-    fixtures['transitions'] = transitions()
-    fixtures['competitive'] = json.loads(subprocess.check_output(['node', Path(__file__).with_name('l4_victory.cjs'), '--fixtures'], cwd=ROOT))['finish0']
+    fixtures = json.loads(subprocess.check_output(['node', Path(__file__).with_name('voyage_saves.cjs'), '--fixtures'], cwd=ROOT))
+    fixtures['old'] = json.loads((ROOT / '08-engineering/23-QA/data/old-saves.json').read_text('utf-8'))
     with ReviewServer(('127.0.0.1', 0), partial(Preview, directory=str(OUTPUT))) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:

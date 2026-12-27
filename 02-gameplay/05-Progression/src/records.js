@@ -1,6 +1,4 @@
 import { Strike, Tune } from '../../06-Balance/src/balance.js';
-import { computeScore, extractRunMetrics } from './score.js';
-
 import text from '../../../05-media/17-Localization/data/zh-CN.json' with {type:'json'};
 import rules from '../data/upgrades.json' with {type:'json'};
 const Archive=(()=>{
@@ -18,19 +16,14 @@ for(const w of data.weapons){
 }
 for(const build of data.builds)build.bonds.forEach((b,i)=>{b.need=rules.ranks[i]});
 data.rune=(id,rank)=>{let v=data.runes[id];return {...v,rank,desc:v.desc.replace('#',v.values[rank-1])}};
-function meta(){return {codexCores:0,paidCores:Array(8).fill(0),ash:0,core:0,weapon:0,difficulty:0,unlocked:0,talents:Array(8).fill(0),gear:[1,0,0,1,0,0,1,0,0],equipped:[0,3,6],kills:0,runs:0,wins:0,bestiary:Array(3).fill(0),seen:Array(24).fill(0),affixes:Array(6).fill(0),best:0,bestScore:0,history:[],laurels:[0,0,0],totalParries:0,recordHit:0}}
-// Archive only the outcome and highest attained school. Cards and temporary boosts are not carried over.
+function meta(){return {codexCores:0,paidCores:Array(8).fill(0),ash:0,core:0,weapon:0,difficulty:0,unlocked:0,talents:Array(8).fill(0),gear:[1,0,0,1,0,0,1,0,0],equipped:[0,3,6],kills:0,runs:0,wins:0,bestiary:Array(3).fill(0),seen:Array(24).fill(0),affixes:Array(6).fill(0),best:0,history:[],laurels:[0,0,0],totalParries:0,recordHit:0}}
+// Closes a bare fight, which only the engine tests start. A voyage is settled in rogue-meta.js.
 function log(r,outcome){
  if(!r||r.recorded||r.practice||r.inTick)return;
  const m=r.meta,highest=Math.max(...r.sets);
- const scored=computeScore(extractRunMetrics(r,outcome));
- const previousBest=m.bestScore||0;
  m.difficulty=m.unlocked=0;
- m.bestScore=Math.max(previousBest,scored.total);
- r.finalScore={...scored,previousBest,isNewBest:scored.total>previousBest};
  r.recorded=true;
  const report={outcome,time:Math.floor(r.time),weapon:r.weapon,difficulty:r.difficulty,room:r.room,
-  score:scored.total,scoreBreakdown:scored.breakdown,metrics:scored.metrics,isNewBest:r.finalScore.isNewBest,
   kills:r.kills,ash:r.ash,core:r.core,level:r.level,parries:r.parries||0,peak:r.peak||0,
   build:highest?r.sets.indexOf(highest):-1};
  m.history.unshift(report);m.history.length=Math.min(8,m.history.length);

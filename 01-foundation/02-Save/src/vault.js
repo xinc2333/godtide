@@ -5,7 +5,6 @@ import { Engine } from '../../01-Core/src/engine.js';
 import { Lockworks } from '../../../03-world/09-Mechanism/src/lockworks.js';
 import { Launcher } from '../../../04-art/10-Character/src/launcher.js';
 import { Tides } from '../../../02-gameplay/05-Progression/src/tides.js';
-import { computeScore, SCORE_RULES } from '../../../02-gameplay/05-Progression/src/score.js';
 
 // GODTIDE • versioned local and portable saves. Card definitions always come from the game.
 const Vault=(()=>{
@@ -37,17 +36,6 @@ const tag=s=>typeof s==='string'&&s.length<100;
 function decodeCard(c){
  ok(c&&int(c.id,23)&&int(c.tier,3)&&(c.affix===-1||int(c.affix,5)));
  return Engine.card(c.id,c.tier,c.affix)
-}
-function validateScore(report,best){
- if(!('score' in report||'metrics' in report||'scoreBreakdown' in report))return;
- const {score,scoreBreakdown,metrics}=report;
- ok(int(score,best)&&obj(scoreBreakdown)&&obj(metrics)&&bool(report.isNewBest));
- ok(counters.every(field=>int(metrics[field]))&&int(metrics.healsLeft,20)&&int(metrics.kills,SCORE_RULES.kills));
- ok(report.outcome===metrics.outcome&&report.weapon===metrics.weapon&&report.kills===metrics.kills&&report.parries===metrics.parries);
- ok(num(metrics.timeSec)&&Math.floor(metrics.timeSec)===report.time);
- const expected=computeScore(metrics);
- ok(score===expected.total&&Object.entries(expected.metrics).every(([key,value])=>metrics[key]===value));
- ok(Object.entries(expected.breakdown).every(([key,value])=>scoreBreakdown[key]===value));
 }
 function readRun(r,m){
  ok(obj(r)&&known.includes(r.status)&&r.room===1&&r.zone===1);
@@ -98,7 +86,7 @@ function readRun(r,m){
   ok(int(r[field]));
  }
  r.peak??=0;r.runToken??=null;
- ok(validRunToken(r.runToken)&&!r.inTick&&r.finalScore==null&&int(r.kills,r.rogue?5000:SCORE_RULES.kills));
+ ok(validRunToken(r.runToken)&&!r.inTick&&int(r.kills,5000));
  ok(int(r.peak)&&!r.practice&&!r.recorded);
  r.worn??=m.equipped.map(i=>[i,m.gear[i]]);r.heritage??=m.talents.slice();
  ok(vector(r.worn,3,v=>vector(v,2))&&r.worn.every(([n,rank],j)=>Engine.data.gear[n]?.slot===j&&rank>=1&&rank<=3));
@@ -181,17 +169,27 @@ function readRun(r,m){
  r.meta=m;r.events=[];
  return r
 }
-function unpack(s){
+function parse(s){
  ok(typeof s==='string'&&s.length<1500000);
- const x=JSON.parse(s,(k,v)=>{
+ return JSON.parse(s,(k,v)=>{
   if(k==='__proto__'||k==='constructor'||k==='prototype'||typeof v==='number'&&!num(v))throw Error('存档字段错误');
   if(typeof v==='string'&&(/[<>&"']/.test(v)||v.length>512))throw Error('存档内容错误');
   return v
- });
+ })
+}
+// The door of the game. A run that is no voyage belongs to the fixed mode of old saves: it stays behind, and so do its results.
+// Everything earned and every setting is kept. The bare fights of the engine tests go through unpack.
+function open(s){
+ const x=parse(s),retired=!!x?.run&&!x.run.rogue;
+ if(retired)x.run=null;
+ if(obj(x)&&obj(x.meta)){x.meta.history=[];x.meta.laurels=[0,0,0]}
+ return {...read(x),retired}
+}
+const unpack=s=>read(parse(s));
+function read(x){
  ok(obj(x)&&x.version===5&&obj(x.meta));
  const m=x.meta;
- if(!Object.hasOwn(m,'bestScore'))m.bestScore=0;
- ok(int(m.bestScore,SCORE_RULES.maxTotal));
+ delete m.bestScore;
  ok(int(m.codexCores,3)&&vector(m.paidCores,8,v=>int(v,1)));
  m.history??=[];m.laurels??=[0,0,0];m.totalParries??=0;m.recordHit??=0;
  ok(Array.isArray(m.history)&&m.history.length<=8);
@@ -199,7 +197,7 @@ function unpack(s){
   ok(obj(t)&&['win','dead','quit'].includes(t.outcome)&&int(t.weapon,2)&&int(t.difficulty,2)&&t.room===1);
   ok(['time','kills','ash','core','level','parries','peak'].every(k=>int(t[k])));
   ok((t.build===-1||int(t.build,5)));
-  validateScore(t,m.bestScore);
+  delete t.score;delete t.scoreBreakdown;delete t.metrics;delete t.isNewBest;
  }
  for(const [k,v] of Object.entries(Engine.meta())){
   if(k==='history')continue;
@@ -221,7 +219,7 @@ function unpack(s){
  ok(settings.filmVol>=0&&settings.filmVol<=1&&settings.music>=0&&settings.music<=1&&settings.sfx>=0&&settings.sfx<=1&&settings.musicVol>=0&&settings.musicVol<=1&&settings.sfxVol>=0&&settings.sfxVol<=1&&['low','medium','high'].includes(settings.quality));
  return {meta:m,savedRun,settings}
 }
-return {slot,backup,defaults,pack,unpack,validRunToken}
+return {slot,backup,defaults,pack,unpack,open,validRunToken}
 })();
 
 export { Vault };

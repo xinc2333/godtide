@@ -1,23 +1,1568 @@
 [
   {
+    "path": "07-ux/20-UI/assets/art/cards/boon-0.webp",
+    "bytes": 103690,
+    "sha256": "2fdce2e68f265605b06dec2bb6a72f014925f8f16ca499a3a27fc082eefafe72"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-1.webp",
+    "bytes": 101736,
+    "sha256": "7da09aefe5f2844dad1d27c948594d01142e082299c84606149a17b5b9be1ea7"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-10.webp",
+    "bytes": 103852,
+    "sha256": "23af9589582fce08b1e04eb31aabdfc3d66111d247b5416c49701055a2464396"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-11.webp",
+    "bytes": 146838,
+    "sha256": "9a91d85340d85dce4db5652819706a7d6062919d778e2005660957263af48090"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-12.webp",
+    "bytes": 92176,
+    "sha256": "9181332f3a5ca49261bc2f26f99a61b2ac9554c546462d525cb91feab43f52d8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-13.webp",
+    "bytes": 63466,
+    "sha256": "dd0f66c0aa7974268c156e873b2ec56b6c0f9cdb222459da1fb22cdf10a3d491"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-14.webp",
+    "bytes": 95662,
+    "sha256": "d4a12b020813e3e588ca5ab7301ebf1f729f5340b9ad899d12fa5b3002beaee7"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-15.webp",
+    "bytes": 99020,
+    "sha256": "8a273b4537e042d494104291f2a6aeea01c1b1f161afc0bddbb72308718f4680"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-16.webp",
+    "bytes": 114250,
+    "sha256": "6f3655e64b826280bd2ae1f3f09ea1674ed633d4ddb303f3a83058c9cafd189a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-17.webp",
+    "bytes": 84732,
+    "sha256": "ea304d6ad785979040d29b4fc21ecf65538d3f31ddf67060786c25a37ab111d8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-18.webp",
+    "bytes": 118556,
+    "sha256": "bb490492b4b441cc58ca440501dfbfcf6249f86f4760810217666248ee221665"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-19.webp",
+    "bytes": 114334,
+    "sha256": "734ffaa6c036a78536f16980b4cced80bf05bc2a8ef71af26c372fb44c9b1b54"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-2.webp",
+    "bytes": 97676,
+    "sha256": "ba2122b467904c88712a6193416408eae8d8452c6799ee52be5ec12aae275672"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-20.webp",
+    "bytes": 80202,
+    "sha256": "3d155fcbf8c9d6fce618465e929b28a1a992b625dfd363ca4359ad56f288b07b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-21.webp",
+    "bytes": 96064,
+    "sha256": "809b7df42d9133bf1e4301541f3848eb0d48f909bbf2a97deca61fb6a3ee6608"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-22.webp",
+    "bytes": 103736,
+    "sha256": "7158ea9ca56f3b266617dae6d486120f7a9c6d5089c8220e860953367f094e63"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-23.webp",
+    "bytes": 102000,
+    "sha256": "b55b24cb884d7a120ea04a0b3e9e28ee22acca1c24a3f35e9db2d40ba8bb219e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-24.webp",
+    "bytes": 80724,
+    "sha256": "1fcc78a9c6106b270bb7fbfa8976630f9901e7cb2cf6d3bfbfeb3e3adbc4dc4f"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-25.webp",
+    "bytes": 135256,
+    "sha256": "3474ac1e14168131252b42e8e8f2e60cd4e8dcf8b629b194ebda63d32be483cf"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-26.webp",
+    "bytes": 103938,
+    "sha256": "b7e7b0fc3233bfd62de89e5e09734b4d6221681ff9257a14e8260e91ee44afdd"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-27.webp",
+    "bytes": 76380,
+    "sha256": "77fd292c61a676501f5d0d049561d2e068829f4af7654634aca816e0f6728802"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-28.webp",
+    "bytes": 93338,
+    "sha256": "5937efa98410f122f8a07997d86f89b2ee9ab066e2c87bc5a2a4844a5ae6ef7b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-29.webp",
+    "bytes": 129788,
+    "sha256": "737d82c287249f2d65aa2932bae1b2cde42a84dcd7c948a03f6ba72a29268d46"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-3.webp",
+    "bytes": 118604,
+    "sha256": "a6474e93d305abbe8a487b38954e530cc1bba382f1c096cc6087a52e8068c6d8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-30.webp",
+    "bytes": 103926,
+    "sha256": "214baf8037bca0b1dd3b1798851efb63a304950074d814ff7b93f002b416554d"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-31.webp",
+    "bytes": 105944,
+    "sha256": "6e5e146ecfaab4047032dfc21ebf84a1134ccf537ea8ee6890675cc5e9d11b0e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-32.webp",
+    "bytes": 70892,
+    "sha256": "59a1fd1508a4aeafab2d85ab3d2655089fe9daad43b56f953fc8ec7a42941047"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-33.webp",
+    "bytes": 97588,
+    "sha256": "d582ffbb879c73fad4e035d03c3cfe035400a715f2dc1745bddf1752f21149b4"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-34.webp",
+    "bytes": 138300,
+    "sha256": "1507bf87f8df130259a88f065ae4b410fa422e0c70d5b6c3922329909d09e848"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-35.webp",
+    "bytes": 103626,
+    "sha256": "2980594b7c9c7aa0b904ea48e26a4689c9043a19d4ee7331a6c537be2e468474"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-36.webp",
+    "bytes": 88716,
+    "sha256": "7b23b1e1bf1aecba3d5585a65e0552783f604d366e78a001952797a38cf6fa19"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-37.webp",
+    "bytes": 93870,
+    "sha256": "c5df158134785be3b4ed3b580fc7ac1f3de68da6dde47b0c022f1141cab9ea69"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-38.webp",
+    "bytes": 107006,
+    "sha256": "1cb8774fa59197edd05431a4ecee89ab383769e29f7d045c2dca8cff81184bc7"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-39.webp",
+    "bytes": 106658,
+    "sha256": "197e083606943100d5391ead7588d33966c03581632291b979a9784802c25183"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-4.webp",
+    "bytes": 138624,
+    "sha256": "928b5ed879993394b7beb4766f4c65f4e6cd86a40011d95b14a11e4af92970fd"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-40.webp",
+    "bytes": 119134,
+    "sha256": "6599c2290ac026d3ca5788513c95abfb424972071127a5a78a721a1d327f54bc"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-41.webp",
+    "bytes": 97064,
+    "sha256": "7c4772cd669aa80fac5a0cbeae8ed9fc4b3c2f0bd9ac140caee31d4a5926f79a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-42.webp",
+    "bytes": 104164,
+    "sha256": "7899c7e1d76a233c1fe06c269763ea786b7b3ceb99aed171a23d8a4b799d7a57"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-43.webp",
+    "bytes": 107966,
+    "sha256": "8db61001948853458510ccbed58682754099484a59735bf2811a968c93d48340"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-44.webp",
+    "bytes": 74334,
+    "sha256": "b368d94ae8580baccb8d5aacd4326cebb490ffe8e141f2bf8d3f88ecd9d93d54"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-45.webp",
+    "bytes": 119070,
+    "sha256": "e88326416efb5b41afc69388c3796ef857cdbc64c333200059c26d21863d1683"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-46.webp",
+    "bytes": 101320,
+    "sha256": "8b4c65463e3c4cc2ec39abcaf78769625864d7c1c5b69d27a632f4cb235d72d7"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-47.webp",
+    "bytes": 108482,
+    "sha256": "bbdd6539d1fe8b64aae378044d5fa084f5228243f3eebad92ccbf6138f239c2e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-48.webp",
+    "bytes": 73220,
+    "sha256": "5bc7ed6c8afdff74be0fad766866b3286c8f07f15d9fef208385000d4279d7d4"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-49.webp",
+    "bytes": 97064,
+    "sha256": "8986d5db207aeac70856c5ca6fe98b6c780b500cdc0d2310045366a4f17d4a3a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-5.webp",
+    "bytes": 96294,
+    "sha256": "cbc05681d3f0decb527654718eed1b0600ae0e78feebba303fa84b442570dc74"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-50.webp",
+    "bytes": 102108,
+    "sha256": "99b0655496ffccbe0da676ed4a5c222d606417ee2315c02f80660502bf5e9dbd"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-51.webp",
+    "bytes": 123958,
+    "sha256": "dbf66a7cd298ce6439af426e3462edb99e302133c49371ed76cd1e220bacfb3a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-52.webp",
+    "bytes": 123110,
+    "sha256": "0ff0cd818958c907457b837050ae7c1b1a293f55fa9247bf8838ca4590252786"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-53.webp",
+    "bytes": 83552,
+    "sha256": "a26b871761eba07992190a40f19faeef3cb0aea8468e06766a94cf2780ed2fd7"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-6.webp",
+    "bytes": 156372,
+    "sha256": "0bcf15f19a23938d9ea022e9c07457136d33b81c46e979b56119d76b95ee173d"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-7.webp",
+    "bytes": 93246,
+    "sha256": "7424204167d64c2ba46f40b72889a41694c345e55c6401ab95f3774ce40f4822"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-8.webp",
+    "bytes": 96458,
+    "sha256": "a68094048ad17b4ad509bcea115732d914f2a3f11f1991ba96a6b440b5cb754e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/boon-9.webp",
+    "bytes": 116652,
+    "sha256": "9ce1e3feeab0a033b007560a90260b1253e7dcf808a82c81f8e23c4967f56af9"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/deed-rest.webp",
+    "bytes": 98844,
+    "sha256": "f68e066183a33755d39c5b7e6bb135ddbecd65f61105e433499b4b672a7573d2"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/deed-rune.webp",
+    "bytes": 98698,
+    "sha256": "efa1fe33df22a5bb779f7b1c0e677355b08c7d96cab8679fb7d013d41578000e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/deed-temper.webp",
+    "bytes": 90188,
+    "sha256": "26448f01499a5e586e15768d90e5c2cf3149c1d6004179fb3982ef7bd04347a9"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/event-altar.webp",
+    "bytes": 60704,
+    "sha256": "fca55ea997ad7f049b9d0faa91dfe33c5079ab3f4636e12287eb4827da7d5f3a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/event-ember.webp",
+    "bytes": 81192,
+    "sha256": "322cc6ee1a5156422291676c5c33df1cd57a7d85fa9a0eb1900f8fddf2ad9442"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/event-monolith.webp",
+    "bytes": 82114,
+    "sha256": "1ef8edb24f33aa4f3899ffb08ffacf19312c8320b94c634bc7610bf062e097c2"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/event-pawn.webp",
+    "bytes": 101808,
+    "sha256": "76c157d262ca83f809df7e9b410999682420a0e82bb7f63169821d19953372f8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/event-siren.webp",
+    "bytes": 103306,
+    "sha256": "7803217c5387f25db913940dc7adbdd590ebff25fc207c54210296396f94bbb4"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/event-spring.webp",
+    "bytes": 105458,
+    "sha256": "038ec24113d881ac940ae3d1c26deff043e00c918857a49edaa820f46a15ebe8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/event-swap.webp",
+    "bytes": 83340,
+    "sha256": "045efc97770f44beceb6f1c819f8df881b7b56dd8d9cbf3f591419453132214e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/event-wager.webp",
+    "bytes": 141800,
+    "sha256": "2ce09df32f1e3d036bf71db27e60053c765467ce8761f579589a276fc5b4ff2b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/event-wisp.webp",
+    "bytes": 95146,
+    "sha256": "420a5dd180e57da5281f77ccc8674c947b85683a055648acd06f8ed972aefd95"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/event-wreck.webp",
+    "bytes": 105882,
+    "sha256": "e6e4e565ea1c5efe761d4dae3bfcb4810879467319031654254e810651847c14"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/goods-mend.webp",
+    "bytes": 115296,
+    "sha256": "39f26dde8e0aae1cf9732aa129524f21c314f61e55e6b766c1043049eae6e2cf"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/goods-tonic.webp",
+    "bytes": 80154,
+    "sha256": "c5f352ce96f291674899ba7fe8746e9a1501dc91d00bfa03e752fe25fe164cc8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-anchor.webp",
+    "bytes": 122868,
+    "sha256": "b3b201c7bd572f2384d25a7b475f2bc69188277f4d794d4345693cf52f6c5cee"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-bell.webp",
+    "bytes": 92982,
+    "sha256": "fb95333efeee3177d2098a638eb392045d5f860e031b68ce43bd08052b0ca605"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-boots.webp",
+    "bytes": 117786,
+    "sha256": "6788f1903b5811ffb119be71a65997b0a00a5edfd468ba81a772110c17db5750"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-candle.webp",
+    "bytes": 71924,
+    "sha256": "0b0533451839f1dd667bb82ea3e6ded4385e2c8edb9d767f70b54e9204a0fddb"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-chain.webp",
+    "bytes": 81432,
+    "sha256": "57b2e293bc82a035f945c06c6fefcceabbd9de1dfcd22e6c81fcafc264b671ac"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-chart.webp",
+    "bytes": 108656,
+    "sha256": "33c9a3674cc9770848f8afbb970a03fba0d3f589e9dcb98ec12b04112ff70023"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-coal.webp",
+    "bytes": 91188,
+    "sha256": "bb2182e75a16bb37ead714e94a69b0a370f5f27b16369d099aec0869cf30271d"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-coil.webp",
+    "bytes": 99920,
+    "sha256": "c959fbe4f575511b2e66181e0520878d2c43917a593bc11f82f31882645851d9"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-coin.webp",
+    "bytes": 127266,
+    "sha256": "0f06cb41b3d67372b9aec902265cbd9d5785c80b12528e46e9c5973524c84467"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-crown.webp",
+    "bytes": 92832,
+    "sha256": "06df6cbeb8e24e20984a4f3c558f5718cda6552015c282fa12a25d2733590cb5"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-dice.webp",
+    "bytes": 80318,
+    "sha256": "fbb4b950282677a9fd1d47049622382570c4e255e9629434524877abc8247d15"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-fang.webp",
+    "bytes": 70790,
+    "sha256": "8ad9fd68dd64cb6c9cfb97d56e9757cf6627d5d979430780c3db39f171b62b11"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-flask.webp",
+    "bytes": 86550,
+    "sha256": "f8d5e8086271f6df56d36fb3d2076bf2b2842f3b85928a2d9b01179b7fd0878c"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-gourd.webp",
+    "bytes": 106724,
+    "sha256": "044342497ace8b5866201fb5b999239cfcf0653cf70924cc15263261b08874ba"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-heart.webp",
+    "bytes": 119662,
+    "sha256": "9ca0be0c8d17bf5c8431bc0d9ed2460462e107c900ce2b18afe05a0e90b12658"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-hour.webp",
+    "bytes": 141134,
+    "sha256": "b6da9516b0e4c9289caf189d3cac5de550da5fc5cbdd2dec4de7287d3880c64a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-ink.webp",
+    "bytes": 73780,
+    "sha256": "06cc0c59d07545c73ba6229e566bfce996e48bad43c2d72290940744f6e15c7e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-lens.webp",
+    "bytes": 92458,
+    "sha256": "e08478ab6e5d2074ae6544e1bb93f073cb5637113255c4ee770c40c01deac6e7"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-lotus.webp",
+    "bytes": 111832,
+    "sha256": "c1d0ec7861203be42201aa270ba3a9e510d644fddb842d654f7cb8c31c414db6"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-mask.webp",
+    "bytes": 70562,
+    "sha256": "b54d46591581a00469570205586c925a2f8363bdcf82311447a32705914f4f3a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-mirror.webp",
+    "bytes": 85518,
+    "sha256": "dd27bc2c8419c8d32353a60016c158260f408741ddbbe810646bb66f8a668b89"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-orbit.webp",
+    "bytes": 83272,
+    "sha256": "78906e3100e3cd0e4171c6f2e93451683593d3c0437240bc9f14130045e53599"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-purse.webp",
+    "bytes": 81056,
+    "sha256": "ae4d6af81559a86baa1de43215fbb896222fd4c257f82f84d756084381ecd637"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-quill.webp",
+    "bytes": 88590,
+    "sha256": "fa835a86b860dbc7afbac20dfdf643ee96de1d6d26853ab64cf198c5c920aa3a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-rope.webp",
+    "bytes": 107264,
+    "sha256": "6211f3c1918bba625dee4bd3a7989b7ac6683b437f6319e186fb0592d4e3b91e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-scale.webp",
+    "bytes": 113666,
+    "sha256": "37fd8103cdf505948ebd74fe6cd7c0dc9decc6125cc96c69f360be27deb270f9"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-snow.webp",
+    "bytes": 108694,
+    "sha256": "d439ebbb3d4697cde01f65f98d693595cdecef5d3146ef5f29a51c1c9c4ced02"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-tooth.webp",
+    "bytes": 61488,
+    "sha256": "82287a26a923588d5b66917f28a278de1545c65d625072550d4975b8d1722299"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-twin.webp",
+    "bytes": 115912,
+    "sha256": "c1db4353f776b48ad1246219337ca8fb57af178bf44a759a6dadc68e48d3d7a2"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/relic-whet.webp",
+    "bytes": 100254,
+    "sha256": "51fbee4c0e73b52c6d763eb1260f789261123c7ddfe6207ef8012c774d47196e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/rune-0.webp",
+    "bytes": 83682,
+    "sha256": "9e692c1c4e446257782cc434b87e887db21253a571df211d9f0c991406eed6a9"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/rune-1.webp",
+    "bytes": 83658,
+    "sha256": "86630f2dd261c8e0c7261745f60d09b08a9371a2689533fc2ca312b05266b5b4"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/rune-2.webp",
+    "bytes": 110628,
+    "sha256": "ea0087489bc503089492fcc142858a6c703e4e0cc10bd7bade017243a6437fad"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/rune-3.webp",
+    "bytes": 65042,
+    "sha256": "44b379637248445a7576873260a8dd37261e9c60b72315caea4c5536a4421aa9"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/rune-4.webp",
+    "bytes": 76426,
+    "sha256": "b43280e1bf0cb84f1bf138781c2f0dd8713c279fedfea2649efc52b5e4973594"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/rune-5.webp",
+    "bytes": 91926,
+    "sha256": "f357b5efd3057986445acdd771cb12edf076dd0e25e1ae21798d82b2fb82602a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/rune-6.webp",
+    "bytes": 104784,
+    "sha256": "5b12694161c47133a91aa6dcc9b0d07d70ed4a81e0b8f8a8245570680c54b822"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/rune-7.webp",
+    "bytes": 119504,
+    "sha256": "f43f44ce0134fae30f06c510338928ffa51d59e7e181a24816931ae3a5680704"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/cards/rune-8.webp",
+    "bytes": 83250,
+    "sha256": "db7b8e0146f3a77bdee2afbec8877e53729d3d204e167d9e71a414a9e050e02c"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/affix-burst.webp",
+    "bytes": 5750,
+    "sha256": "b24c2a58c78327a37ebe49bf123b3e0189023b9f730ed4222cbb85dec86e36f5"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/affix-frost.webp",
+    "bytes": 11088,
+    "sha256": "3ad4b2b32d7b5dac61ea3d1ca3abfcbd4f44d53adc12a2dbfc15d254a68fb2e8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/affix-leech.webp",
+    "bytes": 4984,
+    "sha256": "496b5db94c6cacb3ca0b2b915cd50eb2a7b06e58c5639442a84c6c190327ede5"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/affix-shell.webp",
+    "bytes": 6208,
+    "sha256": "d3db8375af6bf6bab272c52a3cb3b6afea0a29fa2e8ca9269a13708d48c042c7"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/affix-split.webp",
+    "bytes": 7514,
+    "sha256": "06a0b8d1d82d6eae9108faee8339c48ebda0274fc9e1948d0f0ec18d19935128"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/affix-storm.webp",
+    "bytes": 7144,
+    "sha256": "4e177d883d9969872ccd761ba57b09ea149080788f6bc4b5c9c189453c21e79f"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/affix-swift.webp",
+    "bytes": 6600,
+    "sha256": "7d7a173e2eb47839c5d5f8608d73fc0ec52045586eebd93260158a5db4b1e424"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/affix-ward.webp",
+    "bytes": 7724,
+    "sha256": "06479ae805350dd347fbc863de75b7f4c5c5201ac5c0745ca9d3b2e8b34ddf6b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/arm-0.webp",
+    "bytes": 14476,
+    "sha256": "9de078246b9ed4f1f211a0829e252318ba6cd50e0823bfd8c17a5f8e1efbf267"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/arm-1.webp",
+    "bytes": 18672,
+    "sha256": "d3baf8629b0cb04051dacab56872e4d919d46778f2e39c550de292bcaa7993f3"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/arm-2.webp",
+    "bytes": 23852,
+    "sha256": "685c1391dc331bf228f89e1de7949607dea94a8ab480a0ba2c9748bccbca6620"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/aspect-0.webp",
+    "bytes": 6670,
+    "sha256": "afdd3d9bf6f142b2bf795c2226a15fb47d2061383dfbbabb8cddb7b1ce9d57e4"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/aspect-1.webp",
+    "bytes": 6986,
+    "sha256": "d88923a1797429d0629ba5a4b23a7dbfbb496338d7a1709d6078b4fa3bbbcd02"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/aspect-2.webp",
+    "bytes": 7522,
+    "sha256": "0fb1e8ed27a4f22668c084ce72b0f952a3f67ea86e0e8761951133f2a8811b09"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/aspect-3.webp",
+    "bytes": 8514,
+    "sha256": "ae58460a3eb6db07cc3d9e0b349a6bc3741e16905b9b5731373952dd8a948b85"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/aspect-4.webp",
+    "bytes": 7538,
+    "sha256": "05cc9b0d9c62d6879dc9cac865a23b9c2c34626ee09bfebc4b97351d3494cbf1"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/aspect-5.webp",
+    "bytes": 6698,
+    "sha256": "9bf7808ca75eea6903fb9665979c2930296eeeb5d8a13a83c26c721497660332"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/aspect-6.webp",
+    "bytes": 10960,
+    "sha256": "34146adab5341f3c2349329251a8d362586d57d333ff1c66375f528c474fe27c"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/aspect-7.webp",
+    "bytes": 9472,
+    "sha256": "a64d9b6ffa7cefbc38788ca0a28a4be2cb692b9a682f08658e669663e4deff93"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/aspect-8.webp",
+    "bytes": 10378,
+    "sha256": "99bc299f997e231d0b3b96ff97f9f92b1909751d993fd30a61a0f31d6ca88395"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-0.webp",
+    "bytes": 7166,
+    "sha256": "32d8c06a393b479baf9705d5032c7534ee91abe9cbc38999b695a255056ab6fe"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-1.webp",
+    "bytes": 6406,
+    "sha256": "692b77f8a20d6670ca81510acb4247802d86e658fa4fde410434afc144046358"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-10.webp",
+    "bytes": 7112,
+    "sha256": "bf9bda78e018f334c31605fee11af5f36543e514c32b9e5ac9baad9cd2bb94a0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-11.webp",
+    "bytes": 7476,
+    "sha256": "ee9ccc914ae4c9b48a7a404d3c50384e167941e635936528e492b7d9a80d9bd3"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-12.webp",
+    "bytes": 8450,
+    "sha256": "5d10278c435c68a73c4d225e6e86ad913bb217021c62179fef75d8aa6470b638"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-13.webp",
+    "bytes": 10088,
+    "sha256": "0900537e5401e00bd82aa1adfdc6fa7b5ff3c8ec1928ce52bab3cf628a612dec"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-14.webp",
+    "bytes": 8324,
+    "sha256": "04d585dd9bef05a48e68b424cbf9c89b68754e440227512b2f3bc99b991f20f2"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-15.webp",
+    "bytes": 7808,
+    "sha256": "b7349f87d854e85980aee0ba0ac9dbd0de6c6ba679013eb81c08c526148ac0e5"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-16.webp",
+    "bytes": 7240,
+    "sha256": "9af3b7b52c375ffe328fe607698cc443e3ac7fc754698595183f82e4be5eaf53"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-17.webp",
+    "bytes": 8916,
+    "sha256": "37bb5292886e3631c122cfe1c14a367aee41ac24946e6f71425fed712fddac64"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-18.webp",
+    "bytes": 8208,
+    "sha256": "f785669705cb8ecabb04cc4ad1856958a08cfd57ad351fccbe5334533f6fb889"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-19.webp",
+    "bytes": 9012,
+    "sha256": "d616e5eda9c4046d9ad3dd68f6238ed3cc7550d57719ffa13800d7fb3e46ee6a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-2.webp",
+    "bytes": 7876,
+    "sha256": "61d763f8209a434ac3dd13374b16718ac23d1a345348e06bd43325ba0e1af059"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-20.webp",
+    "bytes": 6318,
+    "sha256": "b43e3b3cc9fad1a624d48cf7b803ff7cebdc0909be0ed096735991fac4f32f27"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-21.webp",
+    "bytes": 6324,
+    "sha256": "f4b547a9a428964dd7f30255235e9eaf063655c07d7e06eef2ac6d89e2150d7b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-22.webp",
+    "bytes": 7344,
+    "sha256": "a8ae8e86424a77daf0c15bea6c78d4b8174a78f3a8e964e372c223aa11414320"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-23.webp",
+    "bytes": 8636,
+    "sha256": "cd57688df9cb2fbaa69317838b98b3d93b6892a9ebcce8e753453a832795c8c0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-24.webp",
+    "bytes": 8188,
+    "sha256": "d63f19c5325e42697e05791b8703e205fd9c6b529729b855d107a3c82028b30b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-25.webp",
+    "bytes": 9664,
+    "sha256": "dac752541ea2cafb0c661a3618235701198836d0af20a92c3a8ccb192d4c4fa6"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-26.webp",
+    "bytes": 9346,
+    "sha256": "dfd67ed2d30b10e005f106924d5d1b0d629e6b4c5836933d4eedf04118504fbb"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-27.webp",
+    "bytes": 6816,
+    "sha256": "104befc32c6168a7d400f72498137007328f2b7004147feb2f7118b2c9bd1260"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-28.webp",
+    "bytes": 10374,
+    "sha256": "978f6f7552f087284a02f47d09d727a3003d4cd9b5228a60d3b9aaa6611a3e59"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-29.webp",
+    "bytes": 7564,
+    "sha256": "77284dcd630e050ee227d7507b52fdacb729191034cd10f5c277efc9c0bb0f75"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-3.webp",
+    "bytes": 6408,
+    "sha256": "c4cff7b899ff9378ca33be1c881c120b3a71d5cf9809b625b9cd70e2621779d1"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-30.webp",
+    "bytes": 9614,
+    "sha256": "0c38c883f32598c42b5460a8f1cfd1aa9018ee0782f53fea2baad6c1a3a90e88"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-31.webp",
+    "bytes": 7868,
+    "sha256": "c6834b4326e9b50e106f5e1308d8ec4ec5d7c7b452eae44da3153d72497fd14a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-32.webp",
+    "bytes": 4540,
+    "sha256": "3e187f2bf72f5e260420e39c800f53dcc90178a13de9ca70668eef22e4496ce6"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-33.webp",
+    "bytes": 8972,
+    "sha256": "fd262acbc13d3290d26fa7ce71f32129d82a636fa98ca9b7f23b9d811f03d73a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-34.webp",
+    "bytes": 9448,
+    "sha256": "ae504095981de27d356fe90e2f02d8bbb2abba91d834359df91f90c84b0d9da2"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-35.webp",
+    "bytes": 7924,
+    "sha256": "d8a8b22b16582b48462e414247167e358d07f6f699f4bc865cb3e92c89a76df8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-36.webp",
+    "bytes": 6072,
+    "sha256": "bd3f1df876f292d2e45070e9f242c685722598cca40973c961b32c13f42c4fa1"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-37.webp",
+    "bytes": 9336,
+    "sha256": "aef44089cd72e76316da19c4084ddf9ee6dcc74195c6e0764a5b4abe935e3e1e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-38.webp",
+    "bytes": 6784,
+    "sha256": "881ec657c7593243751e35353268b0f411752d4823c3e68b3b05e1a928fc6172"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-39.webp",
+    "bytes": 8294,
+    "sha256": "33daa00640d471ac3f4a23a09c4270f2652b870606ff53d934070a5f84d3f519"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-4.webp",
+    "bytes": 7830,
+    "sha256": "2dd2e5b526068a55b483f3c0daf3fb7a3801c6319479b1e016a916892ddd2c35"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-40.webp",
+    "bytes": 9012,
+    "sha256": "dd31ef06621cea3817e4e1c1efc3a77ac2fbf72dfa09a91498ca8342f01e43bb"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-41.webp",
+    "bytes": 8200,
+    "sha256": "54253353c020510c82df254464ad94beff24d2df907f685ca0dfe3ed30873552"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-42.webp",
+    "bytes": 10520,
+    "sha256": "10015a18ea31e7fcd63c56786fe8fd29424d927305437101ffee2cfe07dd8749"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-43.webp",
+    "bytes": 9872,
+    "sha256": "f5ca922f2e8a661fae6eb35e71aecf6c3792643713bdf9fe0d28d6cba189e619"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-44.webp",
+    "bytes": 6996,
+    "sha256": "4326efe2c51c9d4915337b9b719a21667231b340347e8c79ab3fad123ae17744"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-45.webp",
+    "bytes": 8226,
+    "sha256": "988ef7217be0edde7ac9a9f22cc7eb3417a83f0c863017867f051a5ffd8f32bb"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-46.webp",
+    "bytes": 6808,
+    "sha256": "bf4071f7037915b1f5ec5396cbdeabe8841ea86119d51aa6c62c7275c5935deb"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-47.webp",
+    "bytes": 8700,
+    "sha256": "91758041d0fb3c934bc9ab418c9cad7a24c4f51474adb9034fbf18f7da3a79b0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-48.webp",
+    "bytes": 8336,
+    "sha256": "7f2552ea401f12e782468a9e31054c5e20aa7c5028735fb6bb9196522749d32d"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-49.webp",
+    "bytes": 9582,
+    "sha256": "9eebacfc107f6e58882cda19a12780faf8f147d311f77f5398782db81ab51013"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-5.webp",
+    "bytes": 8544,
+    "sha256": "14aa42f90e3b410ccdedaef01745117e533d1013f64b7e43e5e7b83aac6d3c1a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-50.webp",
+    "bytes": 8184,
+    "sha256": "9e123374f3541c9aad352966ce4ffc194cab405e782d3761b0a17f9d6161fbac"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-51.webp",
+    "bytes": 11640,
+    "sha256": "34ee4b023f0ab43f3730f67335019496aa0029a1c8eaa3577a6cab0aba8208a0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-52.webp",
+    "bytes": 9968,
+    "sha256": "0bed9d5706073401bdeb0d73b51098ff898ce11ed14279c124ebcc38cc212f60"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-53.webp",
+    "bytes": 8590,
+    "sha256": "177e1487a5f50c6bb5e8472c552b85ce663ee7827db5ffe3031571ac67d4d135"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-6.webp",
+    "bytes": 6414,
+    "sha256": "5fbda443b73e71b0708f69992b4a213b9b382b06986f0bb71272609706f4bfa1"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-7.webp",
+    "bytes": 8110,
+    "sha256": "3442be9d5327a141a3d795d1e105ca8f08e475828498bfb491c276416fe2f4fe"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-8.webp",
+    "bytes": 7190,
+    "sha256": "65eb2b49f43e53b9c933eb53080710c8e042af5fed2eaf1e40b70c3f8002f61a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/boon-9.webp",
+    "bytes": 7836,
+    "sha256": "7e3b6786e8d5c664de11419d82da467dcab2e686cfe5f79e297e622489af0594"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/cur-ash.webp",
+    "bytes": 5390,
+    "sha256": "9ce61fa88012e2f0b463d8b10f2c680c11b3f971630e041646055c7dde119bcd"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/cur-core.webp",
+    "bytes": 5082,
+    "sha256": "bc9db24f15fe8b5c8966c90e878fb0a5d55da44f3fc5176628606a3f897e9325"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/cur-crystal.webp",
+    "bytes": 4106,
+    "sha256": "8db0ab9d60e7f07cc9dd9883c5adbe44822a55d224a17514059ca26ee72c8c2a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/forge-beam.webp",
+    "bytes": 7104,
+    "sha256": "bb2a35e61cb0310c4887f21c5be48296249c6745350840dc9130b6d1013e15e4"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/forge-break.webp",
+    "bytes": 8318,
+    "sha256": "68a297ea8123aba86ef90eb5e305c199861545b1448b618f9c5f795809a98c02"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/gear-0.webp",
+    "bytes": 7042,
+    "sha256": "04c8567b295f81aa3f0781b3597874f6a91bebc5d27dc916afea96fca72876e9"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/gear-1.webp",
+    "bytes": 8524,
+    "sha256": "be7ad3ed6d1f2d61cfe80eee9e62d20269d92cd324ad05204df7bd81c22b2c29"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/gear-2.webp",
+    "bytes": 8056,
+    "sha256": "eb5b0dba4eb2ddf1a512f2d15a54d38b7a5fad180e2c306d385ad3b271fcd40b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/gear-3.webp",
+    "bytes": 8318,
+    "sha256": "1467d4754acdce3b8388cd4204c29f2eb50b3306b537c823419932c1f0074aa5"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/gear-4.webp",
+    "bytes": 8654,
+    "sha256": "29c02fda5c1b0705728db28a6ae73e7a1bc719a07146ab5301b63216079dd6a0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/gear-5.webp",
+    "bytes": 9048,
+    "sha256": "499383f7a43b5ce5fef5d22eed52ed068a377ff5869efa6403835cb57377ae35"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/gear-6.webp",
+    "bytes": 7940,
+    "sha256": "c92eb067a41352272860f2c72e1698d0f0273d8aca66dd9c46dd416e41180506"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/gear-7.webp",
+    "bytes": 8064,
+    "sha256": "9aff8c68e13511975bebaed2f597efd969c7116291169096f85b7fe4f35bda4c"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/gear-8.webp",
+    "bytes": 7348,
+    "sha256": "eed506de0d03be81a285c1b95134c18848fdb160fc926f72666a3f6e9ea6d98e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/hud-dash.webp",
+    "bytes": 6726,
+    "sha256": "d699c09e837e77d3af3768bc7df07c476ecdd1459fbf5881b48eeef0c69f7626"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/hud-flow.webp",
+    "bytes": 7082,
+    "sha256": "bd8544ccc4d16b5da91f4483413ef261bae2c771258b61205116655acd9152fe"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/hud-heal.webp",
+    "bytes": 5802,
+    "sha256": "4a163e4396853074d2de76e6539251fc06bb22b412ff9fafd8c0f0232e15ef7e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/hud-kills.webp",
+    "bytes": 6916,
+    "sha256": "869d3547527b95b4967366d70e4473a5b12209568483c17fa5d6fd9d0209d631"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/hud-special.webp",
+    "bytes": 7518,
+    "sha256": "4bc59ad6b66d24cbad15e40197d88b2f663c3b03e5bfd0582b0fad926da49691"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/hud-ult.webp",
+    "bytes": 6878,
+    "sha256": "9635caafe11e7d2fc11036a45aba484038bd5494fe432aaf41683485867e06d2"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-arms.webp",
+    "bytes": 9158,
+    "sha256": "ce456f333b8f591993ac1025b2ff82e1d671b24b1b9dd18eabe8d8e4b2dc761f"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-clean.webp",
+    "bytes": 8994,
+    "sha256": "c8a21764efd7a4a82453180fd01f39c853cef89d12639ee3bbaf3b0263f6444e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-codex.webp",
+    "bytes": 8374,
+    "sha256": "7f3995352d2a055a2e45dfcf92847e4ac9086658883026bb5e107b678d50e93f"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-duo.webp",
+    "bytes": 10274,
+    "sha256": "9952954099331dfec5a5811e7c7f1ddc03cf035738d1ad23ea75bf8970e96e27"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-flow.webp",
+    "bytes": 10032,
+    "sha256": "cd63f3468711b1eb632248495c11d4e420fc86022182932c96465457d5db5442"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-relics.webp",
+    "bytes": 8352,
+    "sha256": "c260a21f19f38878f6329364b1965854b5e3bfd733d22cc0b8362742e5a26434"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-rich.webp",
+    "bytes": 7632,
+    "sha256": "d82037f789a4f537e72f9a715520b9feabf4cec06c41a299e6911e32c499dfae"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-runs.webp",
+    "bytes": 10182,
+    "sha256": "fdda3e36cd55d624ff41c5d39010d746241a92d29c69a2bcd3d97a20672163d0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-school.webp",
+    "bytes": 9814,
+    "sha256": "99f2c805b73b26ef5cb10e9117de76d125ed0f54aee5de4efe7c4c20760665d8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-seal5.webp",
+    "bytes": 7890,
+    "sha256": "332c55ebcf24f43f3370ea190c67caf97d2bffec29eb8568c7dc38a0fe4b8f4b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-warden.webp",
+    "bytes": 8264,
+    "sha256": "ef3ea8bbdde77d0f0e48d1bc74a36ade2918b78a8e7141216ed2ea5acaea3e48"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/mark-win.webp",
+    "bytes": 8146,
+    "sha256": "addd2f03bb62b355762902215a99b6ef4d4513da976658d3cc31f51b0402f2cf"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-anchor.webp",
+    "bytes": 8986,
+    "sha256": "ffb270b15994a70ab1be7ce78ddd2d441097b108e899a7b52ee741bbd71aa856"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-bell.webp",
+    "bytes": 7166,
+    "sha256": "542a330f082c278aba2b43af6c4c0b60e0a3baf8ac090a4fdafb00da7cb68886"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-boots.webp",
+    "bytes": 9344,
+    "sha256": "e8efc03d41298d3d84a43578f1cdf60d9ca91fab08ea91f1d396fae93848b7e3"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-candle.webp",
+    "bytes": 7144,
+    "sha256": "fbbc9f1c4847d005984f1a516bd6dcc6b8501b0b0985f2cac9f2cce632c79079"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-chain.webp",
+    "bytes": 8476,
+    "sha256": "2aab34b00b0e62f80ff46803aa324cb5adbdcea2c936c5b14a4a713dd133ffa0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-chart.webp",
+    "bytes": 8020,
+    "sha256": "92f04d67622771339e1e5edc5e988b1d304a7d35045f68fb5154db9035f733b6"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-coal.webp",
+    "bytes": 6808,
+    "sha256": "8fe2d9f32127a8ebaf1b82d5259acc9ec65b93637660505e776d2869d3564a2e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-coil.webp",
+    "bytes": 9292,
+    "sha256": "5ec7d8f1477d967362c946439bc5ba11d49897f8694da9fc32d26aad568d43c7"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-coin.webp",
+    "bytes": 7828,
+    "sha256": "aff70b690d83d36a7bd91d32eaf4f29a83e655518bd560214b2084378187f163"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-crown.webp",
+    "bytes": 8890,
+    "sha256": "c940b2381751c8fa2c17e3eac82cdffc673117f6e863ba115198e3612835116e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-dice.webp",
+    "bytes": 7800,
+    "sha256": "e991be4fdd53607337abb976fb18be293f61a7ac8504089b6f2f81715ffe4aac"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-fang.webp",
+    "bytes": 6476,
+    "sha256": "b5f082933e827ccbbfa566ed2dc47baabc3fcc746203f190d8a325cd314c6c59"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-flask.webp",
+    "bytes": 6714,
+    "sha256": "d0ed94118534acf9072b6b6a646a7ebc76d1524d5a581b7666ae35f1190a88b4"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-gourd.webp",
+    "bytes": 7864,
+    "sha256": "82f2c326bfd4fe17fa50f3fc1502eab1ec8a3ac5e0c94bbecbeec5608bcbce84"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-heart.webp",
+    "bytes": 8006,
+    "sha256": "763c9ce160b1414899bc753d08f0e3b045f91aa35c39cae878ee0851663794f6"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-hour.webp",
+    "bytes": 6706,
+    "sha256": "f2ecf8b08f13b95b972bf75f54331361ef46bd527a3dd145406ba9dfd43cd798"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-ink.webp",
+    "bytes": 7572,
+    "sha256": "cfccfd2d9feb883bd97e82656bd3567c1fc02844617dac737cd4e6dcd8316ed4"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-lens.webp",
+    "bytes": 5756,
+    "sha256": "f5bb96d22bb04d80888df35b30398e3e84693b4e8eb4b7f56344b51470d8ab14"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-lotus.webp",
+    "bytes": 7832,
+    "sha256": "624f397984e512d3c2594901567cd7af195588d7d95834ba5537b4871c4cb756"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-mask.webp",
+    "bytes": 8030,
+    "sha256": "c83c0191e5c8e98e8abc14f3b3edac43997739b7b080147de65929cea633659f"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-mirror.webp",
+    "bytes": 6196,
+    "sha256": "4f903a37d69db040b434b59d03fe40b83ca2f65e3eb951f6c5f862ccdb54d05c"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-orbit.webp",
+    "bytes": 9916,
+    "sha256": "6b5e059c9284b320ab1ef6d1829717c7bd660b310766b32bf61b75413d78e4c0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-purse.webp",
+    "bytes": 8076,
+    "sha256": "063728e2e3c3d1559c2f82ed0ad69f4bda5800282e1d5e9cdba024911d406262"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-quill.webp",
+    "bytes": 8026,
+    "sha256": "5c02fae79a2192e3b6ef3419a645f894a943e9d69b5b08d08dc061edc85772bb"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-rope.webp",
+    "bytes": 10174,
+    "sha256": "8e478df8094610d35a4205bf46764a23e5625dd0a0e64d7e82c836202c65f85d"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-scale.webp",
+    "bytes": 8978,
+    "sha256": "90fdc83c33e6dd3db2998a0a5f15ab78e93774eba5e0d7ec74f519c8f6fd325e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-snow.webp",
+    "bytes": 7888,
+    "sha256": "b5d1ca6015a0b0a790aa08d9f82050bc834efae892e2cd570dd6222990f7eefb"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-tooth.webp",
+    "bytes": 6092,
+    "sha256": "4eb58c811375e48987a30659394880ca98db9ff778335dbdf7e9f0ee35fb5e46"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-twin.webp",
+    "bytes": 10424,
+    "sha256": "69206cececca6d8ea2a54d12c998880496324247ef60eb312c559e7808d5b88b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/relic-whet.webp",
+    "bytes": 8410,
+    "sha256": "86448db0ae89f9743a2d3c557751bd3ce5fc1f70c8efabaa060f19baf072eee9"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/reward-boon.webp",
+    "bytes": 6344,
+    "sha256": "a9a6f16499ea6ebcc77f39ad214453eb23efc8db2c3bd01b49efa0b482cea3cb"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/reward-core.webp",
+    "bytes": 5382,
+    "sha256": "d2aaac685279e5f82041000cf01c09746ebdbab57fd0cd294289b6f517e1eb05"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/reward-crystal.webp",
+    "bytes": 6316,
+    "sha256": "7d81ab76bd84361e421a11e3bf574384f5efcb9651f82d489eb0e94f0d3924fc"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/reward-life.webp",
+    "bytes": 4844,
+    "sha256": "5bee8968e494df1d20e632ea28866d0eda509c6cae87c4da62648bed9af81e69"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/reward-relic.webp",
+    "bytes": 6842,
+    "sha256": "b914cb4fe845b85e48758ef443b2f80b2c755a8e2452c86c92256f8cf27a7266"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/reward-rune.webp",
+    "bytes": 6320,
+    "sha256": "5bd184aeaffcb4b3c63e4cbcb7c71822558e40488d9a4f697bd796c4db2693e6"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/reward-tonic.webp",
+    "bytes": 5392,
+    "sha256": "c713c5881d95cea98eabcd7df30e4295333d3ca82df6ba799369ac2ba429a6fc"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/room-battle.webp",
+    "bytes": 8028,
+    "sha256": "7695571480574563daf7852eab830658395d06653b6dfb3a46ed6e034f2772cb"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/room-boss.webp",
+    "bytes": 7928,
+    "sha256": "47ead5d3d2ebe830ccd3df9856246439131aa3ed7443ef475e2af965cc58e9d8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/room-camp.webp",
+    "bytes": 7934,
+    "sha256": "595e685b2250b22a406acea9289af50851e2febbf0c78125246c612965dfd0d0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/room-dock.webp",
+    "bytes": 8150,
+    "sha256": "63371f51ce1256fb5461d4618ed999892f443524d3e412833702f65a57f20a2b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/room-elite.webp",
+    "bytes": 7244,
+    "sha256": "356224918d62b32dfd3043494197e9619e55bac0cc028186f989a1fe6c5c14fe"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/room-event.webp",
+    "bytes": 4984,
+    "sha256": "76e0961fdc2f6791fdd508192725a845670e72502d6f4125819ae9f4f51e2ce2"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/room-shop.webp",
+    "bytes": 6106,
+    "sha256": "0059b2f4d4ed08ac7f9f3758a5be66224490bdf592a24fec05966633e4513a09"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/room-vault.webp",
+    "bytes": 6800,
+    "sha256": "b9db886b7870bef3111bf606d6b6f90f68cbece7250873304ad1f1596c65655a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/room-warden.webp",
+    "bytes": 5944,
+    "sha256": "b30f1e8aa4c89d305b620978af0bb5535645cef8db17abe1954758f41aef24f8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/rune-0.webp",
+    "bytes": 9206,
+    "sha256": "54c28ea53d6dae941bb773e9728dd8c8ca855d8f8c2fcc38502d43c5d510b87b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/rune-1.webp",
+    "bytes": 6434,
+    "sha256": "160b18bc2945069621b040fded340cdde469445f723af45a0f33bb071fc2e768"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/rune-2.webp",
+    "bytes": 11606,
+    "sha256": "4d8873dcb41cc99d209f311b4b09c42ba1327fac8c726ad3da59830d342e97d8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/rune-3.webp",
+    "bytes": 7518,
+    "sha256": "e1751c0e3351ab276632181a202c75fa609720d3344be02be58cea8a8d2ea5c3"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/rune-4.webp",
+    "bytes": 8476,
+    "sha256": "30ff7302b3d4587c61df065a3d6ad922f65dc9a22f70b5d290f0eb2a3a76e4c2"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/rune-5.webp",
+    "bytes": 7350,
+    "sha256": "a5c6e3316ba42022f3ed53ac352bae5b9a3542fa5b4f4cb06d33efb87c1eb1ac"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/rune-6.webp",
+    "bytes": 9014,
+    "sha256": "0d65da9c5a09a792cddbae14067f74f98913901dd815344b70e5a87d56ff3644"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/rune-7.webp",
+    "bytes": 9180,
+    "sha256": "7faaff0c7b67a14f5283454d0281735846cc50882e4b2d41e11e9bd19cbbb781"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/rune-8.webp",
+    "bytes": 9280,
+    "sha256": "496d3caa481d6e223552bd2a8e8592298a290ea666190056594e3bc6d21008e8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/school-0.webp",
+    "bytes": 7146,
+    "sha256": "07a6ad8f2c9f62fff38bb47bbd850de0c02045ee3f4b9d005ce4aa0563c85aa0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/school-1.webp",
+    "bytes": 7834,
+    "sha256": "d4667bcd2c9e1d8949657f1b123c1d7b43b0b66cacd17c313ee39537c59fe01e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/school-2.webp",
+    "bytes": 5490,
+    "sha256": "d7c9c9ac4c3e97298d83ca672e40d61411028cb0079be5b0e200d3e3b24bccac"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/school-3.webp",
+    "bytes": 4706,
+    "sha256": "1cd73b5f6404f4260304f8f2e3239188ed8701ff9f7770e10c8f134ca246aea0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/school-4.webp",
+    "bytes": 5274,
+    "sha256": "9cb23f486694d44f1e6488dfdde4cc2b99126bc44d6d0d09f590ca71bb75adb5"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/school-5.webp",
+    "bytes": 6460,
+    "sha256": "4c8c60c431da95cc6bd2c8082885fe1023bf25fe550b1e58c1267ca9e616ce7b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/seal-0.webp",
+    "bytes": 8914,
+    "sha256": "64ff15402d169e79ffa6be228382249efd157c590f192f871aba8d541b048806"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/seal-1.webp",
+    "bytes": 7196,
+    "sha256": "2b78862b75633687fb417b83e0f1225e27bf15a3c9d9d2adb6027be36479c188"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/seal-2.webp",
+    "bytes": 7656,
+    "sha256": "4d75cad23d1604e72cb897d3a6f026e0c737d23d02d1442531810d5b3b8f2b6b"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/seal-3.webp",
+    "bytes": 8110,
+    "sha256": "e8510a2681dc00ddbf9b767d3892c30262b76727d65d498305b14e6ce491e377"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/seal-4.webp",
+    "bytes": 7778,
+    "sha256": "ad7f44880fa65b710dcc55a55b000d811047103e934899a2b9607d6e3ca504cd"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/seal-5.webp",
+    "bytes": 7860,
+    "sha256": "385f96192a544910ec2c2c38179e2e0fd670cf59667518048566dc63a7e523b4"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/seal-6.webp",
+    "bytes": 7368,
+    "sha256": "ee855e8d6da9f9aba537cda2f56d24710b8e086ba270217634f193886cb4b161"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/seal-7.webp",
+    "bytes": 8524,
+    "sha256": "03b70a978264e014264b3a008a0c1d7cb4a690379f587972d8a7463589e3830d"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/talent-0.webp",
+    "bytes": 9054,
+    "sha256": "17e43648e64dca0ae267970dad6a6a55d8a3f1eeac6b9ca4060aa7096f76706f"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/talent-1.webp",
+    "bytes": 8002,
+    "sha256": "9cb972eda149656c6c83d48cafb860c8af4379a43a984ef483563581913e8f33"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/talent-2.webp",
+    "bytes": 7436,
+    "sha256": "099125745565731c0ced4b335496251409bb2500d4b7378e64ce03bcb73608c5"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/talent-3.webp",
+    "bytes": 7892,
+    "sha256": "f4f22a1890fe8cae1cca2f69f76f6b9bd32ef9a10fa78cd00125cf1065d42ed0"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/talent-4.webp",
+    "bytes": 11520,
+    "sha256": "c5f2153cf9fc0bda55fabdc6d3e6ed25c90b28cc7f2021cb5b8f0f4d6e2b3114"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/talent-5.webp",
+    "bytes": 8530,
+    "sha256": "ec4d0471426c88e340e9ac9487a7b41dffab060cb8d452ecac1f34371042d8ec"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/talent-6.webp",
+    "bytes": 8698,
+    "sha256": "f89cd0813e8192e0082ad961f9c0764e0babe5351e14c3d2b1fba19a50786bfb"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/talent-7.webp",
+    "bytes": 11660,
+    "sha256": "a57f4902aded4856d2cb7e1c94ddde0e70e07eab69807ae8e991cae07877b424"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-aspects.webp",
+    "bytes": 5560,
+    "sha256": "7a33ac337f33a353c2a2d83ac13c2a0e62d21b0b5f678b7bbf3c58c84897e762"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-codex.webp",
+    "bytes": 6986,
+    "sha256": "4032d75ac90427341fbdf7dd4967b1655bf8594a2f53d7859b2e5b5405b24d52"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-controls.webp",
+    "bytes": 5436,
+    "sha256": "38469cc51148430ce1d1365f5fce68982ab24538e47b4b2f6ab8a256b207fd06"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-gear.webp",
+    "bytes": 7486,
+    "sha256": "f8d8aa648f382861f1d330735d7efc3fa9a7c5febd99748f0f0c6912cedc5064"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-leaderboard.webp",
+    "bytes": 5132,
+    "sha256": "8a71f370cb353184b1546f7dc375a174e5e234a2a178d3d8efe5e0bc7ab6b2fc"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-manual.webp",
+    "bytes": 6978,
+    "sha256": "ad5f5ad9724e7b248decee1048e89247e660cf207ccf2d74904ad3304b7d0b15"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-map.webp",
+    "bytes": 6878,
+    "sha256": "146a7a11ec2dc106c6e703a75cde53198ef932e87f9e41f1609d81a1080e525d"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-marks.webp",
+    "bytes": 6142,
+    "sha256": "d89b698a6dd8e593e33e1d5d3984750f08acd8ffcafa20c87a31457b28ee95c8"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-reroll.webp",
+    "bytes": 6974,
+    "sha256": "73bb4019f5e8a867d71b355865625e9328d8a77c7d4d05a45f644b9ce83475ec"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-restart.webp",
+    "bytes": 6956,
+    "sha256": "be32d51679bbacf39ba076aab1a41d63ffcc83be807323e645c6e3c29003bc0a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-seals.webp",
+    "bytes": 7282,
+    "sha256": "182317809daa122b345836f71ccc270eecfcf77161fb88576b06e78ea7e205a9"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-settings.webp",
+    "bytes": 6580,
+    "sha256": "12f7b23ec377fa2a4474a3991ad2881ee7526cde67ebe5c0380fdfa55fa8e0d9"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-talents.webp",
+    "bytes": 6214,
+    "sha256": "5013514d34eabf1a17a108abd00cf972b888a4de9a495e7c1b421cc6269c4fba"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-training.webp",
+    "bytes": 7264,
+    "sha256": "f9f6afa66797a32991d3a5281157deca80898b1ff76889ef86433e53ce739f8f"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/ui-victory.webp",
+    "bytes": 6088,
+    "sha256": "e179bc863564874e97fe33a5d3c59ef31dc9532d39fd4511766b57fa1c61052a"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/weapon-0.webp",
+    "bytes": 6850,
+    "sha256": "b323bfa046377d5a8f99b7e8d93bd802904ef0f05d7d2c8b7d7332d64763fb40"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/weapon-1.webp",
+    "bytes": 8602,
+    "sha256": "bdd65794252253b3079fc59deb1a0eb40e044fac11b8e93280346aa45298ab4e"
+  },
+  {
+    "path": "07-ux/20-UI/assets/art/icons/weapon-2.webp",
+    "bytes": 9744,
+    "sha256": "4c56d80740730b2d2c3687af158d6c9f49cc677b15859e6695cc6648e0055781"
+  },
+  {
     "path": "07-ux/20-UI/assets/fonts/OFL.txt",
     "bytes": 4422,
     "sha256": "9401f4050f1b66c26b6ccdc8b0e14a3c1cc37aac122eda84386f25854a9bec72"
   },
   {
     "path": "07-ux/20-UI/assets/fonts/title.txt",
-    "bytes": 3369,
-    "sha256": "f324fd532d1f9e7ef04e39d485ef394b5c505844f21a5722d36a716e63211424"
+    "bytes": 3339,
+    "sha256": "69b2bce57fffc4ecf983d4b238afd38cf8e22116dde0bc344da8236fbfeffa3c"
   },
   {
     "path": "07-ux/20-UI/assets/fonts/title.woff2",
-    "bytes": 148600,
-    "sha256": "785512474a5a0fdcf88e438c8d5cb4c95dadc2dad52582d6be0c7234f5a2dcfd"
+    "bytes": 147588,
+    "sha256": "9fc0ab244fb02756abbe374e9630d2167b82083b1a9ce83fd4b584871f1d0d8f"
   },
   {
-    "path": "07-ux/20-UI/assets/ink/cg-faces.png",
-    "bytes": 2289590,
-    "sha256": "d02f5a7574a56a44c447fac4b09a2d25b22d3eb481b31c07303b2c58f211535f"
+    "path": "07-ux/20-UI/assets/ink/cg-faces.webp",
+    "bytes": 284318,
+    "sha256": "d380217692b73f2360bb5746f1de112f3b89ab0a5b52e158dd15c79680d6b8d1"
   },
   {
     "path": "07-ux/20-UI/assets/ink/cut-thumb-0.jpg",
@@ -50,18 +1595,18 @@
     "sha256": "b4f669a493d4bade12c7cb63ea763ad13fc0be0e314c564da960283a91c72a5f"
   },
   {
-    "path": "07-ux/20-UI/assets/ink/duel.png",
-    "bytes": 1958244,
-    "sha256": "4d4aa7bb171b1f1f2e29a8f5aaf687fcb90c168fd5d4cacd3237069d168030c9"
+    "path": "07-ux/20-UI/assets/ink/duel.webp",
+    "bytes": 181068,
+    "sha256": "a8dc0f5197880d498b9c6c2592955f632b1ee7c3bc1f83f355b5b0163c168151"
   },
   {
-    "path": "07-ux/20-UI/assets/ink/lensi.png",
-    "bytes": 1218426,
-    "sha256": "3182c71048c3e364c9124ed2dd143544f1cbef5e347cf176194d17a9cb6d259f"
+    "path": "07-ux/20-UI/assets/ink/lensi.webp",
+    "bytes": 179630,
+    "sha256": "664f45dc5893d2e09bf115ba54617106500cdc682cbe8c8931c8af48047f86c1"
   },
   {
-    "path": "07-ux/20-UI/assets/ink/spillway.png",
-    "bytes": 1662116,
-    "sha256": "6493927cdb65fecf7b5ac77937c48a05354f481ee90e55ed83afa510d3f53b3c"
+    "path": "07-ux/20-UI/assets/ink/spillway.webp",
+    "bytes": 250528,
+    "sha256": "bbdc6308d4d526a0406fe2b7a2af686f5a137b5cbb9f67fa6f46bc3f37fe734c"
   }
 ]

@@ -9,8 +9,16 @@
 - 标题字体：得意黑（Smiley Sans 2.0.1，SIL OFL 1.1，可商用），只用于页名、三选一卡名、首领名、房间名、封面标题和“开始战斗”，正文仍是微软雅黑。
   - `assets/fonts/title.woff2` 只含游戏用到的字。许可证保留了原字体名，裁剪版改名为 Godtide Title，`OFL.txt` 随游戏一起发布，不能删。
   - 加了新文字后跑 `godtide.py check`，缺字会报出来，再用 `22-AssetPipeline/tools/titlefont.py <原字体>` 重新裁剪（需要 fontTools 和 brotli）。
-- 图标和卡图：`glyph-kit.js` 的 `paintFlat` 统一画法，平涂、一条墨线、一处硬阴影，没有斜面和光泽。底色由 `--i-paper`、`--i-hot`、`--i-ink` 三个变量决定，橙底上要改 `--i-hot`。`glyph-items.js` 和 `glyph-art.js` 是图形，`glyph-scene.js` 是大卡图，六个流派各有自己的底纹。
-- `rogue-hud.js`：航程战斗界面的顶栏和唯一一行提示。`#hud.is-route` 的样式只作用于航程，“挑战十四闸”保持原来的精简界面。
+- 图标和卡图：201 个图标在 `assets/art/icons/`（160×160，三张武器大图 320×226，四边不留空），108 张卡图在 `assets/art/cards/`（768×1152），文件名就是游戏数据里的名字，如 `boon-3`、`relic-coin`、`ui-settings`。
+  - 全部由 Codex 图片生成，三色套印：深墨轮廓、米白和一种主色。提示词在 `22-AssetPipeline/prompts/art-prompts.json`，图标一张大图画多枚再裁开。换一张图时保持同名，跑 `godtide.py index`、`check`、`preview`。
+  - 角色、场景和首领不用生成图替换。
+  - `glyphs.js` 是唯一入口：`glyph()` 出图标，`picture()` 出卡图。锁住或买不起时用 `review.html` 里的 `#one-ink` 滤镜压成单色，不另存一套图。
+  - `ahead.js` 在玩家走向下一次选择时先取那几张卡图，封面出来后再取小图标。
+- `rogue-hud.js`：航程战斗界面的顶栏和唯一一行提示。首领或精英在场时不显示房间条。平时战斗信息占屏不超过 5.2%，`review_test.py` 会量。`#hud.is-route` 的样式只作用于航程，试刀场保持精简界面。
 - 分页统一用 `review.js` 的 `pages()`，Q / E 和 LB / RB 都能翻页。武器形态、潮志、操作指南和航程暂停在用。
+- 战斗中不用文字提醒躲避。攻击落在哪里只由地上的危险区表示，玩家自己学。首次引导每条只出现一次。
+- 三选一卡片从上往下读：图、品阶、流派与触发方式、卡名、最关键的一个数字、说明、对流派层数的贡献和下一档共鸣。三张卡的信息始终全部显示，选中只加橙边。图不超过卡高三成，遗物和铸纹不超过四成。
+  - 大数字的文案在 `bonds.js` 的 `BOON_GIST`、`RELIC_GIST` 和 `runeGist()`。新增祝福或遗物时要补一条，`decisions.cjs` 核对它与说明里的数字一致。
+  - 品阶同时用颜色和菱形数量区分：普通灰、稀有蓝、史诗紫、神话金。传说、双生、诅咒各有自己的色带。所有品阶都是浅底深字，底色随品阶变浓。颜色在 `ink.css` 的 `[data-tier]`、`[data-rare]`，潮商的标签共用。
 - `rogue-kit.js`：头像表情、五格技能、首次引导与一次性提示、获得遗物和流派激活时的卡片。引导进度存在 `godtide.coach`，设置页“重看引导”可清空。
 - `manual.js`：图解操作指南。`cover-live.js`：封面的花瓣、浪沫和视差。减少动态效果时两者静止。

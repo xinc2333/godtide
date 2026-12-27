@@ -6,10 +6,15 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 1 59 16.5V47.5L32 63 5 47.5V16.5Z' fill='%2307111a'/%3E%3Cpath d='M32 5 55 18.5V45.5L32 59 9 45.5V18.5Z' fill='%2333495a'/%3E%3Cpath d='M13 48C14 30 24 18 36 15 46 14 51 20 51 25 47 22 43 23 42 26 45 27 46 30 44 33 39 28 33 31 34 37 36 42 44 43 51 43V47L32 57Z' fill='%23f3f7f5'/%3E%3Cpath d='M17 46C19 34 26 24 35 20 27 30 27 38 31 44Z' fill='%23ff5b25'/%3E%3C/svg%3E">
 <title>渎神之潮　GODTIDE</title>
 <link rel="stylesheet" href="review.css">
-<link rel="preload" as="image" href="assets/ink/cg-faces.png">
+<link rel="preload" as="image" href="assets/ink/cg-faces.webp">
 </head>
 <body>
 <canvas id="world" hidden></canvas>
+<!-- One ink instead of three: what a picture looks like while its thing is still out of reach. Light becomes plum, shadow becomes night. -->
+<svg class="print-room" width="0" height="0" aria-hidden="true"><filter id="one-ink" color-interpolation-filters="sRGB">
+  <feColorMatrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>
+  <feComponentTransfer><feFuncR type="table" tableValues=".07 .16 .42 .6 .66"/><feFuncG type="table" tableValues=".045 .11 .33 .5 .56"/><feFuncB type="table" tableValues=".09 .2 .45 .62 .68"/></feComponentTransfer>
+</filter></svg>
 <main id="cover">
   <div class="mural" aria-hidden="true">
     <i class="arm-light cleave"></i><i class="arm-light rails"></i><i class="arm-light orbit"></i>
@@ -36,7 +41,6 @@
     <div class="meter" id="barrier" hidden><strong aria-label="护盾"></strong><div class="gauge"><i></i></div><b></b></div>
     <div class="meter" id="flux"><strong aria-label="潮能"></strong><div class="gauge"><i id="ult"></i></div><b class="flux-val"></b></div>
   </div></div>
-  <div id="beat" hidden><b></b><span></span></div>
   <div id="cue" hidden><span></span></div>
   <div id="boss" hidden><span></span><div class="meter"><em class="boss-trail"></em><i></i></div></div>
   <button id="pause" aria-label="暂停" title="暂停 · Esc">Ⅱ</button>

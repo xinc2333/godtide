@@ -38,7 +38,7 @@ MEASURE = r"""() => {
 def run(folder):
     folder.mkdir(parents=True,exist_ok=True)
     saves=json.loads(subprocess.check_output(['node','-e',"""
-    const states=require('./08-engineering/23-QA/tests/l4_victory.cjs').capture();
+    const states=require('./08-engineering/23-QA/tests/voyage_saves.cjs').capture();
     process.stdout.write(JSON.stringify({B4:states.B4,B7:states.B7,split:states.split}));
     """],cwd=ROOT))
     rows=[]
